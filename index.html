@@ -7281,6 +7281,113 @@
         }
 
         // Shared food-density & unit gram conversion for Enter Meal Builder preview and commit
+        const BUILDER_VOLUME_TO_TSP = {
+            'tsp': 1,
+            'tbsp': 3,
+            'fl oz': 6,
+            'cup': 48
+        };
+
+        function normalizeBuilderUnit(rawUnit) {
+            const u = String(rawUnit || '').trim().toLowerCase().replace(/\.$/, '').replace(/\s+/g, ' ');
+            if (!u) return '';
+            if (u === 'g' || u === 'gram' || u === 'grams' || u === 'gm' || u === 'gms') return 'g';
+            if (u === 'fl oz' || u === 'fl. oz' || u === 'fluid oz' || u === 'fluid ounce' || u === 'fluid ounces' || u === 'floz') return 'fl oz';
+            if (u === 'oz' || u === 'ounce' || u === 'ounces' || u === 'onz') return 'oz';
+            if (u === 'lb' || u === 'lbs' || u === 'pound' || u === 'pounds') return 'lb';
+            if (u === 'ml' || u === 'milliliter' || u === 'milliliters' || u === 'millilitre' || u === 'millilitres') return 'ml';
+            if (u === 'tbsp' || u === 'tbs' || u === 'tbl' || u === 'tblsp' || u === 'tablespoon' || u === 'tablespoons') return 'tbsp';
+            if (u === 'tsp' || u === 'teaspoon' || u === 'teaspoons') return 'tsp';
+            if (u === 'cup' || u === 'cups') return 'cup';
+            if (u === 'serving' || u === 'servings' || u === 'serv' || u === 'srv') return 'serving';
+            if (u === 'slice' || u === 'slices') return 'slice';
+            if (u === 'piece' || u === 'pieces' || u === 'pc' || u === 'pcs') return 'piece';
+            if (u === 'patty' || u === 'patties') return 'patty';
+            if (u === 'link' || u === 'links') return 'link';
+            if (u === 'egg' || u === 'eggs') return 'egg';
+            if (u === 'bar' || u === 'bars') return 'bar';
+            if (u === 'scoop' || u === 'scoops') return 'scoop';
+            if (u === 'packet' || u === 'packets' || u === 'pkt' || u === 'pouch' || u === 'pouches') return 'packet';
+            if (u === 'bottle' || u === 'bottles') return 'bottle';
+            if (u === 'can' || u === 'cans') return 'can';
+            if (u === 'stick' || u === 'sticks') return 'stick';
+            if (u === 'strip' || u === 'strips') return 'strip';
+            if (u === 'wing' || u === 'wings') return 'wing';
+            if (u === 'nugget' || u === 'nuggets') return 'nugget';
+            if (u === 'tender' || u === 'tenders') return 'tender';
+            if (u === 'taco' || u === 'tacos') return 'taco';
+            if (u === 'burger' || u === 'burgers') return 'burger';
+            if (u === 'sandwich' || u === 'sandwiches') return 'sandwich';
+            if (u === 'bowl' || u === 'bowls') return 'bowl';
+            if (u === 'wedge' || u === 'wedges') return 'wedge';
+            return u;
+        }
+
+        function parseFractionOrNumber(str) {
+            const s = String(str || '').trim()
+                .replace(/½/g, ' 1/2').replace(/¼/g, ' 1/4').replace(/¾/g, ' 3/4')
+                .replace(/⅓/g, ' 1/3').replace(/⅔/g, ' 2/3').replace(/⅛/g, ' 1/8')
+                .trim();
+            if (!s) return NaN;
+            const mixed = s.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+            if (mixed) {
+                const denom = parseFloat(mixed[3]);
+                return denom > 0 ? parseFloat(mixed[1]) + (parseFloat(mixed[2]) / denom) : NaN;
+            }
+            const frac = s.match(/^(\d+)\/(\d+)$/);
+            if (frac) {
+                const denom = parseFloat(frac[2]);
+                return denom > 0 ? parseFloat(frac[1]) / denom : NaN;
+            }
+            return parseFloat(s);
+        }
+
+        function parseHouseholdServing(text) {
+            const raw = String(text || '').trim()
+                .replace(/½/g, ' 1/2').replace(/¼/g, ' 1/4').replace(/¾/g, ' 3/4')
+                .replace(/⅓/g, ' 1/3').replace(/⅔/g, ' 2/3').replace(/⅛/g, ' 1/8')
+                .trim();
+            if (!raw) return null;
+            const cleaned = raw.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+            const m = cleaned.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(fl\.?\s*oz\.?|[a-zA-Z]+(?:\s+[a-zA-Z]+)?)/i);
+            if (m) {
+                const qty = parseFractionOrNumber(m[1]);
+                const rawTail = m[2].trim();
+                const parts = rawTail.split(/\s+/);
+                let canon = normalizeBuilderUnit(rawTail);
+                if (parts.length === 2 && canon === rawTail.toLowerCase()) {
+                    const c1 = normalizeBuilderUnit(parts[0]);
+                    const c2 = normalizeBuilderUnit(parts[1]);
+                    const known = new Set(['g', 'oz', 'fl oz', 'lb', 'ml', 'tbsp', 'tsp', 'cup', 'serving', 'slice', 'piece', 'patty', 'link', 'egg', 'bar', 'scoop', 'packet', 'bottle', 'can', 'stick', 'strip', 'wing', 'nugget', 'tender', 'taco', 'burger', 'sandwich', 'bowl', 'wedge']);
+                    if (known.has(c1)) canon = c1;
+                    else if (known.has(c2)) canon = c2;
+                    else canon = c1;
+                }
+                if (!isNaN(qty) && qty > 0 && canon) {
+                    return { qty: qty, unit: canon };
+                }
+            }
+            const unitOnly = normalizeBuilderUnit(cleaned);
+            if (unitOnly && /^[a-z ]+$/.test(unitOnly)) {
+                return { qty: 1, unit: unitOnly };
+            }
+            return null;
+        }
+
+        function parseDescriptionServingMeasure(desc) {
+            const raw = String(desc || '')
+                .replace(/½/g, ' 1/2').replace(/¼/g, ' 1/4').replace(/¾/g, ' 3/4')
+                .replace(/⅓/g, ' 1/3').replace(/⅔/g, ' 2/3');
+            const m = raw.match(/(?:^|[\s(\[-])(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*-?\s*(fl\.?\s*oz\.?|tablespoons?|tbsp|tbs|tblsp|teaspoons?|tsp|cups?|slices?|pieces?|packets?|pouches?|scoops?|bars?|patties|patty|links?|eggs?|sticks?|strips?|wings?|nuggets?|tenders?)(?=$|[\s)\],.;])/i);
+            if (!m) return null;
+            const qty = parseFractionOrNumber(m[1]);
+            const unit = normalizeBuilderUnit(m[2]);
+            if (!isNaN(qty) && qty > 0 && unit) {
+                return { qty: qty, unit: unit };
+            }
+            return null;
+        }
+
         function computeBuilderItemGrams(parsed, food) {
             const safeParsed = parsed || {};
             let amount = parseFloat(safeParsed.amount);
@@ -7288,17 +7395,74 @@
 
             const unit = String(safeParsed.unit || 'serving').trim() || 'serving';
             const uLow = unit.toLowerCase();
+            const parsedCanon = normalizeBuilderUnit(uLow);
             const servingSize = parseFloat(food && food.servingSize) || 100;
+
+            const nut = food ? getAllNutrients(food) : { calories: 0, protein: 0, fat: 0, carbs: 0, fiber: 0 };
+            const isMyFood = Boolean(food && food.source === 'My Foods');
+            const isAiEstimate = Boolean(food && food.source === 'AI Estimate');
+
+            // Detect foods whose stored nutrients are calibrated per serving rather than per 100 real grams:
+            // Pure fat is ~900 kcal/100g and max 100g macros/100g, so values above 950 kcal/100g or 105g macros/100g
+            // indicate a count-based servingSize (e.g. servingSize=1 for 1 tbsp = 60 kcal stored as 6000 kcal/100g).
+            const hasImpossibleDensity = Boolean(food) && (
+                (nut.calories > 950) ||
+                ((nut.protein + nut.fat + nut.carbs) > 105)
+            );
+
+            const hhParsed = food ? parseHouseholdServing(food.householdServingFullText) : null;
+            const descMeasure = (isMyFood && (!hhParsed || hhParsed.unit === 'g' || hhParsed.unit === 'serving'))
+                ? parseDescriptionServingMeasure(food.description)
+                : null;
+            const effectiveHH = (hhParsed && hhParsed.unit !== 'g' && hhParsed.unit !== 'serving')
+                ? hhParsed
+                : (descMeasure || hhParsed);
+
+            // My Foods entries whose servingSize is a serving-count placeholder rather than a real gram weight:
+            // - servingSize <= 2 (custom food saved with 1 or 2 count units, even for low-calorie foods like salsa)
+            // - servingSize === 100 with "1 serving" household text or Restaurant category (imported menu items)
+            const isServingOnlyMyFood = isMyFood && (
+                hasImpossibleDensity ||
+                servingSize <= 2 ||
+                (Math.abs(servingSize - 100) < 0.01 && (
+                    (hhParsed && hhParsed.unit === 'serving') ||
+                    String(food.foodCategory || '').toLowerCase() === 'restaurant'
+                ))
+            );
 
             let totalGrams = amount * servingSize;
             let gramsPerUnit = servingSize;
             let usingAiGrams = false;
 
-            const isWeightG = (uLow === 'g' || uLow === 'gram' || uLow === 'grams');
-            const isWeightOz = (uLow === 'oz' || uLow === 'ounce' || uLow === 'ounces' || uLow.includes('oz'));
-            const isWeightLb = (uLow === 'lb' || uLow === 'lbs' || uLow.includes('pound'));
+            const isWeightG = (parsedCanon === 'g');
+            const isWeightOz = (parsedCanon === 'oz' || (parsedCanon !== 'fl oz' && uLow.includes('oz')));
+            const isWeightLb = (parsedCanon === 'lb' || uLow.includes('pound'));
+            const isExplicitWeight = isWeightG || isWeightOz || isWeightLb;
 
-            if (isWeightG) {
+            // Match parsed unit against the food's own household serving unit (or compatible culinary volume unit)
+            let hhMatchedGramsPerUnit = null;
+            if (effectiveHH && effectiveHH.unit && effectiveHH.unit !== 'g' && effectiveHH.unit !== 'serving' && parsedCanon) {
+                if (effectiveHH.unit === parsedCanon) {
+                    hhMatchedGramsPerUnit = servingSize / effectiveHH.qty;
+                } else if (BUILDER_VOLUME_TO_TSP[parsedCanon] && BUILDER_VOLUME_TO_TSP[effectiveHH.unit]) {
+                    const volRatio = BUILDER_VOLUME_TO_TSP[parsedCanon] / BUILDER_VOLUME_TO_TSP[effectiveHH.unit];
+                    hhMatchedGramsPerUnit = (servingSize * volRatio) / effectiveHH.qty;
+                }
+            }
+
+            if (isAiEstimate) {
+                gramsPerUnit = servingSize;
+                totalGrams = amount * servingSize;
+            } else if (parsedCanon === 'serving') {
+                gramsPerUnit = servingSize;
+                totalGrams = amount * servingSize;
+            } else if (hhMatchedGramsPerUnit !== null && hhMatchedGramsPerUnit > 0) {
+                gramsPerUnit = hhMatchedGramsPerUnit;
+                totalGrams = amount * gramsPerUnit;
+            } else if (hasImpossibleDensity) {
+                gramsPerUnit = servingSize;
+                totalGrams = amount * servingSize;
+            } else if (isWeightG) {
                 gramsPerUnit = 1;
                 totalGrams = amount;
             } else if (isWeightOz) {
@@ -7307,10 +7471,7 @@
             } else if (isWeightLb) {
                 gramsPerUnit = 453.592;
                 totalGrams = amount * 453.592;
-            } else if (food && food.source === 'AI Estimate') {
-                gramsPerUnit = servingSize;
-                totalGrams = amount * servingSize;
-            } else if (uLow === 'serving' || uLow === 'servings') {
+            } else if (isServingOnlyMyFood) {
                 gramsPerUnit = servingSize;
                 totalGrams = amount * servingSize;
             } else {
@@ -7322,29 +7483,21 @@
                     totalGrams = aiGrams * (amount / baseAmt);
                     gramsPerUnit = totalGrams / amount;
                     usingAiGrams = true;
+                } else if (parsedCanon === 'tbsp' || uLow.includes('tbsp') || uLow.includes('tablespoon')) {
+                    gramsPerUnit = 15;
+                    totalGrams = amount * 15;
+                } else if (parsedCanon === 'tsp' || uLow.includes('tsp') || uLow.includes('teaspoon')) {
+                    gramsPerUnit = 5;
+                    totalGrams = amount * 5;
+                } else if (parsedCanon === 'fl oz') {
+                    gramsPerUnit = 29.5735;
+                    totalGrams = amount * 29.5735;
+                } else if (parsedCanon === 'cup' || uLow.includes('cup')) {
+                    gramsPerUnit = 240;
+                    totalGrams = amount * 240;
                 } else {
-                    const household = String((food && food.householdServingFullText) || '').toLowerCase();
-                    const householdKeywords = ['cup', 'slice', 'tbsp', 'tsp', 'piece', 'patty', 'link', 'egg', 'bar', 'scoop'];
-                    const matchesHousehold = household && (
-                        household.includes(uLow) ||
-                        householdKeywords.some(k => uLow.includes(k) && household.includes(k))
-                    );
-                    if (matchesHousehold) {
-                        gramsPerUnit = servingSize;
-                        totalGrams = amount * servingSize;
-                    } else if (uLow.includes('tbsp') || uLow.includes('tablespoon')) {
-                        gramsPerUnit = 15;
-                        totalGrams = amount * 15;
-                    } else if (uLow.includes('tsp') || uLow.includes('teaspoon')) {
-                        gramsPerUnit = 5;
-                        totalGrams = amount * 5;
-                    } else if (uLow.includes('cup')) {
-                        gramsPerUnit = 240;
-                        totalGrams = amount * 240;
-                    } else {
-                        gramsPerUnit = servingSize;
-                        totalGrams = amount * servingSize;
-                    }
+                    gramsPerUnit = servingSize;
+                    totalGrams = amount * servingSize;
                 }
             }
 
@@ -7361,7 +7514,8 @@
                 totalGrams: totalGrams,
                 foodGroupAmount: totalGrams / servingSize,
                 multiplier: totalGrams / 100,
-                usingAiGrams: usingAiGrams
+                usingAiGrams: usingAiGrams,
+                isServingCalibrated: hasImpossibleDensity || (isServingOnlyMyFood && !isExplicitWeight) || Boolean(isMyFood && descMeasure && Math.abs(servingSize - 100) < 0.01 && hhMatchedGramsPerUnit !== null)
             };
         }
 
@@ -7446,7 +7600,10 @@
 
                 let metaBadgesHtml = '';
                 const convMatch = match ? computeBuilderItemGrams(parsed, match) : computeBuilderItemGrams(parsed, null);
-                metaBadgesHtml += `<span style="background:#f1f5f9; color:#475569; padding:2px 6px; border-radius:4px; font-size:0.78em; font-weight:600;">~${Math.round(convMatch.totalGrams)}g</span>`;
+                const weightBadgeText = convMatch.isServingCalibrated
+                    ? `${convMatch.foodGroupAmount.toFixed(2).replace(/\.?0+$/, '')} serv`
+                    : `~${Math.round(convMatch.totalGrams)}g`;
+                metaBadgesHtml += `<span style="background:#f1f5f9; color:#475569; padding:2px 6px; border-radius:4px; font-size:0.78em; font-weight:600;">${weightBadgeText}</span>`;
 
                 const confRaw = String(parsed.confidence || '').toLowerCase();
                 if (confRaw === 'high' || confRaw === 'medium' || confRaw === 'low') {
