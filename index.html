@@ -12711,6 +12711,179 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             drawer.innerHTML = html;
         }
 
+        function createDismissibleTooltipPlugin(opts) {
+            var allowBlankDismiss = !opts || opts.allowBlankDismiss !== false;
+            return {
+                id: 'empDismissibleTooltip',
+                afterInit: function (chart) {
+                    var canvas = chart.canvas;
+                    if (!canvas) return;
+                    chart._empTooltipState = {
+                        suppressUntil: 0,
+                        preTap: null
+                    };
+
+                    function clearTooltip() {
+                        chart.setActiveElements([]);
+                        if (chart.tooltip && typeof chart.tooltip.setActiveElements === 'function') {
+                            chart.tooltip.setActiveElements([], { x: 0, y: 0 });
+                        }
+                        chart.update('none');
+                    }
+
+                    function getCanvasPos(ev) {
+                        var rect = canvas.getBoundingClientRect();
+                        var clientX = (ev.touches && ev.touches.length) ? ev.touches[0].clientX : ev.clientX;
+                        var clientY = (ev.touches && ev.touches.length) ? ev.touches[0].clientY : ev.clientY;
+                        return { x: clientX - rect.left, y: clientY - rect.top };
+                    }
+
+                    function getActiveTooltipIndex() {
+                        var tt = chart.tooltip;
+                        if (!tt) return -1;
+                        var act = (typeof tt.getActiveElements === 'function') ? tt.getActiveElements() : (tt.dataPoints || []);
+                        if (!act || !act.length) return -1;
+                        return (act[0].index !== undefined) ? act[0].index : ((act[0].dataIndex !== undefined) ? act[0].dataIndex : -1);
+                    }
+
+                    function isTooltipOpen() {
+                        var tt = chart.tooltip;
+                        return Boolean(tt && tt.opacity > 0.05 && getActiveTooltipIndex() >= 0);
+                    }
+
+                    function isInsideTooltip(pos) {
+                        var tt = chart.tooltip;
+                        if (!isTooltipOpen() || !tt.width || !tt.height) return false;
+                        var pad = 6;
+                        return pos.x >= (tt.x - pad) && pos.x <= (tt.x + tt.width + pad) &&
+                               pos.y >= (tt.y - pad) && pos.y <= (tt.y + tt.height + pad);
+                    }
+
+                    function isInsideLegend(pos) {
+                        var lg = chart.legend;
+                        if (!lg || !lg.display) return false;
+                        return pos.x >= lg.left && pos.x <= lg.right &&
+                               pos.y >= lg.top && pos.y <= lg.bottom;
+                    }
+
+                    function getHitElementIndex(ev) {
+                        var hits = chart.getElementsAtEventForMode(ev, 'nearest', { intersect: true }, true);
+                        if (hits && hits.length > 0) return hits[0].index;
+                        return -1;
+                    }
+
+                    function onCanvasPointerDown(ev) {
+                        var st = chart._empTooltipState;
+                        if (!st) return;
+                        var pos = getCanvasPos(ev);
+                        var ttVisible = isTooltipOpen();
+                        var activeIdx = getActiveTooltipIndex();
+                        var inTooltip = isInsideTooltip(pos);
+                        var inLegend = isInsideLegend(pos);
+                        var hitIdx = getHitElementIndex(ev);
+
+                        st.preTap = {
+                            visible: ttVisible,
+                            activeIdx: activeIdx,
+                            inTooltip: inTooltip,
+                            inLegend: inLegend,
+                            hitIdx: hitIdx,
+                            pointerType: ev.pointerType || 'mouse'
+                        };
+
+                        // 1. Tapping directly on the tooltip popup hides it immediately and blocks underlying bars
+                        if (ttVisible && inTooltip) {
+                            st.suppressUntil = Date.now() + 450;
+                            clearTooltip();
+                            return;
+                        }
+
+                        // 2. Tapping any blank area of the chart (not a bar/point and not the legend) hides it immediately
+                        if (allowBlankDismiss && ttVisible && !inLegend && hitIdx < 0) {
+                            st.suppressUntil = Date.now() + 350;
+                            clearTooltip();
+                            return;
+                        }
+                    }
+
+                    function onCanvasClick(ev) {
+                        var st = chart._empTooltipState;
+                        if (!st) return;
+                        var pre = st.preTap;
+                        st.preTap = null;
+                        if (Date.now() < st.suppressUntil) return;
+
+                        // 3. Tapping the same active bar/point again toggles the tooltip closed
+                        if (pre && pre.visible && pre.hitIdx >= 0 && pre.hitIdx === pre.activeIdx) {
+                            var curHit = getHitElementIndex(ev);
+                            if (curHit === pre.activeIdx) {
+                                st.suppressUntil = Date.now() + 350;
+                                clearTooltip();
+                                return;
+                            }
+                        }
+
+                        // 4. Fallback for synthetic click events without a preceding pointerdown
+                        if (!pre) {
+                            var pos = getCanvasPos(ev);
+                            var ttVisible = isTooltipOpen();
+                            if (ttVisible && isInsideTooltip(pos)) {
+                                st.suppressUntil = Date.now() + 450;
+                                clearTooltip();
+                                return;
+                            }
+                            if (allowBlankDismiss && ttVisible && !isInsideLegend(pos) && getHitElementIndex(ev) < 0) {
+                                st.suppressUntil = Date.now() + 350;
+                                clearTooltip();
+                            }
+                        }
+                    }
+
+                    function onDocPointerDown(ev) {
+                        if (!canvas.isConnected) return;
+                        if (ev.target === canvas || canvas.contains(ev.target)) return;
+                        if (isTooltipOpen()) {
+                            clearTooltip();
+                        }
+                    }
+
+                    function onKeyDown(ev) {
+                        if (ev.key === 'Escape' && isTooltipOpen()) {
+                            clearTooltip();
+                        }
+                    }
+
+                    canvas.addEventListener('pointerdown', onCanvasPointerDown, true);
+                    canvas.addEventListener('click', onCanvasClick, false);
+                    document.addEventListener('pointerdown', onDocPointerDown, true);
+                    document.addEventListener('keydown', onKeyDown, false);
+
+                    chart._empTooltipCleanup = function () {
+                        canvas.removeEventListener('pointerdown', onCanvasPointerDown, true);
+                        canvas.removeEventListener('click', onCanvasClick, false);
+                        document.removeEventListener('pointerdown', onDocPointerDown, true);
+                        document.removeEventListener('keydown', onKeyDown, false);
+                    };
+                },
+                beforeEvent: function (chart, args) {
+                    var st = chart._empTooltipState;
+                    if (!st) return;
+                    var evType = args && args.event ? args.event.type : '';
+                    if (Date.now() < st.suppressUntil) {
+                        if (evType === 'mousemove' || evType === 'click' || evType === 'touchstart' || evType === 'touchmove') {
+                            return false;
+                        }
+                    }
+                },
+                beforeDestroy: function (chart) {
+                    if (typeof chart._empTooltipCleanup === 'function') {
+                        chart._empTooltipCleanup();
+                        chart._empTooltipCleanup = null;
+                    }
+                }
+            };
+        }
+
         function renderWeightChart() {
             const canvas = document.getElementById('weightChart');
             if (!canvas) return;
@@ -12958,6 +13131,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    events: ['mousemove', 'mouseout', 'click'],
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
                         legend: {
@@ -13033,7 +13207,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                         }
                     }
                 },
-                plugins: [goalLinePlugin]
+                plugins: [goalLinePlugin, createDismissibleTooltipPlugin({ allowBlankDismiss: true })]
             });
 
             // Auto-scroll to latest dates when expanded & horizontally scrollable
@@ -16749,7 +16923,8 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
+                    events: ['mousemove', 'mouseout', 'click'],
+                    interaction: { mode: 'index', intersect: true },
                     plugins: {
                         legend: {
                             display: datasets.length > 1,
@@ -16757,6 +16932,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                             labels: { color: tickColor, boxWidth: 11, padding: 10, font: { size: 11, weight: '600' } }
                         },
                         tooltip: {
+                            animation: { duration: 140 },
                             backgroundColor: isDark ? 'rgba(20, 23, 31, 0.96)' : 'rgba(15, 23, 42, 0.92)',
                             titleColor: '#f8fafc',
                             bodyColor: '#e2e8f0',
@@ -16810,7 +16986,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                         }
                     }
                 },
-                plugins: [goalLinePlugin]
+                plugins: [goalLinePlugin, createDismissibleTooltipPlugin({ allowBlankDismiss: true })]
             });
 
             if (exViewState.expanded && scrollEl && scrollEl.scrollWidth > scrollEl.clientWidth) {
