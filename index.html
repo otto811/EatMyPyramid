@@ -2102,6 +2102,21 @@
             font-size: 12px;
             font-weight: 700;
         }
+        .ep-zone-feel {
+            margin-top: 5px;
+            padding: 7px 9px;
+            border-radius: 8px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            font-size: 11.5px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+        .ep-zone-feel.hr-active {
+            background: var(--accent-soft);
+            border-color: transparent;
+            color: var(--accent-text);
+        }
         .ex-goal-editor-row {
             display: flex;
             align-items: center;
@@ -4613,9 +4628,11 @@
                     <div style="min-width:0;">
                         <label style="font-size:11px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:3px;">Intensity</label>
                         <select id="exLogExertion" style="width:100%; min-width:0; padding:8px; font-size:13.5px;">
-                            <option value="low">Low</option>
-                            <option value="moderate" selected>Moderate</option>
-                            <option value="high">High</option>
+                            <option value="z1">Z1 · Very Light</option>
+                            <option value="z2">Z2 · Light</option>
+                            <option value="z3" selected>Z3 · Moderate</option>
+                            <option value="z4">Z4 · Hard</option>
+                            <option value="z5">Z5 · Maximum</option>
                         </select>
                     </div>
                     <button type="button" id="exSaveBtn" class="v10-btn" style="height:40px; padding:0 14px; font-size:13px;" onclick="saveExerciseFromTracker()">Save</button>
@@ -13804,22 +13821,145 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
     
     <script>
         // ==================== ADVANCED PTS CALCULATOR ====================
-        // ACSM / 2011 Compendium MET lookup per exercise type and exertion tier, plus wearable HR clamps
+        // 2024 Adult & Older Adult Compendium of Physical Activities (Herrmann et al., 2024)
+        // 5-Zone MET lookup (z1..z5) + backward-compatible low/moderate/high aliases & biomechanical HR clamps
         const EP_MET_TABLE = {
-            casual_walk: { low: 2.0, moderate: 2.8, high: 3.5, min: 1.8, max: 4.5, label: 'Casual Walk', color: '#0ea5e9' },
-            brisk_walk:  { low: 2.8, moderate: 3.8, high: 4.8, min: 2.5, max: 5.8, label: 'Brisk Walking', color: '#4f46e5' },
-            speed_walk:  { low: 3.5, moderate: 4.5, high: 5.8, min: 3.0, max: 6.8, label: 'Speed Walking', color: '#6366f1' },
-            pilates:     { low: 2.5, moderate: 3.3, high: 4.5, min: 2.0, max: 5.2, label: 'Pilates', color: '#ec4899' },
-            yoga:        { low: 2.0, moderate: 3.0, high: 4.5, min: 1.8, max: 5.2, label: 'Yoga', color: '#14b8a6' },
-            strength:    { low: 3.0, moderate: 4.5, high: 6.0, min: 2.5, max: 7.5, label: 'Strength Training', color: '#f59e0b' },
-            elliptical:  { low: 3.5, moderate: 5.0, high: 7.5, min: 3.0, max: 9.5, label: 'Elliptical', color: '#8b5cf6' },
-            treadmill:   { low: 3.3, moderate: 5.0, high: 8.5, min: 2.8, max: 10.5, label: 'Treadmill', color: '#3b82f6' },
-            run:         { low: 6.0, moderate: 8.5, high: 11.0, min: 5.0, max: 13.5, label: 'Running', color: '#ef4444' },
-            cycling:     { low: 4.0, moderate: 6.8, high: 10.0, min: 3.2, max: 12.5, label: 'Cycling', color: '#10b981' },
-            swimming:    { low: 4.5, moderate: 6.8, high: 9.8, min: 3.5, max: 11.5, label: 'Swimming', color: '#06b6d4' },
-            rowing:      { low: 4.2, moderate: 7.0, high: 10.5, min: 3.5, max: 12.5, label: 'Rowing', color: '#f97316' },
-            hiit:        { low: 5.5, moderate: 8.0, high: 11.0, min: 4.5, max: 13.0, label: 'HIIT', color: '#d946ef' }
+            casual_walk: { z1: 2.0, z2: 2.5, z3: 3.0, z4: 3.8, z5: 4.5, low: 2.5, moderate: 3.0, high: 3.8, min: 1.8, max: 4.8, label: 'Casual Walk', color: '#0ea5e9' },
+            brisk_walk:  { z1: 2.5, z2: 3.3, z3: 4.3, z4: 5.0, z5: 6.0, low: 3.3, moderate: 4.3, high: 5.0, min: 2.2, max: 6.5, label: 'Brisk Walking', color: '#4f46e5' },
+            speed_walk:  { z1: 3.0, z2: 3.8, z3: 5.0, z4: 6.5, z5: 8.0, low: 3.8, moderate: 5.0, high: 6.5, min: 2.8, max: 8.5, label: 'Speed Walking', color: '#6366f1' },
+            pilates:     { z1: 2.2, z2: 2.8, z3: 3.5, z4: 4.5, z5: 5.2, low: 2.8, moderate: 3.5, high: 4.5, min: 2.0, max: 5.5, label: 'Pilates', color: '#ec4899' },
+            yoga:        { z1: 2.0, z2: 2.5, z3: 3.3, z4: 4.2, z5: 5.0, low: 2.5, moderate: 3.3, high: 4.2, min: 1.8, max: 5.5, label: 'Yoga', color: '#14b8a6' },
+            strength:    { z1: 2.5, z2: 3.5, z3: 4.5, z4: 6.0, z5: 7.5, low: 3.5, moderate: 4.5, high: 6.0, min: 2.2, max: 8.0, label: 'Strength Training', color: '#f59e0b' },
+            elliptical:  { z1: 3.2, z2: 4.2, z3: 5.5, z4: 7.5, z5: 9.5, low: 4.2, moderate: 5.5, high: 7.5, min: 2.8, max: 10.0, label: 'Elliptical', color: '#8b5cf6' },
+            treadmill:   { z1: 2.5, z2: 3.5, z3: 5.0, z4: 7.5, z5: 10.0, low: 3.5, moderate: 5.0, high: 7.5, min: 2.2, max: 11.0, label: 'Treadmill', color: '#3b82f6' },
+            run:         { z1: 5.5, z2: 7.0, z3: 8.8, z4: 11.0, z5: 13.0, low: 7.0, moderate: 8.8, high: 11.0, min: 4.8, max: 14.0, label: 'Running', color: '#ef4444' },
+            cycling:     { z1: 3.5, z2: 4.5, z3: 6.8, z4: 9.0, z5: 11.5, low: 4.5, moderate: 6.8, high: 9.0, min: 3.0, max: 13.0, label: 'Cycling', color: '#10b981' },
+            swimming:    { z1: 3.5, z2: 4.8, z3: 6.0, z4: 9.5, z5: 11.0, low: 4.8, moderate: 6.0, high: 9.5, min: 3.0, max: 12.0, label: 'Swimming', color: '#06b6d4' },
+            rowing:      { z1: 3.5, z2: 4.5, z3: 5.5, z4: 7.5, z5: 11.0, low: 4.5, moderate: 5.5, high: 7.5, min: 3.0, max: 12.5, label: 'Rowing', color: '#f97316' },
+            hiit:        { z1: 4.0, z2: 5.5, z3: 8.0, z4: 10.0, z5: 12.0, low: 5.5, moderate: 8.0, high: 10.0, min: 3.5, max: 13.0, label: 'HIIT', color: '#d946ef' }
         };
+
+        const EP_ZONE_META = {
+            z1: {
+                num: 1,
+                name: 'Very Light',
+                shortCue: 'Easy full conversation',
+                feel: 'Very relaxed; easy to hold a full conversation without pausing.',
+                minPct: 0.50,
+                maxPct: 0.60
+            },
+            z2: {
+                num: 2,
+                name: 'Light',
+                shortCue: 'Full sentences, deeper breathing',
+                feel: 'Comfortable pace; you can speak in full sentences, though breathing is deeper.',
+                minPct: 0.60,
+                maxPct: 0.70
+            },
+            z3: {
+                num: 3,
+                name: 'Moderate',
+                shortCue: 'Short phrases only',
+                feel: 'Moderately hard; you can speak only in short phrases before needing a breath.',
+                minPct: 0.70,
+                maxPct: 0.80
+            },
+            z4: {
+                num: 4,
+                name: 'Hard',
+                shortCue: '1–2 words at a time',
+                feel: 'Challenging; speaking is limited to one or two words at a time.',
+                minPct: 0.80,
+                maxPct: 0.90
+            },
+            z5: {
+                num: 5,
+                name: 'Maximum',
+                shortCue: 'All-out, unable to speak',
+                feel: 'All-out effort; unable to speak; sustainable only for short bursts.',
+                minPct: 0.90,
+                maxPct: 1.00
+            }
+        };
+
+        function normalizeExertionZone(raw) {
+            var k = String(raw || '').toLowerCase().trim();
+            if (k === 'z1' || k === 'zone1') return 'z1';
+            if (k === 'z2' || k === 'zone2' || k === 'low') return 'z2';
+            if (k === 'z3' || k === 'zone3' || k === 'moderate') return 'z3';
+            if (k === 'z4' || k === 'zone4' || k === 'high') return 'z4';
+            if (k === 'z5' || k === 'zone5') return 'z5';
+            return 'z3';
+        }
+
+        function getMetForZone(meta, exertionKey) {
+            var z = normalizeExertionZone(exertionKey);
+            if (meta && typeof meta[z] === 'number' && !isNaN(meta[z])) return meta[z];
+            // Graceful fallback for previously saved custom exercises with only low/moderate/high
+            var lowVal = (meta && meta.low) ? meta.low : 3.0;
+            var modVal = (meta && meta.moderate) ? meta.moderate : 4.5;
+            var highVal = (meta && meta.high) ? meta.high : 6.5;
+            var minVal = (meta && meta.min) ? meta.min : 1.8;
+            var maxVal = (meta && meta.max) ? meta.max : 12.0;
+            if (z === 'z1') return Math.max(minVal, Math.round(lowVal * 0.78 * 10) / 10);
+            if (z === 'z2') return lowVal;
+            if (z === 'z3') return modVal;
+            if (z === 'z4') return highVal;
+            return Math.min(maxVal, Math.round(highVal * 1.2 * 10) / 10);
+        }
+
+        function formatExertionLabel(raw) {
+            var k = String(raw || '').toLowerCase().trim();
+            if (EP_ZONE_META[k]) {
+                return 'Zone ' + EP_ZONE_META[k].num + ' · ' + EP_ZONE_META[k].name;
+            }
+            if (k === 'low') return 'Low';
+            if (k === 'moderate') return 'Moderate';
+            if (k === 'high') return 'High';
+            return 'Moderate';
+        }
+
+        function detectHrZone(hrVal, hrMax) {
+            if (!hrMax || hrMax <= 0) return 'z3';
+            var pct = hrVal / hrMax;
+            if (pct < 0.60) return 'z1';
+            if (pct < 0.70) return 'z2';
+            if (pct < 0.80) return 'z3';
+            if (pct < 0.90) return 'z4';
+            return 'z5';
+        }
+
+        // 2024 Older Adult Compendium resting baseline: 3.5 mL/kg/min (<=50) smoothly ramping to 2.7 mL/kg/min (>=65)
+        function computeRestingVo2(age) {
+            var a = parseFloat(age) || 40;
+            var t = Math.max(0.0, Math.min(1.0, (a - 50.0) / 15.0));
+            return 3.5 - (0.8 * t);
+        }
+
+        // FRIEND Registry VO2max prediction equation (Myers, Kaminsky et al., 2017/2022)
+        function computeFriendVo2Max(gender, age, weightLbs) {
+            var isFemale = (gender === 'female') ? 1.0 : 0.0;
+            var raw = 79.9 - (0.39 * age) - (13.7 * isFemale) - (0.127 * weightLbs);
+            return Math.max(18.0, Math.min(60.0, raw));
+        }
+
+        function refreshAdvancedZoneLabels(age) {
+            var sel = document.getElementById('ep-exertion');
+            if (!sel) return;
+            var validAge = !isNaN(age) && age >= 15 && age <= 100;
+            var hrMax = validAge ? (208.0 - (0.7 * age)) : 0;
+            var keys = ['z1', 'z2', 'z3', 'z4', 'z5'];
+            for (var i = 0; i < sel.options.length; i++) {
+                var opt = sel.options[i];
+                var zk = opt.value;
+                var info = EP_ZONE_META[zk];
+                if (!info) continue;
+                var rangeTxt = validAge
+                    ? (Math.round(hrMax * info.minPct) + '–' + Math.round(hrMax * info.maxPct) + ' bpm')
+                    : (Math.round(info.minPct * 100) + '–' + Math.round(info.maxPct * 100) + '% HR');
+                opt.textContent = 'Zone ' + info.num + ' · ' + info.name + ' (' + rangeTxt + ') — ' + info.shortCue;
+            }
+        }
 
         const EX_CUSTOM_COLORS = ['#059669', '#0284c7', '#7c3aed', '#db2777', '#ea580c', '#65a30d', '#ca8a04', '#0891b2'];
 
@@ -13903,9 +14043,15 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
 
             refreshAllExerciseTypeSelects();
 
-            // Pre-fill gender & age if saved
+            // Pre-fill gender, age & optional resting HR if saved
             if (appData.gender) document.getElementById('ep-gender').value = appData.gender;
             if (appData.age) document.getElementById('ep-age').value = appData.age;
+            const epRhrEl = document.getElementById('ep-rhr');
+            if (epRhrEl) {
+                epRhrEl.value = (appData.restingHR && parseFloat(appData.restingHR) >= 35 && parseFloat(appData.restingHR) <= 110)
+                    ? String(Math.round(parseFloat(appData.restingHR)))
+                    : '';
+            }
 
             // Pre-fill workout fields from the invoking modal/card
             const epTypeEl = document.getElementById('ep-type');
@@ -13924,7 +14070,9 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
 
                 if (epTypeEl && trkTypeEl && trkTypeEl.value) epTypeEl.value = trkTypeEl.value;
                 if (epDurEl && trkDurEl && parseFloat(trkDurEl.value) > 0) epDurEl.value = trkDurEl.value;
-                if (epExertionEl && trkExertionEl && trkExertionEl.value) epExertionEl.value = trkExertionEl.value;
+                if (epExertionEl && trkExertionEl && trkExertionEl.value) {
+                    epExertionEl.value = normalizeExertionZone(trkExertionEl.value);
+                }
 
                 var isEditing = (typeof editingExerciseId !== 'undefined' && editingExerciseId);
                 if (epHrEl) {
@@ -13952,10 +14100,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 if (epTypeEl && qTypeEl && qTypeEl.value) epTypeEl.value = qTypeEl.value;
                 if (epDurEl && qDurEl && parseFloat(qDurEl.value) > 0) epDurEl.value = qDurEl.value;
                 if (epExertionEl && qIntEl && qIntEl.value) {
-                    var lowInt = String(qIntEl.value).toLowerCase();
-                    if (lowInt === 'low' || lowInt === 'moderate' || lowInt === 'high') {
-                        epExertionEl.value = lowInt;
-                    }
+                    epExertionEl.value = normalizeExertionZone(qIntEl.value);
                 }
                 if (ctxEl) ctxEl.style.display = 'none';
                 if (applyBtn) applyBtn.textContent = 'Apply Points';
@@ -13977,11 +14122,19 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             const age = parseFloat(document.getElementById('ep-age').value) || 0;
             const weightLbs = parseFloat(document.getElementById('ep-weight').value) || 0;
             const duration = parseFloat(document.getElementById('ep-duration').value) || 0;
-            const exertion = document.getElementById('ep-exertion').value;
+            const exertionZone = normalizeExertionZone(document.getElementById('ep-exertion').value);
             const type = document.getElementById('ep-type').value;
             const hrInput = document.getElementById('ep-hr');
             const hrRaw = hrInput ? hrInput.value.trim() : '';
             const hrVal = hrRaw === '' ? NaN : parseFloat(hrRaw);
+            const rhrInput = document.getElementById('ep-rhr');
+            const rhrRaw = rhrInput ? rhrInput.value.trim() : '';
+            const rhrVal = rhrRaw === '' ? NaN : parseFloat(rhrRaw);
+
+            // Update resting HR placeholder by sex and dynamic Tanaka BPM ranges in zone dropdown
+            const defaultRhr = gender === 'male' ? 68 : 72;
+            if (rhrInput) rhrInput.placeholder = 'Default ' + defaultRhr;
+            refreshAdvancedZoneLabels(age);
 
             const clearBtn = document.getElementById('ep-hr-clear');
             if (clearBtn) clearBtn.style.display = hrRaw !== '' ? 'flex' : 'none';
@@ -13990,55 +14143,76 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             const netCalNoteEl = document.getElementById('ep-net-cal-note');
             const pointsResultEl = document.getElementById('ep-points-result');
             const basisNoteEl = document.getElementById('ep-basis-note');
+            const zoneFeelEl = document.getElementById('ep-zone-feel');
+
+            const selZoneMeta = EP_ZONE_META[exertionZone] || EP_ZONE_META.z3;
 
             if (age <= 0 || weightLbs <= 0 || duration <= 0) {
                 calResultEl.textContent = "--";
                 if (netCalNoteEl) netCalNoteEl.textContent = "Net active: --";
                 pointsResultEl.textContent = "--";
-                if (basisNoteEl) basisNoteEl.textContent = "Classic WW Hybrid Rate: 1 EMP Pt = 100 kcal";
+                if (basisNoteEl) basisNoteEl.textContent = "2024 Compendium + FRIEND VO2max • 1 EMP Pt = 100 kcal";
+                if (zoneFeelEl) {
+                    zoneFeelEl.classList.remove('hr-active');
+                    zoneFeelEl.textContent = 'Feel: ' + selZoneMeta.feel;
+                }
                 return 0;
             }
 
             const row = getExerciseTypeMeta(type);
             const weightKg = weightLbs / 2.20462;
-            const sexFactor = gender === 'male' ? 1.0 : 0.94;
-            const ageFactor = Math.max(0.85, 1.0 - Math.max(0, age - 25) * 0.002);
-            const bioFactor = sexFactor * ageFactor;
+            const hrMax = 208.0 - (0.7 * age); // Tanaka et al. (2001)
+            const hrRest = (!isNaN(rhrVal) && rhrVal >= 35 && rhrVal <= 110) ? rhrVal : defaultRhr;
+            const vo2Rest = computeRestingVo2(age); // 3.5 (<=50) -> 2.7 mL/kg/min (>=65, 2024 Older Adult Compendium)
+            const vo2Max = computeFriendVo2Max(gender, age, weightLbs); // FRIEND Registry (Myers/Kaminsky)
 
             const hasValidHR = !isNaN(hrVal) && hrVal >= 45 && hrVal <= 220;
-            let effectiveMET = row[exertion] || row.moderate;
-            let effBio = bioFactor;
+            let effectiveMET = getMetForZone(row, exertionZone);
+            let activeZoneKey = exertionZone;
 
             if (hasValidHR) {
-                // Karvonen %HRR (~%VO2R) blended 65/35 with modality tier and biomechanically clamped
-                const hrMax = 208.0 - (0.7 * age);
-                const hrRest = gender === 'male' ? 68.0 : 72.0;
+                // Karvonen %HRR (~%VO2R) anchored to FRIEND VO2max, blended 65/35 with BPM-detected modality zone
                 const hrr = Math.max(0.05, Math.min(1.05, (hrVal - hrRest) / Math.max(30.0, hrMax - hrRest)));
-                const maxCapMET = 12.0 * bioFactor;
-                const hrMET = 1.0 + hrr * (maxCapMET - 1.0);
-                const blendedMET = 0.65 * hrMET + 0.35 * (effectiveMET * bioFactor);
-                effectiveMET = Math.max(row.min * bioFactor, Math.min(row.max, blendedMET));
-                // bioFactor is already embedded inside both hrMET and baseMET above
-                effBio = 1.0;
+                const vo2Hr = vo2Rest + hrr * (vo2Max - vo2Rest);
+                const hrMET = vo2Hr / 3.5;
+                activeZoneKey = detectHrZone(hrVal, hrMax);
+                const anchorMET = getMetForZone(row, activeZoneKey);
+                const blendedMET = (0.65 * hrMET) + (0.35 * anchorMET);
+                effectiveMET = Math.max(row.min || 1.8, Math.min(row.max || 14.0, blendedMET));
             }
 
-            const grossKcal = Math.max(0, effectiveMET * effBio * 3.5 * weightKg / 200.0 * duration);
-            const netKcal = Math.max(0, (effectiveMET - 1.0) * effBio * 3.5 * weightKg / 200.0 * duration);
+            const grossKcal = Math.max(0, effectiveMET * 3.5 * weightKg / 200.0 * duration);
+            const restKcal = Math.max(0, vo2Rest * weightKg / 200.0 * duration);
+            const netKcal = Math.max(0, grossKcal - restKcal);
 
-            // Option A2 Default: Classic WW Quick-Add Parity (~100 gross kcal per EMP Exercise Point)
+            // Classic WW / EMP Points Parity: 1 EMP Exercise Point = 100 gross kcal
             const points = grossKcal / 100.0;
 
-            const exertionLabel = exertion.charAt(0).toUpperCase() + exertion.slice(1);
+            const activeZoneMeta = EP_ZONE_META[activeZoneKey] || EP_ZONE_META.z3;
+            const activeZoneLbl = 'Zone ' + activeZoneMeta.num + ' · ' + activeZoneMeta.name;
+
             calResultEl.textContent = Math.round(grossKcal) + " kcal";
             if (netCalNoteEl) netCalNoteEl.textContent = "Net active: ~" + Math.round(netKcal) + " kcal";
             pointsResultEl.textContent = points.toFixed(1);
+
+            if (zoneFeelEl) {
+                if (hasValidHR) {
+                    const pctMax = Math.round((hrVal / hrMax) * 100);
+                    zoneFeelEl.classList.add('hr-active');
+                    zoneFeelEl.textContent = 'BPM Detected: ' + activeZoneLbl + ' (' + pctMax + '% Max HR) — ' + activeZoneMeta.feel;
+                } else {
+                    zoneFeelEl.classList.remove('hr-active');
+                    zoneFeelEl.textContent = 'Feel: ' + selZoneMeta.feel;
+                }
+            }
+
             if (basisNoteEl) {
                 if (hasValidHR) {
-                    basisNoteEl.textContent = "Smartwatch HR (" + Math.round(hrVal) + " BPM) + " + exertionLabel + " • 1 pt = 100 kcal";
+                    basisNoteEl.textContent = "FRIEND + Karvonen (" + Math.round(hrVal) + " BPM · " + activeZoneLbl + ") • 1 pt = 100 kcal";
                 } else if (hrRaw !== '') {
-                    basisNoteEl.textContent = "Enter 45–220 BPM (using " + exertionLabel + " preset) • 1 pt = 100 kcal";
+                    basisNoteEl.textContent = "Enter 45–220 BPM (using " + activeZoneLbl + " preset) • 1 pt = 100 kcal";
                 } else {
-                    basisNoteEl.textContent = "Preset: " + row.label + " (" + exertionLabel + ") • 1 pt = 100 kcal";
+                    basisNoteEl.textContent = "2024 Compendium: " + row.label + " (" + activeZoneLbl + ") • 1 pt = 100 kcal";
                 }
             }
             return points;
@@ -14048,15 +14222,27 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             const points = calculateAdvancedPts();
             if (points === undefined || isNaN(points) || points <= 0) return;
 
-            // Save gender and age for future use
+            // Save gender, age & optional resting HR for future use
             appData.gender = document.getElementById('ep-gender').value;
             appData.age = parseFloat(document.getElementById('ep-age').value) || 0;
+            const rhrInputEl = document.getElementById('ep-rhr');
+            const rhrRaw = rhrInputEl ? rhrInputEl.value.trim() : '';
+            const rhrNum = rhrRaw !== '' ? parseFloat(rhrRaw) : NaN;
+            if (!isNaN(rhrNum) && rhrNum >= 35 && rhrNum <= 110) {
+                appData.restingHR = Math.round(rhrNum);
+            } else if (rhrRaw === '') {
+                delete appData.restingHR;
+            }
 
             const epType = document.getElementById('ep-type').value || 'brisk_walk';
             const epDur = Math.max(1, Math.round(parseFloat(document.getElementById('ep-duration').value) || 0));
-            const epExertion = document.getElementById('ep-exertion').value || 'moderate';
             const epHrRaw = document.getElementById('ep-hr') ? document.getElementById('ep-hr').value.trim() : '';
             const epHr = epHrRaw !== '' ? (parseFloat(epHrRaw) || null) : null;
+            const hrMaxSave = 208.0 - (0.7 * appData.age);
+            const hasValidHrSave = epHr !== null && !isNaN(epHr) && epHr >= 45 && epHr <= 220;
+            const epExertion = hasValidHrSave
+                ? detectHrZone(epHr, hrMaxSave)
+                : normalizeExertionZone(document.getElementById('ep-exertion').value || 'z3');
             const roundedPts = Math.round(points * 10) / 10;
             const grossCals = Math.round(points * 100);
             var shouldCheckGoalPrompt = true;
@@ -14122,6 +14308,8 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 // Sync tracker form fields so they reflect what was just logged
                 const trkTypeEl = document.getElementById('exLogType');
                 if (trkTypeEl) trkTypeEl.value = meta.key;
+                const trkExEl = document.getElementById('exLogExertion');
+                if (trkExEl) trkExEl.value = normalizeExertionZone(epExertion);
 
                 renderBarometers();
                 if (typeof renderExWeeklyGoalsSection === 'function') renderExWeeklyGoalsSection();
@@ -14225,22 +14413,31 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 </div>
 
                 <div class="ep-group">
-                    <label for="ep-exertion">Exertion Tier:</label>
+                    <label for="ep-exertion">Exertion Zone (Physical Feel &amp; Breathing):</label>
                     <select id="ep-exertion" onchange="calculateAdvancedPts()">
-                        <option value="low">Low (Zone 1/2 — Easy / Conversational)</option>
-                        <option value="moderate" selected>Moderate (Zone 3 — Brisk / Steady Sweat)</option>
-                        <option value="high">High (Zone 4/5 — Vigorous / Hard Breathing)</option>
+                        <option value="z1">Zone 1 · Very Light (50–60% HR) — Easy full conversation</option>
+                        <option value="z2">Zone 2 · Light (60–70% HR) — Full sentences, deeper breathing</option>
+                        <option value="z3" selected>Zone 3 · Moderate (70–80% HR) — Short phrases only</option>
+                        <option value="z4">Zone 4 · Hard (80–90% HR) — 1–2 words at a time</option>
+                        <option value="z5">Zone 5 · Maximum (90–100% HR) — All-out, unable to speak</option>
                     </select>
+                    <div id="ep-zone-feel" class="ep-zone-feel">Feel: Moderately hard; you can speak only in short phrases before needing a breath.</div>
                 </div>
 
-                <div class="ep-group" style="margin-bottom:0;">
-                    <label for="ep-hr">Smartwatch Avg HR (BPM, optional):</label>
-                    <div class="ep-hr-row">
-                        <input type="number" id="ep-hr" placeholder="Optional (e.g. 132)" min="45" max="220" step="1" inputmode="numeric" pattern="[0-9]*" oninput="calculateAdvancedPts()">
-                        <button type="button" id="ep-hr-clear" class="ep-clear-btn" onclick="clearAdvancedHR()">Clear</button>
+                <div class="ep-row dual-input" style="margin-bottom:0;">
+                    <div class="ep-group" style="flex:1.35;">
+                        <label for="ep-hr">Smartwatch Avg HR (BPM):</label>
+                        <div class="ep-hr-row">
+                            <input type="number" id="ep-hr" placeholder="Optional (e.g. 118)" min="45" max="220" step="1" inputmode="numeric" pattern="[0-9]*" oninput="calculateAdvancedPts()">
+                            <button type="button" id="ep-hr-clear" class="ep-clear-btn" style="min-width:52px; padding:0 9px; font-size:0.82rem;" onclick="clearAdvancedHR()">Clear</button>
+                        </div>
                     </div>
-                    <div class="ep-hint">Leave blank to use the Exertion Tier above.</div>
+                    <div class="ep-group" style="flex:0.85;">
+                        <label for="ep-rhr">Resting HR (opt.):</label>
+                        <input type="number" id="ep-rhr" placeholder="Default 68" min="35" max="110" step="1" inputmode="numeric" pattern="[0-9]*" oninput="calculateAdvancedPts()">
+                    </div>
                 </div>
+                <div class="ep-hint" style="margin-top:4px;">Leave Avg HR blank to use the Exertion Zone above.</div>
             </div>
 
             <div class="ep-results">
@@ -15915,13 +16112,9 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
         function estimateSessionCaloriesAndPoints(typeKey, duration, exertion) {
             var meta = getExerciseTypeMeta(typeKey);
             var weightLbs = parseFloat(document.getElementById('weightInput').value) || (appData && appData.weight) || 175;
-            var age = (appData && appData.age) ? parseFloat(appData.age) : 40;
-            var gender = (appData && appData.gender) ? appData.gender : 'female';
             var weightKg = weightLbs / 2.20462;
-            var sexFactor = (gender === 'male') ? 1.0 : 0.94;
-            var ageFactor = Math.max(0.85, 1.0 - Math.max(0, age - 25) * 0.002);
-            var met = meta[exertion] || meta.moderate || 4.0;
-            var grossKcal = Math.max(0, met * sexFactor * ageFactor * 3.5 * weightKg / 200.0 * duration);
+            var met = (typeof getMetForZone === 'function') ? getMetForZone(meta, exertion) : (meta[exertion] || meta.moderate || 4.0);
+            var grossKcal = Math.max(0, met * 3.5 * weightKg / 200.0 * duration);
             var pts = Math.round((grossKcal / 100.0) * 10) / 10;
             return { calories: Math.round(grossKcal), points: pts };
         }
@@ -16285,9 +16478,9 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             if (dup) return alert('An exercise named "' + label + '" already exists.');
 
             var preset = presetEl ? presetEl.value : 'moderate';
-            var metCfg = { low: 3.5, moderate: 5.0, high: 7.0, min: 2.5, max: 9.0 };
-            if (preset === 'light') metCfg = { low: 2.2, moderate: 3.0, high: 4.2, min: 1.8, max: 5.5 };
-            else if (preset === 'vigorous') metCfg = { low: 5.0, moderate: 7.5, high: 10.5, min: 4.0, max: 13.0 };
+            var metCfg = { z1: 2.8, z2: 3.8, z3: 5.0, z4: 6.5, z5: 8.0, low: 3.8, moderate: 5.0, high: 6.5, min: 2.4, max: 9.0 };
+            if (preset === 'light') metCfg = { z1: 1.8, z2: 2.4, z3: 3.0, z4: 3.8, z5: 4.6, low: 2.4, moderate: 3.0, high: 3.8, min: 1.6, max: 5.2 };
+            else if (preset === 'vigorous') metCfg = { z1: 4.0, z2: 5.5, z3: 7.5, z4: 9.5, z5: 11.5, low: 5.5, moderate: 7.5, high: 9.5, min: 3.5, max: 13.0 };
 
             if (!Array.isArray(appData.customExerciseTypes)) appData.customExerciseTypes = [];
             var colorIdx = appData.customExerciseTypes.length % EX_CUSTOM_COLORS.length;
@@ -16388,7 +16581,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                     var sMeta = getExerciseTypeMeta(s.type);
                     var dObj = new Date(s.date + 'T00:00:00');
                     var shortDate = dObj.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-                    var exLbl = s.exertion ? (s.exertion.charAt(0).toUpperCase() + s.exertion.slice(1)) : 'Moderate';
+                    var exLbl = (typeof formatExertionLabel === 'function') ? formatExertionLabel(s.exertion) : (s.exertion ? (s.exertion.charAt(0).toUpperCase() + s.exertion.slice(1)) : 'Moderate');
                     var hrTxt = s.hr ? (' · ' + Math.round(s.hr) + ' BPM') : '';
                     var safeId = escapeJsSingleQuote(s.id);
                     var titleHtml = includeTypeLabel
@@ -16621,7 +16814,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 if (exists) typeSel.value = rec.type;
             }
             document.getElementById('exLogDuration').value = rec.duration;
-            document.getElementById('exLogExertion').value = rec.exertion || 'moderate';
+            document.getElementById('exLogExertion').value = (typeof normalizeExertionZone === 'function') ? normalizeExertionZone(rec.exertion || 'z3') : (rec.exertion || 'z3');
             var syncEl = document.getElementById('exSyncEmpToggle');
             if (syncEl) syncEl.checked = rec.syncedToEmp !== false;
 
@@ -16719,7 +16912,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 var meta = getExerciseTypeMeta(s.type);
                 var dObj = new Date(s.date + 'T00:00:00');
                 var niceDate = dObj.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-                var exLbl = s.exertion ? (s.exertion.charAt(0).toUpperCase() + s.exertion.slice(1)) : 'Moderate';
+                var exLbl = (typeof formatExertionLabel === 'function') ? formatExertionLabel(s.exertion) : (s.exertion ? (s.exertion.charAt(0).toUpperCase() + s.exertion.slice(1)) : 'Moderate');
                 var hrTxt = s.hr ? (' · ' + Math.round(s.hr) + ' BPM') : '';
                 htmlOut += '<div class="wt-entry-row">' +
                     '<div style="cursor:pointer; flex:1; min-width:0;" onclick="editExerciseSession(\'' + s.id + '\')">' +
