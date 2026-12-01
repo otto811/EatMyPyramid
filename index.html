@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v10.5</title>
+    <title>EatMyPyramid v11.0</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "10.5";
+        const APP_VERSION = "11.0";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -1957,10 +1957,150 @@
             background: var(--bg-card);
             color: var(--text-muted);
             border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            width: 100%;
+            min-height: 24px;
+            line-height: 1.2;
+            font-family: inherit;
+            box-shadow: none !important;
         }
         .ex-day-pill.hit {
-            color: #ffffff;
+            color: #ffffff !important;
             border-color: transparent;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+        .ex-day-pill.hit:active {
+            transform: scale(0.95);
+        }
+        .ex-day-pill.hit.selected {
+            box-shadow: 0 0 0 2px var(--surface-elevated), 0 0 0 3.5px var(--text-main) !important;
+        }
+        .ex-day-count {
+            font-size: 8.5px;
+            font-weight: 800;
+            opacity: 0.92;
+        }
+        .ex-goal-count-btn {
+            background: none;
+            border: none;
+            padding: 2px 4px;
+            margin: -2px -4px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            box-shadow: none !important;
+        }
+        .ex-goal-count-btn:hover {
+            background: var(--surface-subtle);
+        }
+        .ex-week-detail-box {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+        }
+        .ex-week-detail-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .ex-week-detail-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1;
+            padding: 0 4px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: none !important;
+        }
+        .ex-week-detail-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .ex-week-detail-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .ex-week-detail-row:first-of-type {
+            padding-top: 2px;
+        }
+        .ex-week-sessions-wrap {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+        .ex-week-sessions-toggle {
+            width: 100%;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            box-shadow: none !important;
+        }
+        .ex-badge-pill.clickable {
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: none !important;
+        }
+        .ex-badge-pill.clickable.selected {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent-text);
+        }
+        #exGoalsEditorList {
+            overflow-x: hidden;
+        }
+        .ex-goal-editor-row.ex-goal-row-highlight {
+            background: var(--accent-soft);
+            border-radius: 10px;
+            padding-left: 8px;
+            padding-right: 8px;
+            transition: background 0.35s ease;
+        }
+        .ep-tracker-context {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            font-size: 12px;
+            font-weight: 700;
         }
         .ex-goal-editor-row {
             display: flex;
@@ -2170,7 +2310,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v10.5</span>
+                <span class="v10-splash-pill">v11.0</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -2486,7 +2626,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v10.5)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v11.0)</div>
             </div>
         </div>
 
@@ -4448,9 +4588,12 @@
 
             <!-- Log / Edit Exercise Entry Form -->
             <div class="wt-log-card ex-collapse-on-expand">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
                     <div style="font-size:12.5px; font-weight:700; color:var(--text-main);" id="exFormTitle">Log Exercise Session</div>
-                    <button type="button" id="exCancelEditBtn" style="display:none; background:none; border:none; color:var(--danger); font-size:12px; font-weight:700; padding:0; cursor:pointer;" onclick="cancelEditExerciseSession()">Cancel Edit</button>
+                    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                        <button type="button" id="exTrackerProPtsBtn" class="icon-pill-btn" style="height:28px; font-size:12px; padding:0 11px;" onclick="openAdvancedExModal('tracker')">Pro Pts</button>
+                        <button type="button" id="exCancelEditBtn" style="display:none; background:none; border:none; color:var(--danger); font-size:12px; font-weight:700; padding:0; cursor:pointer;" onclick="cancelEditExerciseSession()">Cancel Edit</button>
+                    </div>
                 </div>
                 <div style="display:grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap:10px; margin-bottom:8px;">
                     <div style="min-width:0; overflow:hidden;">
@@ -4552,6 +4695,26 @@
 
             <div class="ex-collapse-on-expand" style="margin-top:12px;">
                 <button type="button" class="v10-btn secondary full" onclick="closeExerciseTrackerModal()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADD TO WEEKLY EXERCISE GOALS PROMPT MODAL (v11.0) ==================== -->
+    <div id="addExGoalPromptModal" class="v10-modal"
+        onclick="if(event.target===this) closeAddExGoalPrompt()"
+        style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(5px); z-index:10060; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:var(--surface-elevated); padding:20px; border-radius:20px; width:100%; max-width:400px; display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+                <h3 style="margin:0; font-size:17px;">Weekly Exercise Goals</h3>
+                <button type="button" class="icon-circle-btn" onclick="closeAddExGoalPrompt()" aria-label="Close">&times;</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <div id="addExGoalPromptBadge" style="display:inline-flex; align-items:center; gap:7px; align-self:flex-start; padding:5px 11px; border-radius:999px; background:var(--surface-subtle); border:1px solid var(--border); font-size:13px; font-weight:700; color:var(--text-main);"></div>
+                <p id="addExGoalPromptMessage" style="margin:0; font-size:14.5px; line-height:1.5; color:var(--text-main); font-weight:500;">Would you like to add this exercise to your weekly exercise goal list?</p>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:2px;">
+                <button type="button" class="v10-btn secondary" onclick="closeAddExGoalPrompt()">No</button>
+                <button type="button" class="v10-btn" onclick="confirmAddExGoalPrompt()">Yes</button>
             </div>
         </div>
     </div>
@@ -5114,6 +5277,8 @@
 
                 const versionDisplay = document.getElementById('appVersionDisplay');
                 if (versionDisplay) versionDisplay.textContent = `(EatMyPyramid ${versionStr})`;
+                const splashPill = document.querySelector('.v10-splash-pill');
+                if (splashPill) splashPill.textContent = versionStr;
                 document.title = `EatMyPyramid ${versionStr}`;
             } catch (e) {
                 console.error("Could not set app version", e);
@@ -5419,10 +5584,10 @@
             // Clear duration input for the next entry
             document.getElementById('exDuration').value = '';
 
-            // Record structured workout session in Exercise Tracker (v10.5)
+            // Record structured workout session in Exercise Tracker (v10.5+)
+            const qTypeEl = document.getElementById('quickExType');
+            const qTypeKey = (qTypeEl && qTypeEl.value) ? qTypeEl.value : 'brisk_walk';
             if (typeof recordExerciseSession === 'function') {
-                const qTypeEl = document.getElementById('quickExType');
-                const qTypeKey = (qTypeEl && qTypeEl.value) ? qTypeEl.value : 'brisk_walk';
                 recordExerciseSession({
                     date: (typeof getActiveTrackedDateStr === 'function') ? getActiveTrackedDateStr() : formatIsoLocal(new Date()),
                     type: qTypeKey,
@@ -5440,6 +5605,7 @@
             updateExercisePoints();
             if (typeof renderV10ExerciseSummaryCards === 'function') renderV10ExerciseSummaryCards();
             if (typeof showToast === 'function') showToast('Logged ' + duration + ' min exercise (+' + earned.toFixed(1) + ' pts)');
+            if (typeof maybePromptAddExerciseGoal === 'function') maybePromptAddExerciseGoal(qTypeKey);
         }
 
         function recalculateMacroTargets() {
@@ -9421,7 +9587,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             const exportPayload = Object.assign({}, appData, {
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v10.5',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v11.0',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -13539,8 +13705,16 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             });
         }
 
-        function openAdvancedExModal() {
-            if (typeof recalledWeekData !== 'undefined' && recalledWeekData) {
+        var advancedExSource = 'today';
+
+        function closeAdvancedExModal() {
+            const modal = document.getElementById('advancedExModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function openAdvancedExModal(source) {
+            advancedExSource = (source === 'tracker') ? 'tracker' : 'today';
+            if (advancedExSource === 'today' && typeof recalledWeekData !== 'undefined' && recalledWeekData) {
                 alert("Cannot add exercise points while viewing an archived week. Return to live tracking first.");
                 return;
             }
@@ -13558,6 +13732,60 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             // Pre-fill gender & age if saved
             if (appData.gender) document.getElementById('ep-gender').value = appData.gender;
             if (appData.age) document.getElementById('ep-age').value = appData.age;
+
+            // Pre-fill workout fields from the invoking modal/card
+            const epTypeEl = document.getElementById('ep-type');
+            const epDurEl = document.getElementById('ep-duration');
+            const epExertionEl = document.getElementById('ep-exertion');
+            const epHrEl = document.getElementById('ep-hr');
+            const ctxEl = document.getElementById('ep-tracker-context');
+            const applyBtn = modal.querySelector('.ep-apply-btn');
+
+            if (advancedExSource === 'tracker') {
+                const trkTypeEl = document.getElementById('exLogType');
+                const trkDurEl = document.getElementById('exLogDuration');
+                const trkExertionEl = document.getElementById('exLogExertion');
+                const trkDateEl = document.getElementById('exLogDate');
+                const trkSyncEl = document.getElementById('exSyncEmpToggle');
+
+                if (epTypeEl && trkTypeEl && trkTypeEl.value) epTypeEl.value = trkTypeEl.value;
+                if (epDurEl && trkDurEl && parseFloat(trkDurEl.value) > 0) epDurEl.value = trkDurEl.value;
+                if (epExertionEl && trkExertionEl && trkExertionEl.value) epExertionEl.value = trkExertionEl.value;
+
+                var isEditing = (typeof editingExerciseId !== 'undefined' && editingExerciseId);
+                if (epHrEl) {
+                    if (isEditing && appData && Array.isArray(appData.exerciseHistory)) {
+                        var editRec = appData.exerciseHistory.find(function (s) { return s.id === editingExerciseId; });
+                        epHrEl.value = (editRec && editRec.hr) ? String(editRec.hr) : '';
+                    } else {
+                        epHrEl.value = '';
+                    }
+                }
+
+                if (ctxEl) {
+                    var targetDateStr = (trkDateEl && trkDateEl.value) ? trkDateEl.value : ((typeof getActiveTrackedDateStr === 'function') ? getActiveTrackedDateStr() : formatIsoLocal(new Date()));
+                    var dObj = new Date(targetDateStr + 'T00:00:00');
+                    var niceDate = isNaN(dObj.getTime()) ? targetDateStr : dObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+                    var syncOn = trkSyncEl ? trkSyncEl.checked : true;
+                    ctxEl.innerHTML = '<span>' + (isEditing ? 'Updating: ' : 'Session Date: ') + escapeHtml(niceDate) + '</span><span>' + (syncOn ? 'Auto-sync EMP ON' : 'Tracker Only') + '</span>';
+                    ctxEl.style.display = 'flex';
+                }
+                if (applyBtn) applyBtn.textContent = isEditing ? 'Update Session' : 'Save Pro Pts Session';
+            } else {
+                const qTypeEl = document.getElementById('quickExType');
+                const qDurEl = document.getElementById('exDuration');
+                const qIntEl = document.getElementById('exIntensity');
+                if (epTypeEl && qTypeEl && qTypeEl.value) epTypeEl.value = qTypeEl.value;
+                if (epDurEl && qDurEl && parseFloat(qDurEl.value) > 0) epDurEl.value = qDurEl.value;
+                if (epExertionEl && qIntEl && qIntEl.value) {
+                    var lowInt = String(qIntEl.value).toLowerCase();
+                    if (lowInt === 'low' || lowInt === 'moderate' || lowInt === 'high') {
+                        epExertionEl.value = lowInt;
+                    }
+                }
+                if (ctxEl) ctxEl.style.display = 'none';
+                if (applyBtn) applyBtn.textContent = 'Apply Points';
+            }
 
             calculateAdvancedPts();
         }
@@ -13650,25 +13878,102 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             appData.gender = document.getElementById('ep-gender').value;
             appData.age = parseFloat(document.getElementById('ep-age').value) || 0;
 
+            const epType = document.getElementById('ep-type').value || 'brisk_walk';
+            const epDur = Math.max(1, Math.round(parseFloat(document.getElementById('ep-duration').value) || 0));
+            const epExertion = document.getElementById('ep-exertion').value || 'moderate';
+            const epHrRaw = document.getElementById('ep-hr') ? document.getElementById('ep-hr').value.trim() : '';
+            const epHr = epHrRaw !== '' ? (parseFloat(epHrRaw) || null) : null;
+            const roundedPts = Math.round(points * 10) / 10;
+            const grossCals = Math.round(points * 100);
+            var shouldCheckGoalPrompt = true;
+
+            if (advancedExSource === 'tracker') {
+                const trkDateEl = document.getElementById('exLogDate');
+                const targetDate = (trkDateEl && trkDateEl.value)
+                    ? trkDateEl.value
+                    : ((typeof getActiveTrackedDateStr === 'function') ? getActiveTrackedDateStr() : formatIsoLocal(new Date()));
+                const syncEmp = document.getElementById('exSyncEmpToggle') ? document.getElementById('exSyncEmpToggle').checked : true;
+                const meta = getExerciseTypeMeta(epType);
+
+                if (typeof editingExerciseId !== 'undefined' && editingExerciseId) {
+                    var idx = (appData.exerciseHistory || []).findIndex(function (s) { return s.id === editingExerciseId; });
+                    if (idx >= 0) {
+                        var oldRec = appData.exerciseHistory[idx];
+                        shouldCheckGoalPrompt = (oldRec.type !== meta.key);
+                        if (oldRec.syncedToEmp && oldRec.points > 0 && typeof adjustEmpPointsForDate === 'function') {
+                            adjustEmpPointsForDate(oldRec.date, -oldRec.points);
+                        }
+                        oldRec.date = targetDate;
+                        oldRec.type = meta.key;
+                        oldRec.label = meta.label;
+                        oldRec.duration = epDur;
+                        oldRec.exertion = epExertion;
+                        oldRec.hr = epHr;
+                        oldRec.calories = grossCals;
+                        oldRec.points = roundedPts;
+                        oldRec.source = 'pro_pts';
+                        oldRec.syncedToEmp = syncEmp;
+                        if (syncEmp && roundedPts > 0 && typeof adjustEmpPointsForDate === 'function') {
+                            adjustEmpPointsForDate(targetDate, roundedPts);
+                        }
+                        appData.exerciseHistory.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+                        saveData();
+                    }
+                    if (typeof cancelEditExerciseSession === 'function') cancelEditExerciseSession();
+                    if (typeof showToast === 'function') showToast('Updated ' + meta.label + ' (' + epDur + ' min · +' + roundedPts.toFixed(1) + ' pts)');
+                } else {
+                    if (typeof recordExerciseSession === 'function') {
+                        recordExerciseSession({
+                            date: targetDate,
+                            type: meta.key,
+                            label: meta.label,
+                            duration: epDur,
+                            exertion: epExertion,
+                            hr: epHr,
+                            calories: grossCals,
+                            points: roundedPts,
+                            source: 'pro_pts',
+                            syncedToEmp: syncEmp
+                        });
+                    }
+                    if (syncEmp && roundedPts > 0 && typeof adjustEmpPointsForDate === 'function') {
+                        adjustEmpPointsForDate(targetDate, roundedPts);
+                        saveData();
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast('Logged ' + meta.label + ' (' + epDur + ' min' + (syncEmp ? (' · +' + roundedPts.toFixed(1) + ' pts') : '') + ')');
+                    }
+                }
+
+                // Sync tracker form fields so they reflect what was just logged
+                const trkTypeEl = document.getElementById('exLogType');
+                if (trkTypeEl) trkTypeEl.value = meta.key;
+
+                renderBarometers();
+                if (typeof renderExWeeklyGoalsSection === 'function') renderExWeeklyGoalsSection();
+                if (typeof renderV10ExerciseSummaryCards === 'function') renderV10ExerciseSummaryCards();
+                if (typeof renderExerciseChart === 'function') renderExerciseChart();
+                closeAdvancedExModal();
+                if (shouldCheckGoalPrompt && typeof maybePromptAddExerciseGoal === 'function') {
+                    maybePromptAddExerciseGoal(meta.key);
+                }
+                return;
+            }
+
+            // Default ('today' -> Log Exercise Points)
             let currentPoints = parseFloat(document.getElementById('exerciseInput').value) || 0;
             let newTotal = currentPoints + points;
             document.getElementById('exerciseInput').value = newTotal.toFixed(1);
 
-            // Record structured workout session in Exercise Tracker (v10.5)
             if (typeof recordExerciseSession === 'function') {
-                const epType = document.getElementById('ep-type').value || 'brisk_walk';
-                const epDur = parseFloat(document.getElementById('ep-duration').value) || 0;
-                const epExertion = document.getElementById('ep-exertion').value || 'moderate';
-                const epHrRaw = document.getElementById('ep-hr') ? document.getElementById('ep-hr').value.trim() : '';
-                const epHr = epHrRaw !== '' ? (parseFloat(epHrRaw) || null) : null;
                 recordExerciseSession({
                     date: (typeof getActiveTrackedDateStr === 'function') ? getActiveTrackedDateStr() : formatIsoLocal(new Date()),
                     type: epType,
                     duration: epDur,
                     exertion: epExertion,
                     hr: epHr,
-                    calories: Math.round(points * 100),
-                    points: Math.round(points * 10) / 10,
+                    calories: grossCals,
+                    points: roundedPts,
                     source: 'pro_pts',
                     syncedToEmp: true
                 });
@@ -13676,18 +13981,25 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
 
             updateExercisePoints();
             if (typeof renderV10ExerciseSummaryCards === 'function') renderV10ExerciseSummaryCards();
-            document.getElementById('advancedExModal').style.display = 'none';
+            var trkModal = document.getElementById('exerciseTrackerModal');
+            if (trkModal && trkModal.style.display === 'flex') {
+                if (typeof renderExWeeklyGoalsSection === 'function') renderExWeeklyGoalsSection();
+                if (typeof renderExerciseChart === 'function') renderExerciseChart();
+            }
+            closeAdvancedExModal();
             if (typeof showToast === 'function') showToast('Logged workout (+' + points.toFixed(1) + ' EMP pts)');
+            if (typeof maybePromptAddExerciseGoal === 'function') maybePromptAddExerciseGoal(epType);
         }
     </script>
 
     <!-- Advanced Pts Modal -->
-    <div id="advancedExModal" class="v10-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; padding: max(12px, env(safe-area-inset-top, 12px)) 12px max(12px, env(safe-area-inset-bottom, 12px)); background:rgba(0,0,0,0.5); backdrop-filter:blur(5px); z-index:10000; align-items:center; justify-content:center;">
+    <div id="advancedExModal" class="v10-modal" onclick="if(event.target===this) closeAdvancedExModal()" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; padding: max(12px, env(safe-area-inset-top, 12px)) 12px max(12px, env(safe-area-inset-bottom, 12px)); background:rgba(0,0,0,0.5); backdrop-filter:blur(5px); z-index:10030; align-items:center; justify-content:center;">
         <div class="exercise-points-container">
             <div class="ep-modal-header">
                 <h3 style="margin:0; font-size:1.15rem;">Activity Points Calculator</h3>
-                <button type="button" class="ep-close-btn" onclick="document.getElementById('advancedExModal').style.display='none'" aria-label="Close Activity Points Calculator">&times;</button>
+                <button type="button" class="ep-close-btn" onclick="closeAdvancedExModal()" aria-label="Close Activity Points Calculator">&times;</button>
             </div>
+            <div id="ep-tracker-context" class="ep-tracker-context"></div>
 
             <div class="ep-inputs">
                 <!-- User Biometrics -->
@@ -15289,15 +15601,96 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
         // ==================== EXERCISE TRACKER & WEEKLY GOALS ENGINE (v10.5) ====================
         var exerciseChartInstance = null;
         var editingExerciseId = null;
+        var _pendingGoalPromptTypeKey = null;
         var exViewState = {
-            range: 'all',          // '30d' | 'month' | '90d' | 'ytd' | 'all' | 'custom'
-            aggregation: 'weekly', // 'weekly' | 'daily'
-            metric: 'sessions',    // 'sessions' | 'minutes' | 'points'
+            range: 'all',            // '30d' | 'month' | '90d' | 'ytd' | 'all' | 'custom'
+            aggregation: 'weekly',   // 'weekly' | 'daily'
+            metric: 'sessions',      // 'sessions' | 'minutes' | 'points'
             showGoalLine: true,
             expanded: false,
             showEntries: false,
-            showGoalsEditor: false
+            showGoalsEditor: false,
+            selectedWeekDetail: null, // { type: string, dow: 0..6 | -1 }
+            showWeekSessions: false
         };
+
+        function escapeJsSingleQuote(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        function isExerciseOnGoalList(typeKey) {
+            if (!typeKey || !appData || !appData.exerciseGoals) return false;
+            return (parseInt(appData.exerciseGoals[typeKey], 10) || 0) > 0;
+        }
+
+        function maybePromptAddExerciseGoal(typeKey) {
+            if (!typeKey || isExerciseOnGoalList(typeKey)) return false;
+            var modal = document.getElementById('addExGoalPromptModal');
+            if (!modal) return false;
+            var meta = getExerciseTypeMeta(typeKey);
+            _pendingGoalPromptTypeKey = meta.key;
+
+            var badgeEl = document.getElementById('addExGoalPromptBadge');
+            if (badgeEl) {
+                badgeEl.innerHTML = '<span class="ex-dot" style="background:' + meta.color + ';"></span>' +
+                    '<span>' + escapeHtml(meta.label) + '</span>';
+            }
+            var msgEl = document.getElementById('addExGoalPromptMessage');
+            if (msgEl) {
+                msgEl.textContent = 'Would you like to add this exercise to your weekly exercise goal list?';
+            }
+            modal.style.display = 'flex';
+            return true;
+        }
+
+        function closeAddExGoalPrompt() {
+            _pendingGoalPromptTypeKey = null;
+            var modal = document.getElementById('addExGoalPromptModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function confirmAddExGoalPrompt() {
+            var tk = _pendingGoalPromptTypeKey;
+            closeAddExGoalPrompt();
+            openExerciseTrackerEditGoals(tk);
+        }
+
+        function openExerciseTrackerEditGoals(highlightTypeKey) {
+            var modal = document.getElementById('exerciseTrackerModal');
+            if (!modal) return;
+            if (modal.style.display !== 'flex') {
+                showExerciseTrackerModal();
+            }
+            exViewState.expanded = false;
+            exViewState.showGoalsEditor = true;
+            syncExControlPills();
+            renderExGoalsEditorList();
+
+            var inner = modal.querySelector(':scope > div');
+            if (inner) inner.scrollTop = 0;
+
+            if (highlightTypeKey) {
+                setTimeout(function () {
+                    var listEl = document.getElementById('exGoalsEditorList');
+                    if (!listEl) return;
+                    var rows = listEl.querySelectorAll('.ex-goal-editor-row');
+                    for (var i = 0; i < rows.length; i++) {
+                        if (rows[i].getAttribute('data-ex-goal-key') === highlightTypeKey) {
+                            rows[i].classList.add('ex-goal-row-highlight');
+                            if (typeof rows[i].scrollIntoView === 'function') {
+                                rows[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+                            }
+                            (function (targetRow) {
+                                setTimeout(function () {
+                                    targetRow.classList.remove('ex-goal-row-highlight');
+                                }, 3000);
+                            })(rows[i]);
+                            break;
+                        }
+                    }
+                }, 60);
+            }
+        }
 
         function getActiveTrackedDateStr() {
             var daysArr = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -15325,12 +15718,18 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
         function adjustEmpPointsForDate(dateStr, deltaPts) {
             if (!deltaPts || Math.abs(deltaPts) < 0.01) return;
             var dayName = getDayNameIfInCurrentWeek(dateStr);
-            if (!dayName || !appData.history || !appData.history[dayName] || !appData.history[dayName].current) return;
+            if (!dayName || !appData.history) return;
+            if (!appData.history[dayName]) {
+                if (deltaPts <= 0 || typeof createEmptyDay !== 'function') return;
+                appData.history[dayName] = createEmptyDay(appData.weight || 0);
+            }
+            if (!appData.history[dayName].current) return;
             var cur = parseFloat(appData.history[dayName].current.exercisePoints) || 0;
             var next = Math.max(0, Math.round((cur + deltaPts) * 10) / 10);
             appData.history[dayName].current.exercisePoints = next;
+            var isArchived = (typeof recalledWeekData !== 'undefined' && recalledWeekData);
             var activeDayEl = document.getElementById('daySelect');
-            if (activeDayEl && activeDayEl.value === dayName) {
+            if (!isArchived && activeDayEl && activeDayEl.value === dayName) {
                 var exIn = document.getElementById('exerciseInput');
                 if (exIn) exIn.value = next.toFixed(1);
                 if (typeof state !== 'undefined' && state && state.current) {
@@ -15399,14 +15798,25 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 totalMin += parseFloat(s.duration) || 0;
                 totalPts += parseFloat(s.points) || 0;
                 if (!byType[s.type]) {
-                    byType[s.type] = { count: 0, days: [false, false, false, false, false, false, false], minutes: 0, points: 0 };
+                    byType[s.type] = {
+                        count: 0,
+                        days: [false, false, false, false, false, false, false],
+                        daySessions: [[], [], [], [], [], [], []],
+                        sessions: [],
+                        minutes: 0,
+                        points: 0
+                    };
                 }
                 byType[s.type].count += 1;
                 byType[s.type].minutes += parseFloat(s.duration) || 0;
                 byType[s.type].points += parseFloat(s.points) || 0;
+                byType[s.type].sessions.push(s);
                 var dObj = new Date(s.date + 'T00:00:00');
                 var dow = dObj.getDay();
-                if (dow >= 0 && dow <= 6) byType[s.type].days[dow] = true;
+                if (dow >= 0 && dow <= 6) {
+                    byType[s.type].days[dow] = true;
+                    byType[s.type].daySessions[dow].push(s);
+                }
             });
 
             var goalItems = [];
@@ -15416,7 +15826,14 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             allTypes.forEach(function (t) {
                 var target = parseInt(goals[t.key], 10) || 0;
                 if (target > 0) {
-                    var info = byType[t.key] || { count: 0, days: [false, false, false, false, false, false, false], minutes: 0, points: 0 };
+                    var info = byType[t.key] || {
+                        count: 0,
+                        days: [false, false, false, false, false, false, false],
+                        daySessions: [[], [], [], [], [], [], []],
+                        sessions: [],
+                        minutes: 0,
+                        points: 0
+                    };
                     totalGoalTarget += target;
                     totalGoalMetCapped += Math.min(info.count, target);
                     goalItems.push({
@@ -15424,6 +15841,8 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                         target: target,
                         count: info.count,
                         days: info.days,
+                        daySessions: info.daySessions,
+                        sessions: info.sessions,
                         minutes: info.minutes,
                         points: info.points
                     });
@@ -15435,7 +15854,13 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             Object.keys(byType).forEach(function (k) {
                 var target = parseInt(goals[k], 10) || 0;
                 if (target <= 0) {
-                    bonusTypes.push({ meta: getExerciseTypeMeta(k), count: byType[k].count, minutes: byType[k].minutes });
+                    bonusTypes.push({
+                        meta: getExerciseTypeMeta(k),
+                        count: byType[k].count,
+                        minutes: byType[k].minutes,
+                        daySessions: byType[k].daySessions,
+                        sessions: byType[k].sessions
+                    });
                 }
             });
 
@@ -15507,6 +15932,8 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             var modal = document.getElementById('exerciseTrackerModal');
             if (!modal) return;
             exViewState.expanded = false;
+            exViewState.selectedWeekDetail = null;
+            exViewState.showWeekSessions = false;
             editingExerciseId = null;
             refreshAllExerciseTypeSelects();
 
@@ -15573,7 +16000,33 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
         function toggleExGoalsEditor() {
             exViewState.showGoalsEditor = !exViewState.showGoalsEditor;
             syncExControlPills();
-            if (exViewState.showGoalsEditor) renderExGoalsEditorList();
+            if (exViewState.showGoalsEditor) {
+                renderExGoalsEditorList();
+                var panel = document.getElementById('exGoalsEditorPanel');
+                if (panel && typeof panel.scrollIntoView === 'function') {
+                    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            }
+        }
+
+        function toggleExWeekDayDetail(typeKey, dow) {
+            var cur = exViewState.selectedWeekDetail;
+            if (cur && cur.type === typeKey && cur.dow === dow) {
+                exViewState.selectedWeekDetail = null;
+            } else {
+                exViewState.selectedWeekDetail = { type: typeKey, dow: dow };
+            }
+            renderExWeeklyGoalsSection();
+        }
+
+        function closeExWeekDayDetail() {
+            exViewState.selectedWeekDetail = null;
+            renderExWeeklyGoalsSection();
+        }
+
+        function toggleExWeekSessions() {
+            exViewState.showWeekSessions = !exViewState.showWeekSessions;
+            renderExWeeklyGoalsSection();
         }
 
         function toggleExChartExpand() {
@@ -15585,7 +16038,12 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
         function toggleExEntriesDrawer() {
             exViewState.showEntries = !exViewState.showEntries;
             var drw = document.getElementById('exEntriesDrawer');
-            if (drw) drw.style.display = exViewState.showEntries ? 'block' : 'none';
+            if (drw) {
+                drw.style.display = exViewState.showEntries ? 'block' : 'none';
+                if (exViewState.showEntries && typeof drw.scrollIntoView === 'function') {
+                    drw.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            }
         }
 
         function onExRangeChange() {
@@ -15701,7 +16159,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 var delBtn = t.isCustom
                     ? '<button type="button" onclick="deleteCustomExerciseType(\'' + t.key + '\')" style="background:none; border:none; color:var(--danger); font-size:12px; font-weight:700; cursor:pointer; padding:2px 6px;">Remove</button>'
                     : '';
-                htmlOut += '<div class="ex-goal-editor-row">' +
+                htmlOut += '<div class="ex-goal-editor-row" data-ex-goal-key="' + escapeHtml(t.key) + '">' +
                     '<div style="display:flex; align-items:center; gap:8px; min-width:0;">' +
                         '<span class="ex-dot" style="background:' + t.color + ';"></span>' +
                         '<span style="font-size:13px; font-weight:600; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(t.label) + '</span>' +
@@ -15746,7 +16204,44 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
 
             if (!viewEl) return;
             var dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            var weekStartObj = new Date(stats.weekStart + 'T00:00:00');
+            var sel = exViewState.selectedWeekDetail;
+            var matchedSelectedDetail = false;
             var outHtml = '';
+
+            function buildSessionRowsHtml(sessionsList, includeTypeLabel, includeDate) {
+                return sessionsList.slice().reverse().map(function (s) {
+                    var sMeta = getExerciseTypeMeta(s.type);
+                    var dObj = new Date(s.date + 'T00:00:00');
+                    var shortDate = dObj.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+                    var exLbl = s.exertion ? (s.exertion.charAt(0).toUpperCase() + s.exertion.slice(1)) : 'Moderate';
+                    var hrTxt = s.hr ? (' · ' + Math.round(s.hr) + ' BPM') : '';
+                    var safeId = escapeJsSingleQuote(s.id);
+                    var titleHtml = includeTypeLabel
+                        ? ('<div style="display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--text-main);">' +
+                              '<span class="ex-dot" style="background:' + sMeta.color + ';"></span>' +
+                              '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(s.label || sMeta.label) + '</span>' +
+                              '<span style="font-weight:600; color:var(--text-muted); font-size:11.5px; flex-shrink:0;">' + s.duration + ' min</span>' +
+                           '</div>')
+                        : ('<div style="font-size:12.5px; font-weight:700; color:var(--text-main);">' +
+                              s.duration + ' min · ' + escapeHtml(exLbl) + hrTxt +
+                           '</div>');
+                    var subParts = [];
+                    if (includeDate) subParts.push(shortDate);
+                    if (includeTypeLabel) subParts.push(exLbl + hrTxt);
+                    subParts.push('<strong style="color:var(--emp-color);">+' + Number(s.points || 0).toFixed(1) + ' pts</strong>');
+                    return '<div class="ex-week-detail-row">' +
+                        '<div style="flex:1; min-width:0;">' +
+                            titleHtml +
+                            '<div style="font-size:11px; color:var(--text-muted); margin-top:2px;">' + subParts.join(' · ') + '</div>' +
+                        '</div>' +
+                        '<div style="display:flex; gap:5px; flex-shrink:0;">' +
+                            '<button type="button" class="icon-pill-btn neutral" style="height:26px; font-size:11px; padding:0 8px;" onclick="editExerciseSession(\'' + safeId + '\')">Edit</button>' +
+                            '<button type="button" class="icon-pill-btn danger" style="height:26px; font-size:11px; padding:0 9px;" onclick="deleteExerciseSession(\'' + safeId + '\')">Delete</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
 
             if (stats.goalItems.length === 0) {
                 outHtml += '<div style="font-size:12.5px; color:var(--text-muted); padding:6px 0;">No weekly exercise goals set yet. Tap <strong>Edit Goals</strong> above to pick your weekly targets (e.g. Brisk Walking 4x, Strength Training 3x).</div>';
@@ -15754,11 +16249,53 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 stats.goalItems.forEach(function (g) {
                     var pct = Math.min(100, (g.count / g.target) * 100);
                     var isMet = g.count >= g.target;
+                    var safeType = escapeJsSingleQuote(g.meta.key);
                     var dotsHtml = '<div class="ex-day-dots">';
                     for (var d = 0; d < 7; d++) {
-                        dotsHtml += '<div class="ex-day-pill' + (g.days[d] ? ' hit' : '') + '" style="' + (g.days[d] ? ('background:' + g.meta.color + ';') : '') + '">' + dayLetters[d] + '</div>';
+                        var dayList = (g.daySessions && g.daySessions[d]) ? g.daySessions[d] : [];
+                        if (dayList.length > 0) {
+                            var isSelDay = Boolean(sel && sel.type === g.meta.key && sel.dow === d);
+                            var countSpan = dayList.length > 1 ? ('<span class="ex-day-count">&times;' + dayList.length + '</span>') : '';
+                            dotsHtml += '<button type="button" class="ex-day-pill hit' + (isSelDay ? ' selected' : '') + '" style="background:' + g.meta.color + ';" onclick="toggleExWeekDayDetail(\'' + safeType + '\', ' + d + ')" title="Tap to edit or delete">' +
+                                dayLetters[d] + countSpan +
+                            '</button>';
+                        } else {
+                            dotsHtml += '<div class="ex-day-pill">' + dayLetters[d] + '</div>';
+                        }
                     }
                     dotsHtml += '</div>';
+
+                    var detailHtml = '';
+                    if (sel && sel.type === g.meta.key) {
+                        var detailList = (sel.dow >= 0 && sel.dow <= 6) ? (g.daySessions[sel.dow] || []) : (g.sessions || []);
+                        if (detailList.length > 0) {
+                            matchedSelectedDetail = true;
+                            var headerText = escapeHtml(g.meta.label);
+                            if (sel.dow >= 0 && sel.dow <= 6) {
+                                var pillDate = new Date(weekStartObj);
+                                pillDate.setDate(weekStartObj.getDate() + sel.dow);
+                                headerText += ' · ' + pillDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+                            } else {
+                                headerText += ' · This Week';
+                            }
+                            headerText += ' (' + detailList.length + ')';
+                            detailHtml = '<div class="ex-week-detail-box">' +
+                                '<div class="ex-week-detail-head">' +
+                                    '<span>' + headerText + '</span>' +
+                                    '<button type="button" class="ex-week-detail-close" onclick="closeExWeekDayDetail()" aria-label="Close">&times;</button>' +
+                                '</div>' +
+                                buildSessionRowsHtml(detailList, false, sel.dow < 0) +
+                            '</div>';
+                        }
+                    }
+
+                    var countControlHtml = g.count > 0
+                        ? ('<button type="button" class="ex-goal-count-btn" style="color:' + (isMet ? 'var(--success)' : 'var(--text-muted)') + ';" onclick="toggleExWeekDayDetail(\'' + safeType + '\', -1)" title="Tap to manage occurrences">' +
+                              g.count + ' / ' + g.target + (isMet ? ' &#10003; Met' : ' times') +
+                           '</button>')
+                        : ('<span style="font-size:12.5px; font-weight:800; color:var(--text-muted);">' +
+                              g.count + ' / ' + g.target + ' times' +
+                           '</span>');
 
                     outHtml += '<div class="ex-goal-row">' +
                         '<div class="ex-goal-top">' +
@@ -15766,24 +16303,61 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                                 '<span class="ex-dot" style="background:' + g.meta.color + ';"></span>' +
                                 '<span style="font-size:13px; font-weight:700; color:var(--text-main);">' + escapeHtml(g.meta.label) + '</span>' +
                             '</div>' +
-                            '<span style="font-size:12.5px; font-weight:800; color:' + (isMet ? 'var(--success)' : 'var(--text-muted)') + ';">' +
-                                g.count + ' / ' + g.target + (isMet ? ' &#10003; Met' : ' times') +
-                            '</span>' +
+                            countControlHtml +
                         '</div>' +
                         '<div class="thin-bar"><div class="thin-bar-fill" style="width:' + pct.toFixed(0) + '%; background:' + (isMet ? 'var(--success)' : g.meta.color) + ';"></div></div>' +
                         dotsHtml +
+                        detailHtml +
                     '</div>';
                 });
             }
 
             if (stats.bonusTypes.length > 0) {
+                var bonusDetailHtml = '';
                 var bonusBadges = stats.bonusTypes.map(function (b) {
-                    return '<span class="ex-badge-pill"><span class="ex-dot" style="background:' + b.meta.color + ';"></span>' + escapeHtml(b.meta.label) + ' (' + b.count + 'x · ' + Math.round(b.minutes) + 'm)</span>';
+                    var safeBonusType = escapeJsSingleQuote(b.meta.key);
+                    var isSelBonus = Boolean(sel && sel.type === b.meta.key);
+                    if (isSelBonus && b.sessions && b.sessions.length > 0) {
+                        matchedSelectedDetail = true;
+                        bonusDetailHtml = '<div class="ex-week-detail-box">' +
+                            '<div class="ex-week-detail-head">' +
+                                '<span>' + escapeHtml(b.meta.label) + ' · This Week (' + b.sessions.length + ')</span>' +
+                                '<button type="button" class="ex-week-detail-close" onclick="closeExWeekDayDetail()" aria-label="Close">&times;</button>' +
+                            '</div>' +
+                            buildSessionRowsHtml(b.sessions, false, true) +
+                        '</div>';
+                    }
+                    return '<button type="button" class="ex-badge-pill clickable' + (isSelBonus ? ' selected' : '') + '" onclick="toggleExWeekDayDetail(\'' + safeBonusType + '\', -1)" title="Tap to edit or delete">' +
+                        '<span class="ex-dot" style="background:' + b.meta.color + ';"></span>' +
+                        escapeHtml(b.meta.label) + ' (' + b.count + 'x · ' + Math.round(b.minutes) + 'm)' +
+                    '</button>';
                 }).join(' ');
                 outHtml += '<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);">' +
                     '<div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:0.04em;">Additional Logged This Week</div>' +
                     '<div style="display:flex; flex-wrap:wrap; gap:6px;">' + bonusBadges + '</div>' +
+                    bonusDetailHtml +
                 '</div>';
+            }
+
+            if (sel && !matchedSelectedDetail) {
+                exViewState.selectedWeekDetail = null;
+            }
+
+            if (stats.sessions.length > 0) {
+                var weekSessionsBody = exViewState.showWeekSessions
+                    ? ('<div class="ex-week-detail-box" style="margin-top:6px; max-height:220px; overflow-y:auto;">' +
+                          buildSessionRowsHtml(stats.sessions, true, true) +
+                       '</div>')
+                    : '';
+                outHtml += '<div class="ex-week-sessions-wrap">' +
+                    '<button type="button" class="ex-week-sessions-toggle" onclick="toggleExWeekSessions()">' +
+                        '<span>This Week\'s Sessions (' + stats.sessions.length + ')</span>' +
+                        '<span style="color:var(--accent-text); font-weight:700;">' + (exViewState.showWeekSessions ? 'Hide &#9652;' : 'Edit / Delete &#9662;') + '</span>' +
+                    '</button>' +
+                    weekSessionsBody +
+                '</div>';
+            } else {
+                exViewState.showWeekSessions = false;
             }
 
             viewEl.innerHTML = outHtml;
@@ -15802,10 +16376,13 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             var est = estimateSessionCaloriesAndPoints(typeKey, dur, exertion);
             var meta = getExerciseTypeMeta(typeKey);
 
+            var shouldPromptGoal = false;
+
             if (editingExerciseId) {
                 var idx = (appData.exerciseHistory || []).findIndex(function (s) { return s.id === editingExerciseId; });
                 if (idx >= 0) {
                     var oldRec = appData.exerciseHistory[idx];
+                    shouldPromptGoal = (oldRec.type !== meta.key);
                     if (oldRec.syncedToEmp && oldRec.points > 0) {
                         adjustEmpPointsForDate(oldRec.date, -oldRec.points);
                     }
@@ -15826,6 +16403,7 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
                 cancelEditExerciseSession();
                 if (typeof showToast === 'function') showToast('Updated ' + meta.label + ' (' + Math.round(dur) + ' min)');
             } else {
+                shouldPromptGoal = true;
                 recordExerciseSession({
                     date: dateStr,
                     type: meta.key,
@@ -15851,6 +16429,10 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             renderExWeeklyGoalsSection();
             renderV10ExerciseSummaryCards();
             renderExerciseChart();
+
+            if (shouldPromptGoal) {
+                maybePromptAddExerciseGoal(meta.key);
+            }
         }
 
         function editExerciseSession(id) {
@@ -15869,9 +16451,13 @@ Respond ONLY with a valid JSON array of objects (no markdown fences, no commenta
             var syncEl = document.getElementById('exSyncEmpToggle');
             if (syncEl) syncEl.checked = rec.syncedToEmp !== false;
 
-            document.getElementById('exFormTitle').textContent = 'Edit Session (' + rec.date + ')';
+            var formTitleEl = document.getElementById('exFormTitle');
+            formTitleEl.textContent = 'Edit Session (' + rec.date + ')';
             document.getElementById('exSaveBtn').textContent = 'Update';
             document.getElementById('exCancelEditBtn').style.display = 'inline-block';
+            if (formTitleEl && typeof formTitleEl.scrollIntoView === 'function') {
+                formTitleEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
             if (typeof showToast === 'function') showToast('Loaded session into form');
         }
 
