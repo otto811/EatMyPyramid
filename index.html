@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v12.2</title>
+    <title>EatMyPyramid v12.3</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "12.2";
+        const APP_VERSION = "12.3";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -3381,6 +3381,122 @@
         [data-density="large"] .emp-global-tooltip { font-size: 14.5px; line-height: 1.52; }
         [data-density="large"] .mp-toggle-row { padding: 11px 0; font-size: 15px; }
 
+
+        /* ==================== v12.3 COLLAPSIBLE MEAL PLANNER ACCORDION & UNIFIED CHEVRONS ==================== */
+        .mp-setup-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 2px 6px 2px;
+        }
+        .mp-setup-toolbar-label {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+        .mp-expand-all-btn {
+            background: none;
+            border: none;
+            color: var(--accent-text);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 4px 6px;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: none !important;
+        }
+        .mp-section-card.mp-collapsible {
+            padding: 0;
+            overflow: hidden;
+        }
+        .mp-sec-head-btn {
+            width: 100%;
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            background: transparent;
+            border: none;
+            text-align: left;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: none !important;
+            transition: background 0.14s ease;
+        }
+        .mp-sec-head-btn:active {
+            background: var(--surface-subtle);
+        }
+        .mp-sec-head-left {
+            flex: 1;
+            min-width: 0;
+        }
+        .mp-sec-title-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+        }
+        .mp-sec-summary {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.35;
+        }
+        .mp-sec-head-btn[aria-expanded="true"] .mp-sec-summary {
+            display: none;
+        }
+        .mp-sec-head-btn[aria-expanded="true"] {
+            min-height: 48px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+        .mp-sec-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .mp-sec-body {
+            padding: 0 14px 14px 14px;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+        }
+        .mp-sec-body.collapsed {
+            display: none;
+        }
+
+        /* Ensure .v10-collapse-chevron matches Daily Log identically inside Meal Planner & dropdowns */
+        #add-planner-subview .v10-collapse-chevron {
+            width: 26px;
+            height: 26px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+        #add-planner-subview .v10-collapse-chevron.collapsed {
+            transform: rotate(-90deg);
+            color: var(--accent-text);
+            background: var(--accent-soft);
+            border-color: transparent;
+        }
+
+        /* Display Density harmony for v12.3 collapsible cards */
+        [data-density="compact"] .mp-sec-head-btn { min-height: 46px; padding: 9px 12px; }
+        [data-density="compact"] .mp-sec-body { padding: 10px 12px 11px 12px; }
+        [data-density="compact"] .mp-sec-summary { font-size: 11px; }
+        [data-density="large"] .mp-sec-head-btn { min-height: 62px; padding: 14px 16px; }
+        [data-density="large"] .mp-sec-body { padding: 14px 16px 16px 16px; }
+        [data-density="large"] .mp-sec-summary { font-size: 13.5px; }
+
     </style>
 </head>
 
@@ -3410,7 +3526,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v12.2</span>
+                <span class="v10-splash-pill">v12.3</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -3737,7 +3853,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.2)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.3)</div>
             </div>
         </div>
 
@@ -3851,58 +3967,71 @@
                                     <button type="button" class="icon-pill-btn" onclick="mpShowResultView()" style="flex-shrink:0;">View Plan &rarr;</button>
                                 </div>
 
-                                <!-- CARD 1: AVAILABLE FOODS -->
-                                <div class="mp-section-card">
-                                    <div class="mp-card-header">
-                                        <div class="mp-card-title-wrap">
-                                            <h3 class="mp-card-title">1. Available Foods</h3>
-                                            <button type="button" class="emp-tip-btn" aria-label="Food input tips"
-                                                data-tip-title="Best Photo &amp; Food Input Tips"
-                                                data-tip="For best results, open fridge doors wide, pull crisper drawers partway out, and take 2–4 bright photos (main shelves, drawers, door, freezer/pantry) with labels facing forward. You can also combine photos with a comma-separated list — add '(use soon)' next to perishables so Gemini schedules them first.">i</button>
+                                <div class="mp-setup-toolbar">
+                                    <span class="mp-setup-toolbar-label">Planner Setup</span>
+                                    <button type="button" id="mpExpandAllBtn" class="mp-expand-all-btn" onclick="mpToggleAllSections()">Expand All</button>
+                                </div>
+
+                                <!-- CARD 1: AVAILABLE FOODS (Expanded by default) -->
+                                <div class="mp-section-card mp-collapsible" data-mp-sec="foods">
+                                    <button type="button" class="mp-sec-head-btn" id="mpSecHead_foods" onclick="mpToggleSection('foods')" aria-expanded="true" aria-controls="mpSecBody_foods">
+                                        <div class="mp-sec-head-left">
+                                            <div class="mp-sec-title-row">
+                                                <h3 class="mp-card-title">1. Available Foods</h3>
+                                                <span class="emp-tip-btn" role="button" tabindex="0" onclick="event.stopPropagation(); mpShowTooltipForEl(this, true);" aria-label="Food input tips"
+                                                    data-tip-title="Best Photo &amp; Food Input Tips"
+                                                    data-tip="For best results, open fridge doors wide, pull crisper drawers partway out, and take 2–4 bright photos (main shelves, drawers, door, freezer/pantry) with labels facing forward. You can also combine photos with a comma-separated list — add '(use soon)' next to perishables so Gemini schedules them first.">i</span>
+                                            </div>
+                                            <div id="mpSecSum_foods" class="mp-sec-summary">0/8 photos · Snap fridge or enter items</div>
                                         </div>
-                                        <span id="mpFoodPhotoCount" style="font-size:12px; font-weight:700; color:var(--text-muted);">0/8 photos</span>
-                                    </div>
-                                    <p class="mp-card-sub">Snap fridge/pantry photos, enter a comma-separated list, or combine both.</p>
+                                        <div class="mp-sec-head-right">
+                                            <span id="mpFoodPhotoCount" style="font-size:11.5px; font-weight:700; color:var(--text-muted);">0/8</span>
+                                            <span id="mpSecChev_foods" class="v10-collapse-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                        </div>
+                                    </button>
+                                    <div id="mpSecBody_foods" class="mp-sec-body">
+                                        <p class="mp-card-sub">Snap fridge/pantry photos, enter a comma-separated list, or combine both.</p>
 
-                                    <input type="file" id="mpFoodCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="mpHandleFoodPhotos(event)">
-                                    <input type="file" id="mpFoodGalleryInput" accept="image/*" multiple style="display:none;" onchange="mpHandleFoodPhotos(event)">
-                                    <div class="mp-photo-btn-row">
-                                        <button type="button" class="mp-photo-action-btn primary-tint" onclick="document.getElementById('mpFoodCameraInput').click()">
-                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                                            <span>Take Photo</span>
-                                        </button>
-                                        <button type="button" class="mp-photo-action-btn" onclick="document.getElementById('mpFoodGalleryInput').click()">
-                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                                            <span>Add Photos</span>
-                                        </button>
-                                    </div>
-                                    <div id="mpFoodPhotoStrip" class="mp-photo-strip"></div>
+                                        <input type="file" id="mpFoodCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="mpHandleFoodPhotos(event)">
+                                        <input type="file" id="mpFoodGalleryInput" accept="image/*" multiple style="display:none;" onchange="mpHandleFoodPhotos(event)">
+                                        <div class="mp-photo-btn-row">
+                                            <button type="button" class="mp-photo-action-btn primary-tint" onclick="document.getElementById('mpFoodCameraInput').click()">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                                <span>Take Photo</span>
+                                            </button>
+                                            <button type="button" class="mp-photo-action-btn" onclick="document.getElementById('mpFoodGalleryInput').click()">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                                <span>Add Photos</span>
+                                            </button>
+                                        </div>
+                                        <div id="mpFoodPhotoStrip" class="mp-photo-strip"></div>
 
-                                    <div style="display:flex; align-items:center; justify-content:space-between; margin:8px 0 5px 0;">
-                                        <label for="mpManualFoodsInput" style="font-size:12.5px; font-weight:700; color:var(--text-secondary); margin:0;">
-                                            Manual List (comma-separated)
-                                        </label>
-                                        <button type="button" class="emp-tip-btn" aria-label="Manual list tips"
-                                            data-tip-title="Manual Food List Tips"
-                                            data-tip="Type items separated by commas (e.g., '12 eggs, cottage cheese, cuties, 2 lbs chicken thighs, baby spinach (use soon), jasmine rice'). Rough quantities help Gemini portion a multi-day week realistically.">i</button>
-                                    </div>
-                                    <textarea id="mpManualFoodsInput" class="mp-textarea" rows="2"
-                                        placeholder="e.g., eggs, cottage cheese, cuties, chicken thighs, spinach, broccoli, brown rice"></textarea>
+                                        <div style="display:flex; align-items:center; justify-content:space-between; margin:8px 0 5px 0;">
+                                            <label for="mpManualFoodsInput" style="font-size:12.5px; font-weight:700; color:var(--text-secondary); margin:0;">
+                                                Manual List (comma-separated)
+                                            </label>
+                                            <button type="button" class="emp-tip-btn" aria-label="Manual list tips"
+                                                data-tip-title="Manual Food List Tips"
+                                                data-tip="Type items separated by commas (e.g., '12 eggs, cottage cheese, cuties, 2 lbs chicken thighs, baby spinach (use soon), jasmine rice'). Rough quantities help Gemini portion a multi-day week realistically.">i</button>
+                                        </div>
+                                        <textarea id="mpManualFoodsInput" class="mp-textarea" rows="2" oninput="mpUpdateSectionSummaries()"
+                                            placeholder="e.g., eggs, cottage cheese, cuties, chicken thighs, spinach, broccoli, brown rice"></textarea>
 
-                                    <div style="margin-top:8px;">
-                                        <label class="mp-toggle-row">
-                                            <span>Assume basic pantry staples <small style="color:var(--text-muted); display:block;">Salt, pepper, olive oil, garlic, spray oil &amp; common spices</small></span>
-                                            <input type="checkbox" id="mpPantryStaplesChk" onchange="mpSavePreferenceToggle('assumePantryStaples', this.checked)">
-                                        </label>
-                                        <label class="mp-toggle-row">
-                                            <span style="display:flex; align-items:center; flex-wrap:wrap; gap:2px;">
-                                                <span>Scan &amp; review inventory first</span>
-                                                <button type="button" class="emp-tip-btn" onclick="event.preventDefault(); event.stopPropagation();" aria-label="Scan first info"
-                                                    data-tip-title="Two-Step Inventory Check"
-                                                    data-tip="Recommended for 5–7 day plans: Gemini first extracts a checkable inventory from your photos so you can delete misreads, mark perishables to use first, or add hidden freezer items before building the full week.">i</button>
-                                            </span>
-                                            <input type="checkbox" id="mpScanFirstChk" onchange="mpSavePreferenceToggle('scanInventoryFirst', this.checked)">
-                                        </label>
+                                        <div style="margin-top:8px;">
+                                            <label class="mp-toggle-row">
+                                                <span>Assume basic pantry staples <small style="color:var(--text-muted); display:block;">Salt, pepper, olive oil, garlic, spray oil &amp; common spices</small></span>
+                                                <input type="checkbox" id="mpPantryStaplesChk" onchange="mpSavePreferenceToggle('assumePantryStaples', this.checked)">
+                                            </label>
+                                            <label class="mp-toggle-row">
+                                                <span style="display:flex; align-items:center; flex-wrap:wrap; gap:2px;">
+                                                    <span>Scan &amp; review inventory first</span>
+                                                    <button type="button" class="emp-tip-btn" onclick="event.preventDefault(); event.stopPropagation();" aria-label="Scan first info"
+                                                        data-tip-title="Two-Step Inventory Check"
+                                                        data-tip="Recommended for 5–7 day plans: Gemini first extracts a checkable inventory from your photos so you can delete misreads, mark perishables to use first, or add hidden freezer items before building the full week.">i</button>
+                                                </span>
+                                                <input type="checkbox" id="mpScanFirstChk" onchange="mpSavePreferenceToggle('scanInventoryFirst', this.checked)">
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -3923,161 +4052,197 @@
                                     </div>
                                 </div>
 
-                                <!-- CARD 2: KITCHEN APPLIANCES -->
-                                <div class="mp-section-card">
-                                    <div class="mp-card-header">
-                                        <div class="mp-card-title-wrap">
-                                            <h3 class="mp-card-title">2. Available Appliances</h3>
-                                            <button type="button" class="emp-tip-btn" aria-label="Appliance tips"
-                                                data-tip-title="Appliance Photo &amp; Setup Tips"
-                                                data-tip="Snap a clear photo of your appliance's front control panel (such as a Ninja Grill, multifunction cooker, or Instant Pot) so Gemini detects its exact model, modes, and smart thermometer probe — or tap/type your appliances below. Your kitchen setup is saved automatically for future plans.">i</button>
+                                <!-- CARD 2: KITCHEN APPLIANCES (Collapsed by default) -->
+                                <div class="mp-section-card mp-collapsible" data-mp-sec="appliances">
+                                    <button type="button" class="mp-sec-head-btn" id="mpSecHead_appliances" onclick="mpToggleSection('appliances')" aria-expanded="false" aria-controls="mpSecBody_appliances">
+                                        <div class="mp-sec-head-left">
+                                            <div class="mp-sec-title-row">
+                                                <h3 class="mp-card-title">2. Available Appliances</h3>
+                                                <span class="emp-tip-btn" role="button" tabindex="0" onclick="event.stopPropagation(); mpShowTooltipForEl(this, true);" aria-label="Appliance tips"
+                                                    data-tip-title="Appliance Photo &amp; Setup Tips"
+                                                    data-tip="Snap a clear photo of your appliance's front control panel (such as a Ninja Grill, multifunction cooker, or Instant Pot) so Gemini detects its exact model, modes, and smart thermometer probe — or tap/type your appliances below. Your kitchen setup is saved automatically for future plans.">i</span>
+                                            </div>
+                                            <div id="mpSecSum_appliances" class="mp-sec-summary">Electric/Gas Stove with Oven, Microwave</div>
                                         </div>
-                                        <span id="mpAppliancePhotoCount" style="font-size:12px; font-weight:700; color:var(--text-muted);">Saved</span>
-                                    </div>
-                                    <p class="mp-card-sub">Tap appliances to include them, add custom ones, or snap a photo of your appliance panel.</p>
-
-                                    <div id="mpSavedApplianceChips" class="mp-chip-group"></div>
-
-                                    <div style="margin-top:10px; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">Quick-Add Presets</div>
-                                    <div id="mpPresetApplianceChips" class="mp-chip-group"></div>
-
-                                    <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
-                                        <input type="text" id="mpManualApplianceInput" class="mp-text-input" placeholder="e.g., Ninja Foodi XL Grill, Air Fryer" style="padding:9px 11px;"
-                                            onkeypress="if(event.key==='Enter'){ event.preventDefault(); mpAddManualAppliances(); }">
-                                        <button type="button" class="icon-pill-btn" style="height:42px; padding:0 13px; flex-shrink:0;" onclick="mpAddManualAppliances()">+ Add</button>
-                                    </div>
-
-                                    <input type="file" id="mpAppliancePhotoInput" accept="image/*" multiple style="display:none;" onchange="mpHandleAppliancePhotos(event)">
-                                    <button type="button" class="mp-photo-action-btn" style="width:100%; margin-top:9px;" onclick="document.getElementById('mpAppliancePhotoInput').click()">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                                        <span>Attach Appliance Photo(s)</span>
+                                        <div class="mp-sec-head-right">
+                                            <span id="mpAppliancePhotoCount" style="font-size:11.5px; font-weight:700; color:var(--text-muted);">2 active</span>
+                                            <span id="mpSecChev_appliances" class="v10-collapse-chevron collapsed" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                        </div>
                                     </button>
-                                    <div id="mpAppliancePhotoStrip" class="mp-photo-strip" style="margin-top:6px;"></div>
+                                    <div id="mpSecBody_appliances" class="mp-sec-body collapsed">
+                                        <p class="mp-card-sub">Tap appliances to include them, add custom ones, or snap a photo of your appliance panel.</p>
+
+                                        <div id="mpSavedApplianceChips" class="mp-chip-group"></div>
+
+                                        <div style="margin-top:10px; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">Quick-Add Presets</div>
+                                        <div id="mpPresetApplianceChips" class="mp-chip-group"></div>
+
+                                        <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
+                                            <input type="text" id="mpManualApplianceInput" class="mp-text-input" placeholder="e.g., Ninja Foodi XL Grill, Air Fryer" style="padding:9px 11px;"
+                                                onkeypress="if(event.key==='Enter'){ event.preventDefault(); mpAddManualAppliances(); }">
+                                            <button type="button" class="icon-pill-btn" style="height:42px; padding:0 13px; flex-shrink:0;" onclick="mpAddManualAppliances()">+ Add</button>
+                                        </div>
+
+                                        <input type="file" id="mpAppliancePhotoInput" accept="image/*" multiple style="display:none;" onchange="mpHandleAppliancePhotos(event)">
+                                        <button type="button" class="mp-photo-action-btn" style="width:100%; margin-top:9px;" onclick="document.getElementById('mpAppliancePhotoInput').click()">
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                            <span>Attach Appliance Photo(s)</span>
+                                        </button>
+                                        <div id="mpAppliancePhotoStrip" class="mp-photo-strip" style="margin-top:6px;"></div>
+                                    </div>
                                 </div>
 
-                                <!-- CARD 3: PLAN SCOPE & AI ENGINE -->
-                                <div class="mp-section-card">
-                                    <div class="mp-card-header">
-                                        <div class="mp-card-title-wrap">
-                                            <h3 class="mp-card-title">3. Schedule &amp; Scope</h3>
-                                            <button type="button" class="emp-tip-btn" aria-label="Schedule tips"
-                                                data-tip-title="Plan Duration Tips"
-                                                data-tip="Pick 'Rest of Today' to automatically check what you've already logged today and build only the remaining meals needed to hit your macro &amp; Pyramid targets. Pick '5 Days' or '7 Days' to unlock a batch-prep game plan and smart zero-waste leftover reuse.">i</button>
+                                <!-- CARD 3: PLAN SCOPE & AI ENGINE (Collapsed by default) -->
+                                <div class="mp-section-card mp-collapsible" data-mp-sec="scope">
+                                    <button type="button" class="mp-sec-head-btn" id="mpSecHead_scope" onclick="mpToggleSection('scope')" aria-expanded="false" aria-controls="mpSecBody_scope">
+                                        <div class="mp-sec-head-left">
+                                            <div class="mp-sec-title-row">
+                                                <h3 class="mp-card-title">3. Schedule &amp; Scope</h3>
+                                                <span class="emp-tip-btn" role="button" tabindex="0" onclick="event.stopPropagation(); mpShowTooltipForEl(this, true);" aria-label="Schedule tips"
+                                                    data-tip-title="Plan Duration Tips"
+                                                    data-tip="Pick 'Rest of Today' to automatically check what you've already logged today and build only the remaining meals needed to hit your macro &amp; Pyramid targets. Pick '5 Days' or '7 Days' to unlock a batch-prep game plan and smart zero-waste leftover reuse.">i</span>
+                                            </div>
+                                            <div id="mpSecSum_scope" class="mp-sec-summary">1 Day · B/L/D · 1 serv · Hydrogen</div>
+                                        </div>
+                                        <div class="mp-sec-head-right">
+                                            <span id="mpSecChev_scope" class="v10-collapse-chevron collapsed" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                        </div>
+                                    </button>
+                                    <div id="mpSecBody_scope" class="mp-sec-body collapsed">
+                                        <div id="mpHorizonStrip" class="mp-pill-strip">
+                                            <button type="button" class="mp-pill-btn" data-horizon="rest_today" onclick="mpSetHorizon('rest_today')">Rest of Today</button>
+                                            <button type="button" class="mp-pill-btn active" data-horizon="1d" onclick="mpSetHorizon('1d')">1 Day</button>
+                                            <button type="button" class="mp-pill-btn" data-horizon="3d" onclick="mpSetHorizon('3d')">3 Days</button>
+                                            <button type="button" class="mp-pill-btn" data-horizon="5d" onclick="mpSetHorizon('5d')">5 Days</button>
+                                            <button type="button" class="mp-pill-btn" data-horizon="7d" onclick="mpSetHorizon('7d')">7-Day Week</button>
+                                        </div>
+                                        <div id="mpRestTodaySummary" class="mp-banner success" style="display:none; margin-top:10px; margin-bottom:0; padding:9px 11px; font-size:12.5px;"></div>
+
+                                        <div style="margin-top:12px;">
+                                            <div style="font-size:12.5px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Meals to Include</div>
+                                            <div id="mpMealsSelector" class="mp-chip-group" style="margin-top:0;">
+                                                <button type="button" class="mp-chip active" data-meal="Breakfast" onclick="mpToggleMealSlot('Breakfast')">Breakfast</button>
+                                                <button type="button" class="mp-chip active" data-meal="Lunch" onclick="mpToggleMealSlot('Lunch')">Lunch</button>
+                                                <button type="button" class="mp-chip active" data-meal="Dinner" onclick="mpToggleMealSlot('Dinner')">Dinner</button>
+                                                <button type="button" class="mp-chip" data-meal="Snacks" onclick="mpToggleMealSlot('Snacks')">Snacks</button>
+                                            </div>
+                                        </div>
+
+                                        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border); flex-wrap:wrap;">
+                                            <div>
+                                                <div style="font-size:13px; font-weight:700; color:var(--text-primary);">Servings / People</div>
+                                                <div style="font-size:11.5px; color:var(--text-muted);">Macros stay per 1 serving</div>
+                                            </div>
+                                            <div class="mp-stepper">
+                                                <button type="button" onclick="mpAdjustServings(-1)" aria-label="Decrease servings">&minus;</button>
+                                                <span id="mpServingsValue">1</span>
+                                                <button type="button" onclick="mpAdjustServings(1)" aria-label="Increase servings">+</button>
+                                            </div>
+                                        </div>
+
+                                        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+                                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                                                <span style="font-size:12.5px; font-weight:700; color:var(--text-secondary); display:inline-flex; align-items:center;">
+                                                    Gemini Model Tier
+                                                    <button type="button" class="emp-tip-btn" aria-label="Model tier info"
+                                                        data-tip-title="Auto-Synced Gemini Models"
+                                                        data-tip="Hydrogen is fastest for everyday 1-day plans and meal swaps. Neon brings deeper reasoning for multi-photo 5–7 day plans with strict macro, appliance, and zero-waste constraints. EatMyPyramid automatically syncs to the newest releases your API key can access.">i</button>
+                                                </span>
+                                                <button type="button" onclick="mpSyncModelsClick()" style="background:none; border:none; color:var(--accent-text); font-size:12px; font-weight:700; cursor:pointer; padding:2px 4px; box-shadow:none !important;">&#8635; Sync Models</button>
+                                            </div>
+                                            <div class="segmented" id="mpAiTierSeg">
+                                                <button type="button" class="seg-btn active" data-tier="fast" onclick="mpSetAiTier('fast')">&#9889; Fast (Hydrogen)</button>
+                                                <button type="button" class="seg-btn" data-tier="deep" onclick="mpSetAiTier('deep')">&#129504; Deep (Neon)</button>
+                                            </div>
+                                            <div id="mpResolvedModelLabel" style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">Active model: gemini-4-hydrogen (auto-synced)</div>
                                         </div>
                                     </div>
+                                </div>
 
-                                    <div id="mpHorizonStrip" class="mp-pill-strip">
-                                        <button type="button" class="mp-pill-btn" data-horizon="rest_today" onclick="mpSetHorizon('rest_today')">Rest of Today</button>
-                                        <button type="button" class="mp-pill-btn active" data-horizon="1d" onclick="mpSetHorizon('1d')">1 Day</button>
-                                        <button type="button" class="mp-pill-btn" data-horizon="3d" onclick="mpSetHorizon('3d')">3 Days</button>
-                                        <button type="button" class="mp-pill-btn" data-horizon="5d" onclick="mpSetHorizon('5d')">5 Days</button>
-                                        <button type="button" class="mp-pill-btn" data-horizon="7d" onclick="mpSetHorizon('7d')">7-Day Week</button>
-                                    </div>
-                                    <div id="mpRestTodaySummary" class="mp-banner success" style="display:none; margin-top:10px; margin-bottom:0; padding:9px 11px; font-size:12.5px;"></div>
-
-                                    <div style="margin-top:12px;">
-                                        <div style="font-size:12.5px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Meals to Include</div>
-                                        <div id="mpMealsSelector" class="mp-chip-group" style="margin-top:0;">
-                                            <button type="button" class="mp-chip active" data-meal="Breakfast" onclick="mpToggleMealSlot('Breakfast')">Breakfast</button>
-                                            <button type="button" class="mp-chip active" data-meal="Lunch" onclick="mpToggleMealSlot('Lunch')">Lunch</button>
-                                            <button type="button" class="mp-chip active" data-meal="Dinner" onclick="mpToggleMealSlot('Dinner')">Dinner</button>
-                                            <button type="button" class="mp-chip" data-meal="Snacks" onclick="mpToggleMealSlot('Snacks')">Snacks</button>
+                                <!-- CARD 4: DIETARY PLANS & RESTRICTIONS DROPDOWN (Collapsed by default) -->
+                                <div class="mp-section-card mp-collapsible" data-mp-sec="diet">
+                                    <button type="button" class="mp-sec-head-btn" id="mpSecHead_diet" onclick="mpToggleSection('diet')" aria-expanded="false" aria-controls="mpSecBody_diet">
+                                        <div class="mp-sec-head-left">
+                                            <div class="mp-sec-title-row">
+                                                <h3 class="mp-card-title">4. Dietary Plan &amp; Restrictions</h3>
+                                                <span class="emp-tip-btn" role="button" tabindex="0" onclick="event.stopPropagation(); mpShowTooltipForEl(this, true);" aria-label="Dietary tips"
+                                                    data-tip-title="Evidence-Based Plans &amp; Allergies"
+                                                    data-tip="Choose an optional evidence-based eating framework (USDA MyPlate, Healthy Weight Pyramid, Mediterranean, DASH, MIND, ADA Low-Glycemic) plus any food allergies or intolerances. Your choices are saved automatically for future plans.">i</span>
+                                            </div>
+                                            <div id="mpSecSum_diet" class="mp-sec-summary">None selected</div>
                                         </div>
-                                    </div>
-
-                                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border); flex-wrap:wrap;">
-                                        <div>
-                                            <div style="font-size:13px; font-weight:700; color:var(--text-primary);">Servings / People</div>
-                                            <div style="font-size:11.5px; color:var(--text-muted);">Macros stay per 1 serving</div>
+                                        <div class="mp-sec-head-right">
+                                            <span id="mpSecChev_diet" class="v10-collapse-chevron collapsed" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
                                         </div>
-                                        <div class="mp-stepper">
-                                            <button type="button" onclick="mpAdjustServings(-1)" aria-label="Decrease servings">&minus;</button>
-                                            <span id="mpServingsValue">1</span>
-                                            <button type="button" onclick="mpAdjustServings(1)" aria-label="Increase servings">+</button>
-                                        </div>
-                                    </div>
-
-                                    <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
-                                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-                                            <span style="font-size:12.5px; font-weight:700; color:var(--text-secondary); display:inline-flex; align-items:center;">
-                                                Gemini Model Tier
-                                                <button type="button" class="emp-tip-btn" aria-label="Model tier info"
-                                                    data-tip-title="Auto-Synced Gemini Models"
-                                                    data-tip="Hydrogen is fastest for everyday 1-day plans and meal swaps. Neon brings deeper reasoning for multi-photo 5–7 day plans with strict macro, appliance, and zero-waste constraints. EatMyPyramid automatically syncs to the newest releases your API key can access.">i</button>
+                                    </button>
+                                    <div id="mpSecBody_diet" class="mp-sec-body collapsed">
+                                        <button type="button" id="mpDietDropdownBtn" class="mp-dropdown-trigger" onclick="mpToggleDropdown('diet')" aria-expanded="false">
+                                            <span>Select Dietary Plan &amp; Restrictions</span>
+                                            <span style="display:inline-flex; align-items:center; gap:8px;">
+                                                <span id="mpDietCountBadge" class="mp-dropdown-count">None</span>
+                                                <span id="mpDietChevron" class="v10-collapse-chevron collapsed" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
                                             </span>
-                                            <button type="button" onclick="mpSyncModelsClick()" style="background:none; border:none; color:var(--accent-text); font-size:12px; font-weight:700; cursor:pointer; padding:2px 4px; box-shadow:none !important;">&#8635; Sync Models</button>
+                                        </button>
+                                        <div id="mpDietSelectedChips" class="mp-chip-group"></div>
+                                        <div id="mpDietDropdownPanel" class="mp-dropdown-panel"></div>
+
+                                        <div style="margin-top:10px;">
+                                            <label for="mpDislikesInput" style="font-size:12px; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:4px;">Avoid / Disliked Foods (optional)</label>
+                                            <input type="text" id="mpDislikesInput" class="mp-text-input" style="padding:9px 11px;"
+                                                placeholder="e.g., olives, cilantro, mushrooms, liver"
+                                                onchange="mpSaveDislikes(this.value)">
                                         </div>
-                                        <div class="segmented" id="mpAiTierSeg">
-                                            <button type="button" class="seg-btn active" data-tier="fast" onclick="mpSetAiTier('fast')">&#9889; Fast (Hydrogen)</button>
-                                            <button type="button" class="seg-btn" data-tier="deep" onclick="mpSetAiTier('deep')">&#129504; Deep (Neon)</button>
-                                        </div>
-                                        <div id="mpResolvedModelLabel" style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">Active model: gemini-4-hydrogen (auto-synced)</div>
                                     </div>
                                 </div>
 
-                                <!-- CARD 4: DIETARY PLANS & RESTRICTIONS DROPDOWN -->
-                                <div class="mp-section-card">
-                                    <div class="mp-card-header">
-                                        <div class="mp-card-title-wrap">
-                                            <h3 class="mp-card-title">4. Dietary Plan &amp; Restrictions</h3>
-                                            <button type="button" class="emp-tip-btn" aria-label="Dietary tips"
-                                                data-tip-title="Evidence-Based Plans &amp; Allergies"
-                                                data-tip="Choose an optional evidence-based eating framework (USDA MyPlate, Healthy Weight Pyramid, Mediterranean, DASH, MIND, ADA Low-Glycemic) plus any food allergies or intolerances. Your choices are saved automatically for future plans.">i</button>
+                                <!-- CARD 5: MEAL PRIORITIES DROPDOWN (Collapsed by default) -->
+                                <div class="mp-section-card mp-collapsible" data-mp-sec="priorities">
+                                    <button type="button" class="mp-sec-head-btn" id="mpSecHead_priorities" onclick="mpToggleSection('priorities')" aria-expanded="false" aria-controls="mpSecBody_priorities">
+                                        <div class="mp-sec-head-left">
+                                            <div class="mp-sec-title-row">
+                                                <h3 class="mp-card-title">5. Meal Priorities</h3>
+                                                <span class="emp-tip-btn" role="button" tabindex="0" onclick="event.stopPropagation(); mpShowTooltipForEl(this, true);" aria-label="Priorities tips"
+                                                    data-tip-title="Picking Effective Priorities"
+                                                    data-tip="Pick 2–5 top guidelines across Prioritize, Minimize, and Prep &amp; Cleanup for the sharpest meals. Selecting too many conflicting goals (like Low-Carb plus High Whole Grains) forces compromises — tap any option's info icon for details.">i</span>
+                                            </div>
+                                            <div id="mpSecSum_priorities" class="mp-sec-summary">4 selected · Protein, Nutrient Density…</div>
                                         </div>
-                                    </div>
-                                    <button type="button" id="mpDietDropdownBtn" class="mp-dropdown-trigger" onclick="mpToggleDropdown('diet')" aria-expanded="false">
-                                        <span>Select Dietary Plan &amp; Restrictions</span>
-                                        <span style="display:inline-flex; align-items:center; gap:6px;">
-                                            <span id="mpDietCountBadge" class="mp-dropdown-count">None</span>
-                                            <span id="mpDietChevron">&#9662;</span>
-                                        </span>
-                                    </button>
-                                    <div id="mpDietSelectedChips" class="mp-chip-group"></div>
-                                    <div id="mpDietDropdownPanel" class="mp-dropdown-panel"></div>
-
-                                    <div style="margin-top:10px;">
-                                        <label for="mpDislikesInput" style="font-size:12px; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:4px;">Avoid / Disliked Foods (optional)</label>
-                                        <input type="text" id="mpDislikesInput" class="mp-text-input" style="padding:9px 11px;"
-                                            placeholder="e.g., olives, cilantro, mushrooms, liver"
-                                            onchange="mpSaveDislikes(this.value)">
-                                    </div>
-                                </div>
-
-                                <!-- CARD 5: MEAL PRIORITIES DROPDOWN -->
-                                <div class="mp-section-card">
-                                    <div class="mp-card-header">
-                                        <div class="mp-card-title-wrap">
-                                            <h3 class="mp-card-title">5. Meal Priorities</h3>
-                                            <button type="button" class="emp-tip-btn" aria-label="Priorities tips"
-                                                data-tip-title="Picking Effective Priorities"
-                                                data-tip="Pick 2–5 top guidelines across Prioritize, Minimize, and Prep &amp; Cleanup for the sharpest meals. Selecting too many conflicting goals (like Low-Carb plus High Whole Grains) forces compromises — tap any option's info icon for details.">i</button>
+                                        <div class="mp-sec-head-right">
+                                            <span id="mpSecChev_priorities" class="v10-collapse-chevron collapsed" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
                                         </div>
-                                    </div>
-                                    <button type="button" id="mpPriorityDropdownBtn" class="mp-dropdown-trigger" onclick="mpToggleDropdown('priority')" aria-expanded="false">
-                                        <span>Select Meal Guidelines</span>
-                                        <span style="display:inline-flex; align-items:center; gap:6px;">
-                                            <span id="mpPriorityCountBadge" class="mp-dropdown-count">4 selected</span>
-                                            <span id="mpPriorityChevron">&#9662;</span>
-                                        </span>
                                     </button>
-                                    <div id="mpPrioritySelectedChips" class="mp-chip-group"></div>
-                                    <div id="mpConflictBanner" class="mp-banner warn" style="display:none; margin-top:10px; margin-bottom:0; padding:9px 11px; font-size:12px;"></div>
-                                    <div id="mpPriorityDropdownPanel" class="mp-dropdown-panel"></div>
+                                    <div id="mpSecBody_priorities" class="mp-sec-body collapsed">
+                                        <button type="button" id="mpPriorityDropdownBtn" class="mp-dropdown-trigger" onclick="mpToggleDropdown('priority')" aria-expanded="false">
+                                            <span>Select Meal Guidelines</span>
+                                            <span style="display:inline-flex; align-items:center; gap:8px;">
+                                                <span id="mpPriorityCountBadge" class="mp-dropdown-count">4 selected</span>
+                                                <span id="mpPriorityChevron" class="v10-collapse-chevron collapsed" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                            </span>
+                                        </button>
+                                        <div id="mpPrioritySelectedChips" class="mp-chip-group"></div>
+                                        <div id="mpConflictBanner" class="mp-banner warn" style="display:none; margin-top:10px; margin-bottom:0; padding:9px 11px; font-size:12px;"></div>
+                                        <div id="mpPriorityDropdownPanel" class="mp-dropdown-panel"></div>
+                                    </div>
                                 </div>
 
                                 <!-- CARD 6: COLLAPSIBLE CHEF & DIETITIAN FINE-TUNING -->
-                                <div class="mp-section-card">
-                                    <button type="button" class="mp-accordion-btn" onclick="mpToggleFineTuning()" aria-expanded="false" id="mpFineTuneToggleBtn">
-                                        <span style="display:inline-flex; align-items:center; gap:6px;">
-                                            <span>Chef &amp; Dietitian Fine-Tuning</span>
-                                            <span class="emp-tip-btn" role="button" tabindex="0" onclick="event.stopPropagation(); mpShowTooltipForEl(this, true);" aria-label="Fine tuning tips"
-                                                data-tip-title="Profile Sync &amp; Cooking Style"
-                                                data-tip="Sync EatMyPyramid Profile Goals automatically shares your Daily Calories, Protein (g), Macro %, Pyramid Food Groups, and EMP Points with Gemini. Adjust repeatability, flavor vibe, or add a special note here.">i</span>
-                                        </span>
-                                        <span id="mpFineTuneChevron" style="color:var(--text-muted);">&#9662;</span>
+                                <div class="mp-section-card mp-collapsible" data-mp-sec="finetune">
+                                    <button type="button" class="mp-sec-head-btn" id="mpFineTuneToggleBtn" onclick="mpToggleFineTuning()" aria-expanded="false" aria-controls="mpFineTuneBody">
+                                        <div class="mp-sec-head-left">
+                                            <div class="mp-sec-title-row">
+                                                <h3 class="mp-card-title">Chef &amp; Dietitian Fine-Tuning</h3>
+                                                <span class="emp-tip-btn" role="button" tabindex="0" onclick="event.stopPropagation(); mpShowTooltipForEl(this, true);" aria-label="Fine tuning tips"
+                                                    data-tip-title="Profile Sync &amp; Cooking Style"
+                                                    data-tip="Sync EatMyPyramid Profile Goals automatically shares your Daily Calories, Protein (g), Macro %, Pyramid Food Groups, and EMP Points with Gemini. Adjust repeatability, flavor vibe, or add a special note here.">i</span>
+                                            </div>
+                                            <div id="mpSecSum_finetune" class="mp-sec-summary">Profile Sync ON · Smart Leftovers</div>
+                                        </div>
+                                        <div class="mp-sec-head-right">
+                                            <span id="mpFineTuneChevron" class="v10-collapse-chevron collapsed" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                        </div>
                                     </button>
 
-                                    <div id="mpFineTuneBody" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+                                    <div id="mpFineTuneBody" class="mp-sec-body collapsed">
                                         <label class="mp-toggle-row" style="border-top:none; padding-top:0;">
                                             <span>Sync EatMyPyramid Profile Targets <small id="mpProfileSyncPreview" style="color:var(--text-muted); display:block;">Using Calorie, Protein, Pyramid &amp; EMP goals</small></span>
                                             <input type="checkbox" id="mpSyncProfileChk" onchange="mpSavePreferenceToggle('syncProfileGoals', this.checked)">
@@ -10636,7 +10801,7 @@
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.2',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.3',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -18746,7 +18911,7 @@
         function mpRenderPhotoStrips() {
             var foodStrip = document.getElementById('mpFoodPhotoStrip');
             var foodCount = document.getElementById('mpFoodPhotoCount');
-            if (foodCount) foodCount.textContent = mpRuntime.foodPhotos.length + '/8 photos';
+            if (foodCount) foodCount.textContent = mpRuntime.foodPhotos.length + '/8';
             if (foodStrip) {
                 foodStrip.innerHTML = mpRuntime.foodPhotos.map(function (p) {
                     return '<div class="mp-thumb-card">' +
@@ -18773,6 +18938,7 @@
                     '</div>';
                 }).join('');
             }
+            if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
         // ==================== APPLIANCES MANAGER ====================
@@ -18891,7 +19057,163 @@
         }
 
         // ==================== DIETARY & PRIORITY CHECKBOX DROPDOWNS ====================
+
+        // ==================== v12.3 COLLAPSIBLE MEAL PLANNER SECTIONS & LIVE SUMMARIES ====================
+        var MP_SECTION_KEYS = ['foods', 'appliances', 'scope', 'diet', 'priorities', 'finetune'];
+
+        function mpEnsureSectionState() {
+            if (!mpRuntime.openSections || typeof mpRuntime.openSections !== 'object') {
+                // Smart iPhone 14+ default: Section 1 open (changes each run); saved Sections 2–6 tucked cleanly
+                mpRuntime.openSections = {
+                    foods: true,
+                    appliances: false,
+                    scope: false,
+                    diet: false,
+                    priorities: false,
+                    finetune: false
+                };
+            }
+        }
+
+        function mpApplySectionVisibility() {
+            mpEnsureSectionState();
+            var openCount = 0;
+            MP_SECTION_KEYS.forEach(function (key) {
+                var isOpen = !!mpRuntime.openSections[key];
+                if (isOpen) openCount++;
+                var bodyId = (key === 'finetune') ? 'mpFineTuneBody' : ('mpSecBody_' + key);
+                var headId = (key === 'finetune') ? 'mpFineTuneToggleBtn' : ('mpSecHead_' + key);
+                var chevId = (key === 'finetune') ? 'mpFineTuneChevron' : ('mpSecChev_' + key);
+
+                var body = document.getElementById(bodyId);
+                var head = document.getElementById(headId);
+                var chev = document.getElementById(chevId);
+                if (body) {
+                    body.style.display = '';
+                    body.classList.toggle('collapsed', !isOpen);
+                }
+                if (head) head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                if (chev) chev.classList.toggle('collapsed', !isOpen);
+            });
+
+            var allBtn = document.getElementById('mpExpandAllBtn');
+            if (allBtn) {
+                allBtn.textContent = (openCount >= MP_SECTION_KEYS.length) ? 'Collapse All' : 'Expand All';
+            }
+        }
+
+        function mpToggleSection(key) {
+            mpEnsureSectionState();
+            mpRuntime.openSections[key] = !mpRuntime.openSections[key];
+            mpApplySectionVisibility();
+        }
+
+        function mpToggleAllSections() {
+            mpEnsureSectionState();
+            var allOpen = MP_SECTION_KEYS.every(function (k) { return !!mpRuntime.openSections[k]; });
+            MP_SECTION_KEYS.forEach(function (k) {
+                mpRuntime.openSections[k] = !allOpen;
+            });
+            mpApplySectionVisibility();
+        }
+
+        function mpUpdateSectionSummaries() {
+            ensureV12DataDefaults();
+            var mp = appData.mealPlanner;
+
+            // 1. Foods summary
+            var sumFoods = document.getElementById('mpSecSum_foods');
+            if (sumFoods) {
+                var fCount = mpRuntime.foodPhotos.length;
+                var manVal = (document.getElementById('mpManualFoodsInput') && document.getElementById('mpManualFoodsInput').value.trim()) || '';
+                var manCount = manVal ? manVal.split(/[,;\n]+/).filter(function (s) { return s.trim(); }).length : 0;
+                var bits = [];
+                if (fCount > 0) bits.push(fCount + ' photo' + (fCount > 1 ? 's' : ''));
+                if (manCount > 0) bits.push(manCount + ' manual item' + (manCount > 1 ? 's' : ''));
+                if (mpRuntime.scannedInventory.length > 0) bits.push(mpRuntime.scannedInventory.length + ' verified');
+                sumFoods.textContent = bits.length ? bits.join(' · ') : 'Snap fridge/pantry photos or type items';
+            }
+
+            // 2. Appliances summary
+            var sumApp = document.getElementById('mpSecSum_appliances');
+            if (sumApp) {
+                var activeApps = (mp.savedAppliances || []).filter(function (a) { return a.active; });
+                var aPhotos = mpRuntime.appliancePhotos.length;
+                var appText = '';
+                if (activeApps.length === 0) {
+                    appText = aPhotos > 0 ? (aPhotos + ' appliance photo' + (aPhotos > 1 ? 's' : '')) : 'None selected';
+                } else if (activeApps.length <= 2) {
+                    appText = activeApps.map(function (a) { return a.name; }).join(', ');
+                } else {
+                    appText = activeApps[0].name + ', ' + activeApps[1].name + ' (+' + (activeApps.length - 2) + ')';
+                }
+                if (aPhotos > 0 && activeApps.length > 0) appText += ' · ' + aPhotos + ' photo' + (aPhotos > 1 ? 's' : '');
+                sumApp.textContent = appText;
+            }
+
+            // 3. Schedule & Scope summary
+            var sumScope = document.getElementById('mpSecSum_scope');
+            if (sumScope) {
+                var hMap = { rest_today: 'Rest of Today', '1d': '1 Day', '3d': '3 Days', '5d': '5 Days', '7d': '7-Day Week' };
+                var mShort = (mp.meals || []).map(function (m) { return m === 'Snacks' ? 'Snk' : m.charAt(0); }).join('/');
+                var tierLbl = mp.aiTier === 'deep' ? 'Neon' : 'Hydrogen';
+                sumScope.textContent = (hMap[mp.horizon] || '1 Day') + ' · ' + (mShort || 'B/L/D') + ' · ' + (mp.servings || 1) + ' serv · ' + tierLbl;
+            }
+
+            // 4. Dietary Plan & Restrictions summary
+            var sumDiet = document.getElementById('mpSecSum_diet');
+            if (sumDiet) {
+                var dNames = [];
+                (mp.dietaryPlans || []).forEach(function (id) {
+                    var o = MP_DIETARY_PLANS.find(function (x) { return x.id === id; });
+                    if (o) dNames.push(o.label.split('(')[0].trim());
+                });
+                (mp.allergies || []).forEach(function (id) {
+                    var o = MP_ALLERGIES.find(function (x) { return x.id === id; });
+                    if (o) dNames.push(o.label.split('/')[0].trim());
+                });
+                if (dNames.length === 0) {
+                    sumDiet.textContent = mp.dislikes ? ('Avoid: ' + mp.dislikes) : 'None selected';
+                } else if (dNames.length <= 2) {
+                    sumDiet.textContent = dNames.join(' · ');
+                } else {
+                    sumDiet.textContent = dNames.slice(0, 2).join(' · ') + ' (+' + (dNames.length - 2) + ')';
+                }
+            }
+
+            // 5. Meal Priorities summary
+            var sumPri = document.getElementById('mpSecSum_priorities');
+            if (sumPri) {
+                var pNames = [];
+                MP_PRIORITY_GROUPS.forEach(function (grp) {
+                    grp.items.forEach(function (it) {
+                        if ((mp.priorities || []).indexOf(it.id) !== -1) {
+                            pNames.push(it.label.replace(/^Prioritize\s+|^Minimize\s+/i, ''));
+                        }
+                    });
+                });
+                if (pNames.length === 0) {
+                    sumPri.textContent = 'None selected';
+                } else if (pNames.length <= 2) {
+                    sumPri.textContent = pNames.length + ' selected · ' + pNames.join(', ');
+                } else {
+                    sumPri.textContent = pNames.length + ' selected · ' + pNames.slice(0, 2).join(', ') + ' (+' + (pNames.length - 2) + ')';
+                }
+            }
+
+            // 6. Fine-tuning summary
+            var sumFt = document.getElementById('mpSecSum_finetune');
+            if (sumFt) {
+                var repMap = { max_variety: 'Max Variety', smart_leftovers: 'Smart Leftovers', meal_prep: 'Meal-Prep Repeats' };
+                var bitsFt = [mp.syncProfileGoals !== false ? 'Profile Sync ON' : 'Profile Sync OFF'];
+                bitsFt.push(repMap[mp.repeatStyle] || 'Smart Leftovers');
+                if (mp.strictOnHandOnly) bitsFt.push('Strict On-Hand');
+                sumFt.textContent = bitsFt.join(' · ');
+            }
+        }
+
         function mpToggleDropdown(which) {
+            mpEnsureSectionState();
             var dietPanel = document.getElementById('mpDietDropdownPanel');
             var priPanel = document.getElementById('mpPriorityDropdownPanel');
             var dietBtn = document.getElementById('mpDietDropdownBtn');
@@ -18902,12 +19224,21 @@
             var next = (mpRuntime.activeDropdown === which) ? null : which;
             mpRuntime.activeDropdown = next;
 
+            // Ensure parent collapsible card is open when dropdown opens
+            if (next === 'diet' && !mpRuntime.openSections.diet) {
+                mpRuntime.openSections.diet = true;
+                mpApplySectionVisibility();
+            } else if (next === 'priority' && !mpRuntime.openSections.priorities) {
+                mpRuntime.openSections.priorities = true;
+                mpApplySectionVisibility();
+            }
+
             if (dietPanel) dietPanel.classList.toggle('open', next === 'diet');
             if (priPanel) priPanel.classList.toggle('open', next === 'priority');
             if (dietBtn) dietBtn.setAttribute('aria-expanded', next === 'diet' ? 'true' : 'false');
             if (priBtn) priBtn.setAttribute('aria-expanded', next === 'priority' ? 'true' : 'false');
-            if (dietChev) dietChev.innerHTML = (next === 'diet') ? '&#9652;' : '&#9662;';
-            if (priChev) priChev.innerHTML = (next === 'priority') ? '&#9652;' : '&#9662;';
+            if (dietChev) dietChev.classList.toggle('collapsed', next !== 'diet');
+            if (priChev) priChev.classList.toggle('collapsed', next !== 'priority');
         }
 
         function mpRenderDietDropdown() {
@@ -18965,6 +19296,7 @@
                 chips.innerHTML = chipHtml;
             }
             mpCheckOptionConflicts();
+            if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
         function mpToggleDietItem(listKey, id) {
@@ -18981,6 +19313,7 @@
             ensureV12DataDefaults();
             appData.mealPlanner.dislikes = String(val || '').trim();
             saveData();
+            if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
         function mpRenderPriorityDropdown() {
@@ -19024,6 +19357,7 @@
                 chips.innerHTML = chipHtml;
             }
             mpCheckOptionConflicts();
+            if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
         function mpTogglePriority(id) {
@@ -19111,6 +19445,7 @@
             appData.mealPlanner[key] = !!val;
             saveData();
             mpUpdateGenerateButtonLabel();
+            if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
         function mpSetRepeatStyle(val) {
@@ -19135,14 +19470,7 @@
         }
 
         function mpToggleFineTuning() {
-            var body = document.getElementById('mpFineTuneBody');
-            var btn = document.getElementById('mpFineTuneToggleBtn');
-            var chev = document.getElementById('mpFineTuneChevron');
-            if (!body) return;
-            var open = body.style.display === 'none';
-            body.style.display = open ? 'block' : 'none';
-            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            if (chev) chev.innerHTML = open ? '&#9652;' : '&#9662;';
+            mpToggleSection('finetune');
         }
 
         function mpGetTodayRemainingSummary() {
@@ -19221,6 +19549,7 @@
                 }
             }
             mpUpdateGenerateButtonLabel();
+            if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
         function mpRenderFineTuningControls() {
@@ -19254,6 +19583,7 @@
             document.querySelectorAll('#mpSkillStrip .mp-pill-btn').forEach(function (b) {
                 b.classList.toggle('active', b.getAttribute('data-skill') === mp.skillLevel);
             });
+            if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
         function mpUpdateGenerateButtonLabel() {
@@ -19299,6 +19629,8 @@
             mpRefreshModelUi();
             mpUpdateResumeBanner();
             mpRenderScannedInventory();
+            mpApplySectionVisibility();
+            mpUpdateSectionSummaries();
         }
 
         // ==================== TWO-STEP INVENTORY SCANNER ====================
@@ -19309,6 +19641,7 @@
             if (!mpRuntime.scannedInventory.length) {
                 card.style.display = 'none';
                 mpUpdateGenerateButtonLabel();
+                if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
                 return;
             }
             card.style.display = 'block';
@@ -19320,6 +19653,7 @@
                 '</button>';
             }).join('');
             mpUpdateGenerateButtonLabel();
+            if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
         function mpToggleInvUseFirst(idx) {
