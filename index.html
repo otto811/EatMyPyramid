@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v12.1</title>
+    <title>EatMyPyramid v12.2</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,13 +22,16 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "12.1";
+        const APP_VERSION = "12.2";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
                 var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
                 var resolved = (pref === "dark" || (pref === "auto" && prefersDark)) ? "dark" : "light";
                 document.documentElement.setAttribute("data-theme", resolved);
+                var dens = localStorage.getItem("empDisplayDensity") || "default";
+                if (dens !== "compact" && dens !== "default" && dens !== "large") dens = "default";
+                document.documentElement.setAttribute("data-density", dens);
                 var mt = document.getElementById("metaThemeColor");
                 if (mt) mt.setAttribute("content", resolved === "dark" ? "#000000" : "#f2f4f8");
             } catch (e) {}
@@ -3288,6 +3291,96 @@
             .mp-meal-card { break-inside: avoid; box-shadow: none; border: 1px solid #cbd5e1; }
         }
 
+
+        /* ==================== v12.2 DISPLAY SIZE & DENSITY (COMPACT / DEFAULT / LARGE) ==================== */
+        [data-density="compact"] .container { padding: 10px 12px 20px; gap: 10px; }
+        [data-density="compact"] .header-title { font-size: 21px; }
+        [data-density="compact"] .section-heading { margin: 6px 2px 5px; }
+        [data-density="compact"] .ios-card { padding: 12px; margin-bottom: 10px; border-radius: 15px; }
+        [data-density="compact"] .ios-row,
+        [data-density="compact"] .log-row,
+        [data-density="compact"] .lib-row { padding: 9px 13px; gap: 9px; }
+        [data-density="compact"] .ios-row-title,
+        [data-density="compact"] .log-name { font-size: 13.5px; }
+        [data-density="compact"] .ios-row-sub,
+        [data-density="compact"] .log-meta { font-size: 11.5px; }
+        [data-density="compact"] .quick-tools { gap: 8px; margin-bottom: 10px; }
+        [data-density="compact"] .tool-tile,
+        [data-density="compact"] .mp-launch-tile { padding: 10px 12px; min-height: 52px; border-radius: 14px; }
+        [data-density="compact"] .tool-label { font-size: 13.5px; }
+        [data-density="compact"] .tool-sub { font-size: 11.5px; }
+        [data-density="compact"] .macro-card { padding: 10px 9px; gap: 5px; border-radius: 14px; }
+        [data-density="compact"] .macro-grams { font-size: 14.5px; }
+        [data-density="compact"] .emp-big { font-size: 27px; }
+        [data-density="compact"] .v10-btn { height: 40px; font-size: 14px; }
+        [data-density="compact"] .seg-btn { padding: 6px 5px; font-size: 12.5px; }
+        [data-density="compact"] .mp-section-card,
+        [data-density="compact"] .mp-meal-card { padding: 11px 12px; margin-bottom: 9px; border-radius: 15px; }
+        [data-density="compact"] .mp-card-title { font-size: 13.5px; }
+        [data-density="compact"] .mp-card-sub { font-size: 11.5px; margin-bottom: 7px; }
+        [data-density="compact"] .mp-meal-title { font-size: 15px; }
+        [data-density="compact"] .mp-macro-strip { font-size: 11.5px; padding: 7px 9px; }
+        [data-density="compact"] .mp-ing-list li,
+        [data-density="compact"] .mp-steps-list,
+        [data-density="compact"] .mp-callout-note,
+        [data-density="compact"] .mp-appliance-callout { font-size: 12px; }
+        [data-density="compact"] .mp-stat-box { padding: 7px 6px; }
+        [data-density="compact"] .mp-stat-val { font-size: 14px; }
+        [data-density="compact"] .mp-chip { min-height: 32px; padding: 5px 9px; font-size: 12px; }
+        [data-density="compact"] .mp-pill-btn { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+        [data-density="compact"] .mp-dropdown-trigger { min-height: 40px; padding: 8px 11px; font-size: 13px; }
+        [data-density="compact"] .mp-dd-option { padding: 7px 6px; min-height: 38px; }
+        [data-density="compact"] .mp-action-btn { min-height: 36px; font-size: 12px; }
+        [data-density="compact"] .mp-generate-btn { min-height: 46px; font-size: 15px; }
+        [data-density="compact"] .mp-toggle-row { padding: 7px 0; font-size: 12.5px; }
+
+        [data-density="large"] body { font-size: 17px; }
+        [data-density="large"] .container { padding: 16px 14px 28px; gap: 16px; }
+        [data-density="large"] .header-title { font-size: 26px; }
+        [data-density="large"] .section-label { font-size: 13.5px; }
+        [data-density="large"] .ios-card { padding: 18px; margin-bottom: 16px; }
+        [data-density="large"] .ios-row,
+        [data-density="large"] .log-row,
+        [data-density="large"] .lib-row { padding: 15px 16px; min-height: 54px; gap: 12px; }
+        [data-density="large"] .ios-row-title,
+        [data-density="large"] .log-name { font-size: 16.5px; line-height: 1.35; }
+        [data-density="large"] .ios-row-sub,
+        [data-density="large"] .log-meta { font-size: 14px; line-height: 1.4; }
+        [data-density="large"] .tool-tile,
+        [data-density="large"] .mp-launch-tile { padding: 15px 14px; min-height: 68px; }
+        [data-density="large"] .tool-label { font-size: 15.5px; }
+        [data-density="large"] .tool-sub { font-size: 13px; }
+        [data-density="large"] .macro-card { padding: 14px 9px; gap: 8px; }
+        [data-density="large"] .macro-grams { font-size: 16.5px; }
+        [data-density="large"] .macro-pct { font-size: 12.5px; }
+        [data-density="large"] .emp-big { font-size: 36px; }
+        [data-density="large"] .v10-btn { height: 52px; font-size: 16.5px; }
+        [data-density="large"] .seg-btn { padding: 10px 5px; font-size: 14px; }
+        [data-density="large"] .pill-badge,
+        [data-density="large"] .icon-pill-btn { font-size: 13.5px; }
+        [data-density="large"] .bottom-nav .nav-item span { font-size: 11.5px; }
+        [data-density="large"] .mp-section-card,
+        [data-density="large"] .mp-meal-card { padding: 16px; margin-bottom: 14px; }
+        [data-density="large"] .mp-card-title { font-size: 16.5px; }
+        [data-density="large"] .mp-card-sub { font-size: 13.5px; }
+        [data-density="large"] .mp-meal-title { font-size: 18.5px; }
+        [data-density="large"] .mp-macro-strip { font-size: 14px; padding: 10px 12px; }
+        [data-density="large"] .mp-ing-list li,
+        [data-density="large"] .mp-steps-list,
+        [data-density="large"] .mp-callout-note,
+        [data-density="large"] .mp-appliance-callout { font-size: 14.5px; line-height: 1.5; }
+        [data-density="large"] .mp-stat-val { font-size: 17px; }
+        [data-density="large"] .mp-stat-lbl { font-size: 12px; }
+        [data-density="large"] .mp-chip { min-height: 42px; padding: 9px 13px; font-size: 14px; }
+        [data-density="large"] .mp-pill-btn { min-height: 44px; padding: 9px 13px; font-size: 14.5px; }
+        [data-density="large"] .mp-dropdown-trigger { min-height: 52px; font-size: 15.5px; }
+        [data-density="large"] .mp-dd-opt-label { font-size: 15px; }
+        [data-density="large"] .mp-dd-opt-desc { font-size: 13px; }
+        [data-density="large"] .mp-action-btn { min-height: 46px; font-size: 14px; }
+        [data-density="large"] .mp-generate-btn { min-height: 56px; font-size: 17px; }
+        [data-density="large"] .emp-global-tooltip { font-size: 14.5px; line-height: 1.52; }
+        [data-density="large"] .mp-toggle-row { padding: 11px 0; font-size: 15px; }
+
     </style>
 </head>
 
@@ -3317,7 +3410,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v12.1</span>
+                <span class="v10-splash-pill">v12.2</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -3532,11 +3625,27 @@
                 <div class="section-heading">
                     <span class="section-label">Appearance</span>
                 </div>
-                <div class="ios-card" style="padding:10px;">
+                <div class="ios-card" style="padding:12px;">
+                    <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px; letter-spacing:0.02em;">Theme</div>
                     <div class="segmented" id="v10ThemeSeg">
                         <button type="button" class="seg-btn" data-theme-opt="auto" onclick="setThemePreference('auto')">Auto</button>
                         <button type="button" class="seg-btn" data-theme-opt="light" onclick="setThemePreference('light')">Light</button>
                         <button type="button" class="seg-btn" data-theme-opt="dark" onclick="setThemePreference('dark')">Dark</button>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 6px 0;">
+                        <span style="font-size:12px; font-weight:700; color:var(--text-muted); letter-spacing:0.02em; display:inline-flex; align-items:center;">
+                            Display Size &amp; Density
+                            <button type="button" class="emp-tip-btn" aria-label="Display density info"
+                                data-tip-title="Display Size &amp; Density"
+                                data-tip="Adapts text size and spacing across every screen independently of your iPhone model or iOS system settings. Choose Compact to fit more items per screen, Default for balanced sizing, or Large for easier reading and bigger tap targets.">i</button>
+                        </span>
+                        <span id="v12DensitySub" style="font-size:11.5px; color:var(--text-muted);">Balanced</span>
+                    </div>
+                    <div class="segmented" id="v12DensitySeg">
+                        <button type="button" class="seg-btn" data-density-opt="compact" onclick="setDisplayDensity('compact')">Compact</button>
+                        <button type="button" class="seg-btn" data-density-opt="default" onclick="setDisplayDensity('default')">Default</button>
+                        <button type="button" class="seg-btn" data-density-opt="large" onclick="setDisplayDensity('large')">Large</button>
                     </div>
                 </div>
 
@@ -3628,7 +3737,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.1)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.2)</div>
             </div>
         </div>
 
@@ -10519,12 +10628,15 @@
                 };
             }
             var themePref = 'auto';
+            var densityPref = 'default';
             try { themePref = localStorage.getItem('empThemePref') || 'auto'; } catch (e) {}
+            try { densityPref = localStorage.getItem('empDisplayDensity') || 'default'; } catch (e) {}
 
             const exportPayload = Object.assign({}, appData, {
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.1',
+                empDisplayDensity: densityPref,
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.2',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -10567,10 +10679,14 @@
                         delete importedData.vitaminsAndMedicines;
                     }
 
-                    // Restore Appearance theme preference (v10.0)
+                    // Restore Appearance theme & display density preferences (v10.0 / v12.2)
                     if (typeof importedData.empThemePref === 'string') {
                         try { localStorage.setItem('empThemePref', importedData.empThemePref); } catch (err) {}
                         delete importedData.empThemePref;
+                    }
+                    if (typeof importedData.empDisplayDensity === 'string') {
+                        try { localStorage.setItem('empDisplayDensity', importedData.empDisplayDensity); } catch (err) {}
+                        delete importedData.empDisplayDensity;
                     }
 
                     // Remove export-only metadata fields so appData stays clean
@@ -15009,6 +15125,36 @@
             showToast('Theme set to ' + pref.charAt(0).toUpperCase() + pref.slice(1));
         }
 
+        // ---- Display Size & Density (Compact / Default / Large — Device-Independent) ----
+        function applyDisplayDensity(pref) {
+            var p = pref || localStorage.getItem('empDisplayDensity') || 'default';
+            if (p !== 'compact' && p !== 'default' && p !== 'large') p = 'default';
+            document.documentElement.setAttribute('data-density', p);
+
+            var segBtns = document.querySelectorAll('#v12DensitySeg .seg-btn');
+            segBtns.forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-density-opt') === p);
+            });
+            var sub = document.getElementById('v12DensitySub');
+            if (sub) {
+                var labels = {
+                    compact: 'More items per screen',
+                    default: 'Balanced',
+                    large: 'Larger text & tap targets'
+                };
+                sub.textContent = labels[p] || 'Balanced';
+            }
+        }
+
+        function setDisplayDensity(pref) {
+            var p = (pref === 'compact' || pref === 'large') ? pref : 'default';
+            try { localStorage.setItem('empDisplayDensity', p); } catch (e) {}
+            applyDisplayDensity(p);
+            var names = { compact: 'Compact', default: 'Default', large: 'Large' };
+            showToast('Display size set to ' + names[p]);
+        }
+
+
         if (window.matchMedia) {
             try {
                 var mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -15241,6 +15387,7 @@
                 document.getElementById('view-profile').style.display = 'block';
                 updateV10ProfileSummary();
                 applyThemePreference();
+                applyDisplayDensity();
             }
 
             document.querySelectorAll('.bottom-nav .nav-item').forEach(function(n) {
@@ -15285,6 +15432,7 @@
 
         function applyVisibility() {
             applyThemePreference();
+            applyDisplayDensity();
             switchTab('today');
         }
 
@@ -17615,8 +17763,8 @@
 
         // ==================== v12.0 LIVE GEMINI AUTO-SYNC & AI MEAL PLANNER ENGINE ====================
 
-        var GEMINI_DEFAULT_FAST_CHAIN = ['gemini-4-hydrogen', 'gemini-4-argon', 'gemini-4-neon', 'gemini-3.5-flash-lite'];
-        var GEMINI_DEFAULT_DEEP_CHAIN = ['gemini-4-neon', 'gemini-4-carbon', 'gemini-4-argon', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+        var GEMINI_DEFAULT_FAST_CHAIN = ['gemini-4-hydrogen', 'gemini-4-argon', 'gemini-4-neon', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+        var GEMINI_DEFAULT_DEEP_CHAIN = ['gemini-4-neon', 'gemini-4-carbon', 'gemini-4-argon', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 
         function ensureV12DataDefaults() {
             if (!appData.geminiModelConfig || typeof appData.geminiModelConfig !== 'object') {
@@ -17748,8 +17896,8 @@
             }
 
             var endpoints = [
-                'https://generativelanguage.googleapis.com/v1/models?pageSize=200',
-                'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200'
+                'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',
+                'https://generativelanguage.googleapis.com/v1/models?pageSize=200'
             ];
 
             for (var eIdx = 0; eIdx < endpoints.length; eIdx++) {
@@ -17838,30 +17986,36 @@
 
             var candidates = getGeminiCandidateChain(opts.tier || null);
             var lastErr = 'Unable to reach Gemini API.';
-            var baseUrls = [
-                'https://generativelanguage.googleapis.com/v1/interactions',
-                'https://generativelanguage.googleapis.com/v1beta/interactions'
+            var contentParts = Array.isArray(opts.input)
+                ? opts.input
+                : [{ type: 'text', text: String(opts.input || '') }];
+            var stepWrappedInput = [{ type: 'user_input', content: contentParts }];
+            var endpointAttempts = [
+                { url: 'https://generativelanguage.googleapis.com/v1beta/interactions', input: contentParts },
+                { url: 'https://generativelanguage.googleapis.com/v1/interactions', input: stepWrappedInput }
             ];
 
             for (var cIdx = 0; cIdx < candidates.length; cIdx++) {
                 var modelId = candidates[cIdx];
-                var body = {
-                    model: modelId,
-                    input: opts.input
-                };
-                if (opts.systemInstruction) body.system_instruction = opts.systemInstruction;
-                if (opts.previousInteractionId) body.previous_interaction_id = opts.previousInteractionId;
-                if (opts.jsonSchema) {
-                    body.response_format = {
-                        type: 'text',
-                        mime_type: 'application/json',
-                        schema: opts.jsonSchema
-                    };
-                }
+                var tryNextModel = false;
 
-                var modelNotFound = false;
-                for (var uIdx = 0; uIdx < baseUrls.length; uIdx++) {
-                    var resp = await fetch(baseUrls[uIdx], {
+                for (var uIdx = 0; uIdx < endpointAttempts.length; uIdx++) {
+                    var attempt = endpointAttempts[uIdx];
+                    var body = {
+                        model: modelId,
+                        input: attempt.input
+                    };
+                    if (opts.systemInstruction) body.system_instruction = opts.systemInstruction;
+                    if (opts.previousInteractionId) body.previous_interaction_id = opts.previousInteractionId;
+                    if (opts.jsonSchema) {
+                        body.response_format = {
+                            type: 'text',
+                            mime_type: 'application/json',
+                            schema: opts.jsonSchema
+                        };
+                    }
+
+                    var resp = await fetch(attempt.url, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -17903,18 +18057,18 @@
                     } catch (e2) {}
                     lastErr = errText;
 
-                    // If endpoint v1 returned 404 for interactions, try v1beta before stepping down model
-                    if (resp.status === 404 && uIdx === 0) {
+                    // If first endpoint returns 400 or 404 (e.g. API version or input schema), try second endpoint before stepping down model
+                    if ((resp.status === 404 || resp.status === 400) && uIdx < endpointAttempts.length - 1) {
                         continue;
                     }
                     if (resp.status === 404 || resp.status === 400) {
-                        modelNotFound = true;
+                        tryNextModel = true;
                         break;
                     }
                     // Auth / quota / 429 / 5xx -> fail immediately with clear message
                     throw new Error(errText);
                 }
-                if (!modelNotFound) break;
+                if (!tryNextModel) break;
             }
             throw new Error(lastErr);
         }
