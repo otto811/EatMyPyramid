@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v12.3</title>
+    <title>EatMyPyramid v12.4</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "12.3";
+        const APP_VERSION = "12.4";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -3497,6 +3497,147 @@
         [data-density="large"] .mp-sec-body { padding: 14px 16px 16px 16px; }
         [data-density="large"] .mp-sec-summary { font-size: 13.5px; }
 
+
+        /* ==================== v12.4 SEARCH RESTAURANT PRIORITY & AI MEAL ITEM REPLACE ==================== */
+        .v12-search-options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: -2px 0 8px 2px;
+            flex-wrap: wrap;
+        }
+        .v12-search-check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            padding: 3px 0;
+        }
+        .v12-search-check-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .v12-pending-replace-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            border: 1px solid transparent;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: none !important;
+            line-height: 1.2;
+        }
+        .v12-pending-replace-btn:active {
+            opacity: 0.8;
+        }
+        .v12-replace-panel {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+        .v12-replace-panel-title {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--accent-text);
+            margin-bottom: 6px;
+        }
+        .v12-replace-badge {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 9px;
+            margin-bottom: 9px;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+        .v12-replace-search-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .v12-replace-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+        }
+        .v12-replace-input-wrap input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 30px 10px 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+        .v12-replace-clear-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            line-height: 1;
+            padding: 2px 5px;
+            cursor: pointer;
+            box-shadow: none !important;
+        }
+        .v12-replace-search-btn {
+            padding: 0 14px;
+            height: 42px;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            flex-shrink: 0;
+            box-shadow: none !important;
+        }
+        .v12-replace-search-btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+        #edit-replace-results-select {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-primary);
+            margin-top: 8px;
+            min-height: 42px;
+        }
+
     </style>
 </head>
 
@@ -3526,7 +3667,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v12.3</span>
+                <span class="v10-splash-pill">v12.4</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -3853,7 +3994,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.3)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.4)</div>
             </div>
         </div>
 
@@ -3865,7 +4006,7 @@
                         <div id="add-search-subview">
                         <div id="searchInfoPopup"
                             style="display:none; background:var(--accent-soft); color:var(--text-primary); border:1px solid var(--border); border-radius:14px; padding:12px 14px; font-size:13px; margin-bottom:12px; line-height:1.45;">
-                            Searches use your enabled databases in priority order (My Foods always appear first). Enter multiple items separated by commas (<strong>,</strong>) or semicolons (<strong>;</strong>) to build a multi-item meal search, scan barcodes, or use AI Meal Search with text or photos.
+                            Searches use your enabled databases in priority order (personal My Foods appear first by default; enable <strong>Prioritize restaurant items</strong> to put imported restaurant menus first). Enter multiple items separated by commas (<strong>,</strong>) or semicolons (<strong>;</strong>) to build a multi-item meal search, scan barcodes, or use AI Meal Search with text or photos.
                         </div>
 
                         <div class="search-bar-wrap">
@@ -3874,6 +4015,12 @@
                                 <input type="text" id="searchInput" placeholder="e.g., Big Mac, Broccoli; Green Beans">
                             </div>
                             <button type="button" id="searchBtn" class="v10-btn" style="padding:0 16px;" onclick="searchDatabases()">Search</button>
+                        </div>
+                        <div class="v12-search-options-row">
+                            <label class="v12-search-check-label" for="searchPrioritizeRestaurants">
+                                <input type="checkbox" id="searchPrioritizeRestaurants" onchange="onSearchPrioritizeRestaurantsChange()">
+                                <span>Prioritize restaurant items</span>
+                            </label>
                         </div>
                         <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px; padding-left:4px;">
                             Tip: Separate multiple items with a comma (<strong>,</strong>) or semicolon (<strong>;</strong>) to log a whole meal at once.
@@ -4784,18 +4931,18 @@
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <div class="form-group"><label>Calories</label><input type="number" id="cf-cal" inputmode="decimal" value="0"
-                            onchange="setBaseServingInfo()">
+                            oninput="setBaseServingInfo()" onchange="setBaseServingInfo()">
                     </div>
                     <div class="form-group"><label>Protein</label><input type="number" id="cf-pro" inputmode="decimal" value="0"
-                            onchange="setBaseServingInfo()"></div>
+                            oninput="setBaseServingInfo()" onchange="setBaseServingInfo()"></div>
                     <div class="form-group"><label>Fat</label><input type="number" id="cf-fat" inputmode="decimal" value="0"
-                            onchange="setBaseServingInfo()">
+                            oninput="setBaseServingInfo()" onchange="setBaseServingInfo()">
                     </div>
                     <div class="form-group"><label>Carbs</label><input type="number" id="cf-carb" inputmode="decimal" value="0"
-                            onchange="setBaseServingInfo()">
+                            oninput="setBaseServingInfo()" onchange="setBaseServingInfo()">
                     </div>
                     <div class="form-group"><label>Fiber</label><input type="number" id="cf-fib" inputmode="decimal" value="0"
-                            onchange="setBaseServingInfo()">
+                            oninput="setBaseServingInfo()" onchange="setBaseServingInfo()">
                     </div>
                 </div>
 
@@ -5477,21 +5624,45 @@
     <div id="editLogModal" class="v10-modal"
         style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(5px); z-index:10005; align-items:center; justify-content:center;">
         <div
-            style="background:white; padding:25px; border-radius:16px; width:90%; max-width:400px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);">
+            style="background:white; padding:20px; border-radius:16px; width:92%; max-width:440px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);">
             <div
-                style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:15px;">
-                <h3 style="margin:0;   color:#f59e0b;">Edit Logged
-                    Item
-                </h3>
+                style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:14px;">
+                <h3 id="editLogModalTitle" style="margin:0; color:#f59e0b;">Edit Logged Item</h3>
                 <button onclick="closeEditLoggedModal()"
-                    style="background:none; border:none; font-size:1.5em; cursor:pointer; color:#6b7280;">&times;</button>
+                    style="background:none; border:none; font-size:1.5em; cursor:pointer; color:#6b7280; padding:0; line-height:1;">&times;</button>
             </div>
-            <div class="form-group" style="margin-top: 15px;">
+
+            <!-- Standard Search & Replace Section (shown when opening a Pending AI/Builder Meal Item) -->
+            <div id="edit-replace-search-section" class="v12-replace-panel" style="display:none;">
+                <div class="v12-replace-panel-title">Standard Search &amp; Replace Food</div>
+                <div id="edit-current-match-badge" class="v12-replace-badge"></div>
+                <div class="v12-replace-search-row">
+                    <div class="v12-replace-input-wrap">
+                        <input type="text" id="edit-replace-search-input" placeholder="Search My Foods, USDA, OFF..."
+                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); runBuilderReplaceSearch(); }">
+                        <button type="button" class="v12-replace-clear-btn" onclick="clearBuilderReplaceSearchInput()" title="Clear search" aria-label="Clear search">&times;</button>
+                    </div>
+                    <button type="button" id="edit-replace-search-btn" class="v12-replace-search-btn" onclick="runBuilderReplaceSearch()">Search</button>
+                </div>
+                <div style="margin-top:6px;">
+                    <label class="v12-search-check-label" for="edit-replace-rest-prio">
+                        <input type="checkbox" id="edit-replace-rest-prio" onchange="onBuilderReplaceRestPrioChange()">
+                        <span>Prioritize restaurant items</span>
+                    </label>
+                </div>
+                <div id="edit-replace-loading" style="display:none; font-size:12px; color:var(--text-muted); margin-top:6px;"></div>
+                <div id="edit-replace-results-wrap" style="display:none;">
+                    <select id="edit-replace-results-select" onchange="onBuilderReplaceSelectChange()"></select>
+                    <div id="edit-replace-show-more-row" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; font-size:12px; color:var(--text-muted);"></div>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 10px;">
                 <label>Name</label>
                 <input type="text" id="edit-name" style="padding:12px; font-size:1em;">
             </div>
 
-            <div class="form-group" style="margin-top: 15px;">
+            <div class="form-group" style="margin-top: 12px;">
                 <label>Amount &amp; Unit</label>
                 <div style="display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap:10px; align-items:center;">
                     <input type="number" id="edit-amount" inputmode="decimal" step="0.1" min="0.01" oninput="updateEditLogPreview()" style="width:100%; min-width:0; padding:12px; font-size:1em;">
@@ -5504,7 +5675,7 @@
                 <div id="edit-serving-preview" class="preview-box" style="display:none; margin-top:8px; padding:9px 11px; font-size:12.5px; line-height:1.45;"></div>
             </div>
 
-            <div class="form-group" style="margin-top: 15px;">
+            <div class="form-group" style="margin-top: 12px;">
                 <label>Food Group Assignment</label>
                 <select id="edit-food-group" style="width:100%; padding:10px; font-size:1em;">
                     <option value="Fruit">Fruit</option>
@@ -5517,7 +5688,7 @@
                 </select>
             </div>
 
-            <div class="form-group" style="margin-top: 15px;">
+            <div id="edit-meal-group" class="form-group" style="margin-top: 12px;">
                 <label>Meal Classification</label>
                 <select id="edit-meal" style="width:100%; padding:10px; font-size:1em;">
                     <option value="Breakfast">Breakfast</option>
@@ -5528,9 +5699,7 @@
                 </select>
             </div>
 
-
-
-            <div style="display:flex; gap:10px; margin-top:20px;">
+            <div style="display:flex; gap:10px; margin-top:18px;">
                 <button onclick="closeEditModal()"
                     style="background:var(--text-muted); flex:1; padding:12px;">Cancel</button>
                 <button onclick="saveEditItem()"
@@ -7524,8 +7693,39 @@
             });
         }
 
-        // Sort My Foods hits: best scoreMatch first, then shortest (closest) description, then A-Z
-        function compareMyFoodMatches(a, b, query) {
+        function isRestaurantMyFood(food) {
+            return Boolean(food && String(food.foodCategory || '').trim().toLowerCase() === 'restaurant');
+        }
+
+        function isSearchRestaurantPriorityEnabled() {
+            const chk = document.getElementById('searchPrioritizeRestaurants');
+            return Boolean(chk && chk.checked);
+        }
+
+        function restaurantBrandMatchesQuery(food, query) {
+            if (!isRestaurantMyFood(food)) return false;
+            const brandNorm = normalizeSearchText(food.brandOwner);
+            const qNorm = normalizeSearchText(query);
+            if (!brandNorm || !qNorm) return false;
+            if (qNorm.includes(brandNorm) || (qNorm.length >= 3 && brandNorm.includes(qNorm))) return true;
+            const brandTokens = brandNorm.split(' ').filter(function (t) { return t.length >= 3; });
+            if (brandTokens.length === 0) return false;
+            const qWords = qNorm.split(' ').filter(Boolean);
+            return brandTokens.every(function (bt) {
+                return qWords.some(function (qw) { return qw === bt || (qw.length >= 4 && bt.startsWith(qw)); });
+            });
+        }
+
+        // Sort My Foods hits: respect restaurant priority setting, then best scoreMatch, shortest description, A-Z
+        function compareMyFoodMatches(a, b, query, prioritizeRestaurants) {
+            const prioRest = (typeof prioritizeRestaurants === 'boolean')
+                ? prioritizeRestaurants
+                : isSearchRestaurantPriorityEnabled();
+            const aRest = isRestaurantMyFood(a);
+            const bRest = isRestaurantMyFood(b);
+            if (aRest !== bRest) {
+                return prioRest ? (aRest ? -1 : 1) : (aRest ? 1 : -1);
+            }
             const aScore = scoreMatch(a.description, query);
             const bScore = scoreMatch(b.description, query);
             if (aScore !== bScore) return aScore - bScore;
@@ -7533,6 +7733,47 @@
             const bLen = normalizeSearchText(b.description).length;
             if (aLen !== bLen) return aLen - bLen;
             return String(a.description || '').localeCompare(String(b.description || ''));
+        }
+
+        // Combine My Foods + External API results while respecting the Prioritize Restaurant Items toggle:
+        // - OFF (default): Personal My Foods -> Brand-matched Restaurant My Foods -> External DBs -> Other Restaurant My Foods
+        // - ON:            Restaurant My Foods -> Personal My Foods -> External DBs
+        function combineSearchLocalAndApiResults(localMatches, apiResults, query, prioritizeRestaurants) {
+            const prioRest = Boolean(prioritizeRestaurants);
+            const safeLocal = Array.isArray(localMatches) ? localMatches.slice() : [];
+            const safeApi = Array.isArray(apiResults) ? apiResults.slice() : [];
+
+            const nonRestLocal = safeLocal.filter(function (f) { return !isRestaurantMyFood(f); });
+            const restLocal = safeLocal.filter(function (f) { return isRestaurantMyFood(f); });
+
+            nonRestLocal.sort(function (a, b) { return compareMyFoodMatches(a, b, query, false); });
+            restLocal.sort(function (a, b) { return compareMyFoodMatches(a, b, query, true); });
+
+            if (prioRest) {
+                return restLocal.concat(nonRestLocal, safeApi);
+            }
+
+            const brandMatchedRest = [];
+            const otherRest = [];
+            restLocal.forEach(function (f) {
+                if (restaurantBrandMatchesQuery(f, query)) brandMatchedRest.push(f);
+                else otherRest.push(f);
+            });
+            return nonRestLocal.concat(brandMatchedRest, safeApi, otherRest);
+        }
+
+        function onSearchPrioritizeRestaurantsChange() {
+            const prioRest = isSearchRestaurantPriorityEnabled();
+            searchWaterfallSlots.forEach(function (slot, idx) {
+                if (!slot || slot.logged || !Array.isArray(slot.results) || slot.results.length === 0) return;
+                const localPart = slot.results.filter(function (r) { return r && r.source === 'My Foods'; });
+                const apiPart = slot.results.filter(function (r) { return !r || r.source !== 'My Foods'; });
+                if (localPart.length > 0) {
+                    slot.results = combineSearchLocalAndApiResults(localPart, apiPart, (slot.query || '').toLowerCase(), prioRest);
+                    if (idx === 0) currentSearchResults = slot.results;
+                    renderSearchDropdown(idx);
+                }
+            });
         }
 
         // Rebuild the visible search results dropdown based on searchVisibleCount
@@ -7704,14 +7945,15 @@
                     return desc.includes(query) || brand.includes(query) || upcMatch || myFoodMatchesAllTokens(f, query);
                 }).map(f => ({ ...f, source: 'My Foods' }));
 
-                localMatches.sort((a, b) => compareMyFoodMatches(a, b, query));
+                const prioRestInit = isSearchRestaurantPriorityEnabled();
+                localMatches.sort((a, b) => compareMyFoodMatches(a, b, query, prioRestInit));
                 localMatches = localMatches.filter(food => guessCategory(food) === 'Water' || getAllNutrients(food).calories > 0);
             } catch (e) {
                 console.error("Local search error", e);
                 localMatches = [];
             }
 
-            slot.results = [...localMatches];
+            slot.results = combineSearchLocalAndApiResults(localMatches, [], query, isSearchRestaurantPriorityEnabled());
             if (slotIdx === 0) currentSearchResults = slot.results;
 
             if (sel) {
@@ -7889,7 +8131,7 @@
                     return true;
                 });
 
-                slot.results.push(...apiResults);
+                slot.results = combineSearchLocalAndApiResults(localMatches, apiResults, query, isSearchRestaurantPriorityEnabled());
                 if (slotIdx === 0) currentSearchResults = slot.results;
 
                 if (loadInd) loadInd.style.display = 'none';
@@ -8345,9 +8587,464 @@
             };
         }
 
+        // Temporary Standard Search & Replace state for Pending AI/Builder Meal Items
+        let builderReplaceResults = [];
+        let builderReplaceSelectedIdx = -1;
+        let builderReplaceVisibleCount = 10;
+        let builderReplaceDidRunSearch = false;
+        let builderReplaceFoodChanged = false;
+        let builderReplaceSearchSeq = 0;
+        let builderReplaceLastQuery = '';
+
+        function resetBuilderReplaceState() {
+            builderReplaceResults = [];
+            builderReplaceSelectedIdx = -1;
+            builderReplaceVisibleCount = (typeof SEARCH_INITIAL_COUNT === 'number' && SEARCH_INITIAL_COUNT > 0) ? SEARCH_INITIAL_COUNT : 10;
+            builderReplaceDidRunSearch = false;
+            builderReplaceFoodChanged = false;
+            builderReplaceSearchSeq++;
+            builderReplaceLastQuery = '';
+            var loadEl = document.getElementById('edit-replace-loading');
+            if (loadEl) loadEl.style.display = 'none';
+            var wrapEl = document.getElementById('edit-replace-results-wrap');
+            if (wrapEl) wrapEl.style.display = 'none';
+            var btn = document.getElementById('edit-replace-search-btn');
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Search';
+            }
+        }
+
+        function getActiveEditPendingFood() {
+            if (currentEditContext !== 'pending' || currentEditIndex < 0 || !pendingMealItems[currentEditIndex]) return null;
+            if (builderReplaceSelectedIdx >= 0 && builderReplaceResults[builderReplaceSelectedIdx]) {
+                return builderReplaceResults[builderReplaceSelectedIdx];
+            }
+            return pendingMealItems[currentEditIndex].food || null;
+        }
+
+        function updateBuilderReplaceMatchBadge() {
+            var badge = document.getElementById('edit-current-match-badge');
+            if (!badge) return;
+            var food = getActiveEditPendingFood();
+            if (!food) {
+                badge.innerHTML = '<strong style="color:#ef4444;">No database food matched yet.</strong> Search below to pick the right item.';
+                return;
+            }
+            var srcLabel = (food.source === 'My Foods')
+                ? '★ My Foods'
+                : (food.source === 'AI Estimate' ? '✨ AI Estimate' : (food.source || 'Database'));
+            var brand = food.brandOwner ? (' (' + escapeHtml(food.brandOwner) + ')') : '';
+            var prefixTag = builderReplaceFoodChanged ? '<span style="color:var(--success); font-weight:700;">New match:</span> ' : '<strong>Current match:</strong> ';
+            badge.innerHTML = prefixTag + escapeHtml(food.description || 'Unknown') + brand +
+                ' <span style="color:var(--text-muted);">[' + escapeHtml(srcLabel) + ']</span>';
+        }
+
+        function clearBuilderReplaceSearchInput() {
+            var inp = document.getElementById('edit-replace-search-input');
+            if (inp) {
+                inp.value = '';
+                inp.focus();
+            }
+        }
+
+        function renderBuilderReplaceDropdown() {
+            var wrap = document.getElementById('edit-replace-results-wrap');
+            var sel = document.getElementById('edit-replace-results-select');
+            var footer = document.getElementById('edit-replace-show-more-row');
+            if (!wrap || !sel) return;
+
+            if (!Array.isArray(builderReplaceResults) || builderReplaceResults.length === 0) {
+                wrap.style.display = builderReplaceDidRunSearch ? 'block' : 'none';
+                sel.innerHTML = '<option value="" disabled selected>No matching foods found</option>';
+                if (footer) footer.innerHTML = '';
+                return;
+            }
+
+            wrap.style.display = 'block';
+            var initCount = (typeof SEARCH_INITIAL_COUNT === 'number' && SEARCH_INITIAL_COUNT > 0) ? SEARCH_INITIAL_COUNT : 10;
+            var stepCount = (typeof SEARCH_MORE_STEP === 'number' && SEARCH_MORE_STEP > 0) ? SEARCH_MORE_STEP : 10;
+            if (builderReplaceSelectedIdx < 0 || builderReplaceSelectedIdx >= builderReplaceResults.length) {
+                builderReplaceSelectedIdx = 0;
+            }
+            var visible = Math.min(Math.max(builderReplaceVisibleCount || initCount, builderReplaceSelectedIdx + 1), builderReplaceResults.length);
+            builderReplaceVisibleCount = visible;
+
+            var amtVal = parseFloat(document.getElementById('edit-amount') && document.getElementById('edit-amount').value);
+            if (isNaN(amtVal) || amtVal <= 0) amtVal = 1;
+            var selUnit = (document.getElementById('edit-unit-select') && document.getElementById('edit-unit-select').value) || 'servings';
+            var previewParsed = {
+                amount: amtVal,
+                unit: (selUnit === 'servings') ? 'serving' : selUnit,
+                estimatedGrams: 0
+            };
+
+            var optsHtml = '';
+            for (var i = 0; i < visible; i++) {
+                var r = builderReplaceResults[i];
+                var brand = r.brandOwner ? (' (' + r.brandOwner + ')') : '';
+                var nut = getAllNutrients(r);
+                var conv = computeBuilderItemGrams(previewParsed, r);
+                var kcal = Math.round((nut.calories || 0) * conv.multiplier);
+                var prefix = (r.source === 'My Foods')
+                    ? '★ '
+                    : (r.source === 'AI Estimate' ? '✨ [AI Estimate] ' : (r.source ? ('[' + r.source + '] ') : ''));
+                var selectedAttr = (i === builderReplaceSelectedIdx) ? ' selected' : '';
+                optsHtml += '<option value="' + i + '"' + selectedAttr + '>' + escapeHtml(prefix + (r.description || 'Unknown') + brand) + ' - ' + kcal + ' kcal</option>';
+            }
+            sel.innerHTML = optsHtml;
+
+            if (footer) {
+                var remaining = Math.max(0, builderReplaceResults.length - visible);
+                var moreHtml = remaining > 0
+                    ? '<button type="button" onclick="builderReplaceShowMore()" style="background:none; color:#3b82f6; border:none; padding:2px 4px; font-size:12.5px; cursor:pointer; font-weight:600; text-decoration:underline; box-shadow:none !important;">' + Math.min(stepCount, remaining) + ' more &#9660;</button>'
+                    : '';
+                footer.innerHTML = '<span>Showing ' + visible + ' of ' + builderReplaceResults.length + '</span>' + moreHtml;
+            }
+        }
+
+        function builderReplaceShowMore() {
+            var stepCount = (typeof SEARCH_MORE_STEP === 'number' && SEARCH_MORE_STEP > 0) ? SEARCH_MORE_STEP : 10;
+            builderReplaceVisibleCount = Math.min(builderReplaceResults.length, (builderReplaceVisibleCount || 10) + stepCount);
+            renderBuilderReplaceDropdown();
+        }
+
+        function applySelectedBuilderReplaceFood(idx, fromUserChoice) {
+            if (idx < 0 || !builderReplaceResults[idx]) return;
+            builderReplaceSelectedIdx = idx;
+            var chosen = builderReplaceResults[idx];
+            if (fromUserChoice) {
+                builderReplaceFoodChanged = true;
+                var nameEl = document.getElementById('edit-name');
+                if (nameEl && chosen.description) nameEl.value = chosen.description;
+
+                var cat = getFoodCategory(chosen) || 'Other';
+                var validGroups = ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'];
+                if (validGroups.indexOf(cat) === -1) cat = 'Other';
+                var fgEl = document.getElementById('edit-food-group');
+                if (fgEl) fgEl.value = cat;
+
+                // If the item had an AI-parsed custom unit (e.g. "slice" from a misidentified food), switch cleanly to servings
+                var unitEl = document.getElementById('edit-unit-select');
+                if (unitEl && unitEl.selectedOptions && unitEl.selectedOptions[0] && unitEl.selectedOptions[0].getAttribute('data-custom-unit') === '1') {
+                    unitEl.value = 'servings';
+                }
+            }
+            updateBuilderReplaceMatchBadge();
+            updateEditLogPreview();
+        }
+
+        function onBuilderReplaceSelectChange() {
+            var sel = document.getElementById('edit-replace-results-select');
+            if (!sel) return;
+            var idx = parseInt(sel.value, 10);
+            if (!isNaN(idx)) {
+                applySelectedBuilderReplaceFood(idx, true);
+            }
+        }
+
+        function onBuilderReplaceRestPrioChange() {
+            if (!builderReplaceDidRunSearch || !builderReplaceResults.length) return;
+            var prioChk = document.getElementById('edit-replace-rest-prio');
+            var prioRest = Boolean(prioChk && prioChk.checked);
+            var localPart = builderReplaceResults.filter(function (r) { return r && r.source === 'My Foods'; });
+            var apiPart = builderReplaceResults.filter(function (r) { return !r || r.source !== 'My Foods'; });
+            if (localPart.length > 0) {
+                builderReplaceResults = combineSearchLocalAndApiResults(localPart, apiPart, builderReplaceLastQuery, prioRest);
+                builderReplaceSelectedIdx = 0;
+                renderBuilderReplaceDropdown();
+                applySelectedBuilderReplaceFood(0, true);
+            }
+        }
+
+        async function runBuilderReplaceSearch() {
+            var inp = document.getElementById('edit-replace-search-input');
+            var rawQ = inp ? inp.value.trim() : '';
+            if (!rawQ) return;
+            var query = rawQ.toLowerCase();
+            var prioChk = document.getElementById('edit-replace-rest-prio');
+            var prioRest = Boolean(prioChk && prioChk.checked);
+
+            var seq = ++builderReplaceSearchSeq;
+            builderReplaceDidRunSearch = true;
+            builderReplaceLastQuery = query;
+            builderReplaceVisibleCount = (typeof SEARCH_INITIAL_COUNT === 'number' && SEARCH_INITIAL_COUNT > 0) ? SEARCH_INITIAL_COUNT : 10;
+
+            var btn = document.getElementById('edit-replace-search-btn');
+            var loadEl = document.getElementById('edit-replace-loading');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '...';
+            }
+
+            // 1. Instant local My Foods lookup (matching Standard Search behavior)
+            var localMatches = [];
+            try {
+                localMatches = appData.myFoods.filter(function (f) {
+                    var desc = String(f.description || '').toLowerCase();
+                    var brand = String(f.brandOwner || '').toLowerCase();
+                    var upcMatch = f.upc && String(f.upc) === query;
+                    return desc.includes(query) || brand.includes(query) || upcMatch || myFoodMatchesAllTokens(f, query);
+                }).map(function (f) { return Object.assign({}, f, { source: 'My Foods' }); });
+                localMatches = localMatches.filter(function (food) { return guessCategory(food) === 'Water' || getAllNutrients(food).calories > 0; });
+            } catch (e) {
+                console.error('Builder replace local search error', e);
+                localMatches = [];
+            }
+
+            builderReplaceResults = combineSearchLocalAndApiResults(localMatches, [], query, prioRest);
+            if (builderReplaceResults.length > 0) {
+                builderReplaceSelectedIdx = 0;
+                renderBuilderReplaceDropdown();
+                applySelectedBuilderReplaceFood(0, true);
+            } else {
+                builderReplaceSelectedIdx = -1;
+                renderBuilderReplaceDropdown();
+            }
+
+            if (loadEl) {
+                loadEl.style.display = 'block';
+                loadEl.textContent = '⏳ Searching USDA & Open Food Facts...';
+            }
+
+            // 2. Query external databases in parallel (same enabled sources & ranking as Standard Search)
+            try {
+                var fetchJSON = async function (url, options) {
+                    var opts = options || {};
+                    try {
+                        var controller = new AbortController();
+                        var id = setTimeout(function () { controller.abort(); }, 6000);
+                        opts.signal = controller.signal;
+                        var res = await fetch(url, opts);
+                        if (!res.ok) {
+                            clearTimeout(id);
+                            return null;
+                        }
+                        var data = await res.json();
+                        clearTimeout(id);
+                        return data;
+                    } catch (err) {
+                        return null;
+                    }
+                };
+
+                var runUsda = appData.dbUsdaEnabled !== false;
+                var runOff = appData.dbOffEnabled !== false;
+                var runApiNinjas = appData.dbApiNinjasEnabled && appData.apiNinjasApiKey;
+                var runNutritionix = appData.dbNutritionixEnabled && appData.nutritionixAppId && appData.nutritionixApiKey;
+
+                var usdaUrl = 'https://api.nal.usda.gov/fdc/v1/foods/search?api_key=' + API_KEY + '&query=' + encodeURIComponent(query) + '&pageSize=15';
+                var searchALUrl = 'https://search.openfoodfacts.org/search?q=' + encodeURIComponent(query) + '&size=15';
+                var legacyOffUrl = 'https://world.openfoodfacts.org/cgi/search.pl?search_terms=' + encodeURIComponent(query) + '&search_simple=1&action=process&json=1&page_size=15';
+                var apiNinjasUrl = 'https://api.api-ninjas.com/v1/nutrition?query=' + encodeURIComponent(query);
+                var nutritionixUrl = 'https://trackapi.nutritionix.com/v2/natural/nutrients';
+
+                var resultsArr = await Promise.all([
+                    runUsda ? fetchJSON(usdaUrl) : Promise.resolve(null),
+                    runOff ? fetchJSON(searchALUrl) : Promise.resolve(null),
+                    runOff ? fetchJSON(legacyOffUrl) : Promise.resolve(null),
+                    runApiNinjas ? fetchJSON(apiNinjasUrl, { headers: { 'X-Api-Key': appData.apiNinjasApiKey } }) : Promise.resolve(null),
+                    runNutritionix ? fetchJSON(nutritionixUrl, {
+                        method: 'POST',
+                        headers: {
+                            'x-app-id': appData.nutritionixAppId,
+                            'x-app-key': appData.nutritionixApiKey,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ query: query })
+                    }) : Promise.resolve(null)
+                ]);
+
+                if (seq !== builderReplaceSearchSeq || currentEditContext !== 'pending') return;
+
+                var usdaData = resultsArr[0];
+                var searchALData = resultsArr[1];
+                var legacyOffData = resultsArr[2];
+                var apiNinjasData = resultsArr[3];
+                var nutritionixData = resultsArr[4];
+
+                var rawApiResults = [];
+                if (nutritionixData && Array.isArray(nutritionixData.foods)) {
+                    rawApiResults = rawApiResults.concat(nutritionixData.foods.map(formatNutritionixData));
+                }
+                if (Array.isArray(apiNinjasData)) {
+                    rawApiResults = rawApiResults.concat(apiNinjasData.map(function (p) {
+                        return {
+                            description: p.name,
+                            brandOwner: '',
+                            foodCategory: 'Other',
+                            servingSize: parseFloat(p.serving_size_g) || 100,
+                            householdServingFullText: p.serving_size_g + 'g',
+                            upc: '',
+                            source: 'API Ninjas',
+                            foodNutrients: [
+                                { nutrientId: 1008, value: parseFloat(p.calories) || 0 },
+                                { nutrientId: 1003, value: parseFloat(p.protein_g) || 0 },
+                                { nutrientId: 1004, value: parseFloat(p.fat_total_g) || 0 },
+                                { nutrientId: 1005, value: parseFloat(p.carbohydrates_total_g) || 0 },
+                                { nutrientId: 1079, value: parseFloat(p.fiber_g) || 0 }
+                            ]
+                        };
+                    }));
+                }
+                if (usdaData && Array.isArray(usdaData.foods)) {
+                    usdaData.foods.forEach(function (f) {
+                        rawApiResults.push(Object.assign({}, f, { source: f.dataType === 'Branded' ? 'USDA Branded' : 'USDA Generic' }));
+                    });
+                }
+                if (searchALData && Array.isArray(searchALData.hits)) {
+                    rawApiResults = rawApiResults.concat(searchALData.hits.map(function (p) {
+                        var nut = p.nutriments || {};
+                        var getNut = function (keys) {
+                            for (var kIdx = 0; kIdx < keys.length; kIdx++) {
+                                var kv = nut[keys[kIdx]];
+                                if (kv !== undefined && kv !== null) {
+                                    var parsedV = parseFloat(kv);
+                                    if (!isNaN(parsedV)) return parsedV;
+                                }
+                            }
+                            return 0;
+                        };
+                        return {
+                            description: p.product_name || p.name || p.generic_name || 'Unknown Item',
+                            brandOwner: p.brands || p.brand || '',
+                            foodCategory: p.categories || p.category || 'Other',
+                            servingSize: parseFloat(p.serving_quantity || p.serving_size || 100),
+                            householdServingFullText: p.serving_size || p.serving || '100g',
+                            upc: p.code || p.barcode || '',
+                            source: 'Search-a-licious',
+                            foodNutrients: [
+                                { nutrientId: 1008, value: getNut(['energy-kcal', 'energy_kcal', 'energy-kcal_100g']) },
+                                { nutrientId: 1003, value: getNut(['proteins', 'proteins_100g']) },
+                                { nutrientId: 1004, value: getNut(['fat', 'fat_100g']) },
+                                { nutrientId: 1005, value: getNut(['carbohydrates', 'carbohydrates_100g']) },
+                                { nutrientId: 1079, value: getNut(['fiber', 'fiber_100g']) }
+                            ]
+                        };
+                    }));
+                }
+                if (legacyOffData && Array.isArray(legacyOffData.products)) {
+                    rawApiResults = rawApiResults.concat(legacyOffData.products.map(function (p) {
+                        return {
+                            description: p.product_name || 'Unknown Item',
+                            brandOwner: p.brands || '',
+                            foodCategory: p.categories || 'Other',
+                            servingSize: parseFloat(p.serving_quantity) || 100,
+                            householdServingFullText: p.serving_size || '100g',
+                            upc: p.code,
+                            source: 'OFF (legacy)',
+                            foodNutrients: [
+                                { nutrientId: 1008, value: parseFloat((p.nutriments && p.nutriments['energy-kcal_100g']) || 0) },
+                                { nutrientId: 1003, value: parseFloat((p.nutriments && p.nutriments.proteins_100g) || 0) },
+                                { nutrientId: 1004, value: parseFloat((p.nutriments && p.nutriments.fat_100g) || 0) },
+                                { nutrientId: 1005, value: parseFloat((p.nutriments && p.nutriments.carbohydrates_100g) || 0) },
+                                { nutrientId: 1079, value: parseFloat((p.nutriments && p.nutriments.fiber_100g) || 0) }
+                            ]
+                        };
+                    }));
+                }
+
+                var priorities = appData.dbPriorities || ["USDA Branded", "USDA Generic", "Open Food Facts", "API Ninjas", "Nutritionix"];
+                var getPriority = function (source) {
+                    if (source === 'Search-a-licious' || source === 'OFF (legacy)') source = 'Open Food Facts';
+                    if (source === 'USDA') source = 'USDA Generic';
+                    var pIdx = priorities.indexOf(source);
+                    return pIdx === -1 ? 99 : pIdx;
+                };
+
+                rawApiResults.sort(function (a, b) {
+                    var aScore = scoreMatch(a.description, query);
+                    var bScore = scoreMatch(b.description, query);
+                    if (aScore !== bScore) return aScore - bScore;
+                    var pA = getPriority(a.source);
+                    var pB = getPriority(b.source);
+                    if (pA !== pB) return pA - pB;
+                    return String(a.description || '').localeCompare(String(b.description || ''));
+                });
+
+                var apiResults = rawApiResults.filter(function (apiFood) {
+                    if (!apiFood.description) return false;
+                    if (guessCategory(apiFood) !== 'Water' && getAllNutrients(apiFood).calories <= 0) return false;
+                    return true;
+                });
+
+                var currentPrioRest = Boolean(prioChk && prioChk.checked);
+                builderReplaceResults = combineSearchLocalAndApiResults(localMatches, apiResults, query, currentPrioRest);
+                if (builderReplaceResults.length > 0) {
+                    builderReplaceSelectedIdx = 0;
+                    renderBuilderReplaceDropdown();
+                    applySelectedBuilderReplaceFood(0, true);
+                } else {
+                    builderReplaceSelectedIdx = -1;
+                    renderBuilderReplaceDropdown();
+                    updateBuilderReplaceMatchBadge();
+                    updateEditLogPreview();
+                }
+            } catch (e) {
+                console.error('Builder replace API search error:', e);
+            } finally {
+                if (seq === builderReplaceSearchSeq) {
+                    if (loadEl) loadEl.style.display = 'none';
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = 'Search';
+                    }
+                }
+            }
+        }
+
         function updateEditLogPreview() {
             var prevEl = document.getElementById('edit-serving-preview');
             if (!prevEl) return;
+
+            if (currentEditContext === 'pending' && currentEditIndex >= 0 && pendingMealItems[currentEditIndex]) {
+                var pendingItem = pendingMealItems[currentEditIndex];
+                var activeFood = getActiveEditPendingFood();
+                if (!activeFood) {
+                    prevEl.style.display = 'none';
+                    return;
+                }
+                var pAmtVal = parseFloat(document.getElementById('edit-amount').value);
+                var pSelUnit = document.getElementById('edit-unit-select').value;
+                var pSize = parseFloat(activeFood.servingSize) || 100;
+                var pOz = (pSize / 28.3495).toFixed(1);
+
+                if (isNaN(pAmtVal) || pAmtVal <= 0) {
+                    prevEl.style.display = 'block';
+                    prevEl.innerHTML = '<em>1 serving = ' + Math.round(pSize) + 'g (' + pOz + ' oz). Enter a positive amount.</em>';
+                    return;
+                }
+
+                var nextUnitStr = (pSelUnit === 'servings') ? (pAmtVal === 1 ? 'serving' : 'servings') : pSelUnit;
+                var origParsed = pendingItem.parsed || {};
+                var sameUnitAsOrig = !builderReplaceFoodChanged && (String(origParsed.unit || 'serving').toLowerCase() === nextUnitStr.toLowerCase());
+                var previewParsed = {
+                    amount: pAmtVal,
+                    unit: nextUnitStr,
+                    estimatedGrams: sameUnitAsOrig ? (origParsed.estimatedGrams || 0) : 0,
+                    _aiBaseAmount: sameUnitAsOrig ? (origParsed._aiBaseAmount || 0) : 0,
+                    _aiBaseUnit: sameUnitAsOrig ? (origParsed._aiBaseUnit || '') : ''
+                };
+                var pConv = computeBuilderItemGrams(previewParsed, activeFood);
+                var pNut = getAllNutrients(activeFood);
+                var pC = (pNut.calories || 0) * pConv.multiplier;
+                var pP = (pNut.protein || 0) * pConv.multiplier;
+                var pF = (pNut.fat || 0) * pConv.multiplier;
+                var pCb = (pNut.carbs || 0) * pConv.multiplier;
+                var pFb = (pNut.fiber || 0) * pConv.multiplier;
+                var pEmp = calculateEmpPoints(pC, pF, pFb);
+
+                prevEl.style.display = 'block';
+                prevEl.innerHTML =
+                    '<div style="color:var(--text-muted); font-size:11.5px; margin-bottom:3px;">1 serving = ' + Math.round(pSize) + 'g (' + pOz + ' oz) &middot; Selected: <strong>' + Math.round(pConv.totalGrams) + 'g</strong> (' + pConv.foodGroupAmount.toFixed(2).replace(/\.?0+$/, '') + ' serv)</div>' +
+                    '<div><strong>' + Math.round(pC) + ' kcal</strong> &middot; P ' + pP.toFixed(1) + 'g &middot; C ' + pCb.toFixed(1) + 'g &middot; F ' + pF.toFixed(1) + 'g &middot; <strong style="color:var(--purple);">' + pEmp.toFixed(1) + ' EMP</strong></div>';
+
+                if (builderReplaceDidRunSearch && builderReplaceResults.length > 0) {
+                    renderBuilderReplaceDropdown();
+                }
+                return;
+            }
+
             if (currentEditContext !== 'log' || currentEditIndex < 0 || !state.log[currentEditIndex]) {
                 prevEl.style.display = 'none';
                 return;
@@ -8386,9 +9083,17 @@
                 alert("Editing logged items is disabled while viewing an archived week.");
                 return;
             }
+            resetBuilderReplaceState();
             currentEditContext = 'log';
             const item = state.log[index];
             currentEditIndex = index;
+
+            const titleEl = document.getElementById('editLogModalTitle');
+            if (titleEl) titleEl.textContent = 'Edit Logged Item';
+            const repSec = document.getElementById('edit-replace-search-section');
+            if (repSec) repSec.style.display = 'none';
+            const mealGrp = document.getElementById('edit-meal-group');
+            if (mealGrp) mealGrp.style.display = 'block';
 
             document.getElementById('edit-name').value = item.name || '';
             document.getElementById('edit-amount').value = item.amount;
@@ -8409,13 +9114,19 @@
 
         function closeEditModal() {
             document.getElementById('editLogModal').style.display = 'none';
+            resetBuilderReplaceState();
             currentEditIndex = -1;
             currentEditContext = 'log';
         }
 
-        function openBuilderItemEditModal(index, context) {
+        function openBuilderItemEditModal(index, context, focusSearch) {
+            resetBuilderReplaceState();
             currentEditIndex = index;
             currentEditContext = context;
+
+            const titleEl = document.getElementById('editLogModalTitle');
+            const repSec = document.getElementById('edit-replace-search-section');
+            const mealGrp = document.getElementById('edit-meal-group');
 
             let item, name, amount, unit, cat, meal;
             if (context === 'pending') {
@@ -8423,8 +9134,26 @@
                 name = item.parsed.description;
                 amount = item.parsed.amount || 1;
                 unit = item.parsed.unit || 'serving';
-                cat = item.food ? getFoodCategory(item.food) : 'Other';
+                cat = item.groupOverride || (item.food ? getFoodCategory(item.food) : 'Other');
                 meal = document.getElementById('builderMealSelect').value;
+
+                if (titleEl) titleEl.textContent = 'Edit / Replace Meal Item';
+                if (repSec) repSec.style.display = 'block';
+                if (mealGrp) mealGrp.style.display = 'none';
+
+                const restModeEl = document.getElementById('builderRestaurantMode');
+                const repRestChk = document.getElementById('edit-replace-rest-prio');
+                if (repRestChk) repRestChk.checked = Boolean(restModeEl && restModeEl.checked);
+
+                const repInput = document.getElementById('edit-replace-search-input');
+                if (repInput) repInput.value = name || '';
+
+                if (Array.isArray(item.results) && item.results.length > 0) {
+                    builderReplaceResults = item.results.slice();
+                    builderReplaceSelectedIdx = (typeof item.selectedIdx === 'number' && item.selectedIdx >= 0 && item.selectedIdx < builderReplaceResults.length)
+                        ? item.selectedIdx
+                        : 0;
+                }
             } else if (context === 'manual') {
                 item = manualEntryItems[index];
                 name = item.query;
@@ -8432,6 +9161,10 @@
                 unit = item.unit || 'serving';
                 cat = item.group || 'Other';
                 meal = document.getElementById('builderMealSelect').value;
+
+                if (titleEl) titleEl.textContent = 'Edit Meal Item';
+                if (repSec) repSec.style.display = 'none';
+                if (mealGrp) mealGrp.style.display = 'block';
             }
 
             document.getElementById('edit-name').value = name || '';
@@ -8443,8 +9176,21 @@
             document.getElementById('edit-food-group').value = cat;
 
             document.getElementById('edit-meal').value = meal || 'Other';
+            if (context === 'pending') {
+                updateBuilderReplaceMatchBadge();
+            }
             updateEditLogPreview();
             document.getElementById('editLogModal').style.display = 'flex';
+
+            if (context === 'pending' && focusSearch) {
+                setTimeout(function () {
+                    var repInput = document.getElementById('edit-replace-search-input');
+                    if (repInput) {
+                        repInput.focus();
+                        try { repInput.select(); } catch (e) {}
+                    }
+                }, 60);
+            }
         }
 
         function saveEditItem() {
@@ -8471,17 +9217,33 @@
                 const item = pendingMealItems[currentEditIndex];
                 const prevUnit = String(item.parsed.unit || 'serving').toLowerCase();
                 const nextUnit = (selUnit === 'servings') ? (val === 1 ? 'serving' : 'servings') : selUnit;
-                if (nextUnit.toLowerCase() !== prevUnit) {
+
+                if (builderReplaceFoodChanged && builderReplaceSelectedIdx >= 0 && builderReplaceResults[builderReplaceSelectedIdx]) {
+                    const chosenFood = builderReplaceResults[builderReplaceSelectedIdx];
+                    item.results = builderReplaceResults.slice();
+                    item.selectedIdx = builderReplaceSelectedIdx;
+                    item.visibleCount = Math.max(builderReplaceVisibleCount || 10, builderReplaceSelectedIdx + 1);
+                    item.food = chosenFood;
+                    // Clear stale AI estimates/caveats from the misidentified food
+                    item.parsed.estimatedGrams = 0;
+                    item.parsed._aiBaseAmount = 0;
+                    item.parsed._aiBaseUnit = '';
+                    item.parsed.confidence = '';
+                    item.parsed.preparation = '';
+                    item.parsed.hiddenNotes = '';
+                } else if (nextUnit.toLowerCase() !== prevUnit) {
                     item.parsed.estimatedGrams = 0;
                     item.parsed._aiBaseAmount = 0;
                     item.parsed._aiBaseUnit = '';
                 }
+
                 item.parsed.amount = val;
                 item.parsed.unit = nextUnit;
                 if (newName) item.parsed.description = newName;
                 item.groupOverride = newCat;
                 renderPendingMealItems();
                 closeEditModal();
+                if (typeof showToast === 'function') showToast('Meal item updated');
                 return;
             } else if (currentEditContext === 'manual') {
                 const item = manualEntryItems[currentEditIndex];
@@ -9365,9 +10127,15 @@
                     const moreBtnHtml = remaining > 0
                         ? `<button type="button" onclick="builderShowMoreMatches(${index})" style="background:none; color:#3b82f6; border:none; padding:2px 6px; font-size:12.5px; cursor:pointer; font-weight:600; text-decoration:underline; box-shadow:none !important;">${Math.min(stepCount, remaining)} more ▼</button>`
                         : '';
-                    paginationHtml = `<div id="pendingShowMoreRow_${index}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; font-size:12px; color:#64748b;"><span>Showing ${visible} of ${results.length}</span>${moreBtnHtml}</div>`;
+                    paginationHtml = `<div id="pendingShowMoreRow_${index}" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-top:6px; font-size:12px; color:#64748b;">` +
+                        `<span style="display:inline-flex; align-items:center; gap:6px;"><span>Showing ${visible} of ${results.length}</span>${moreBtnHtml}</span>` +
+                        `<button type="button" class="v12-pending-replace-btn" onclick="openBuilderItemEditModal(${index}, 'pending', true)" title="Search databases to replace this item">&#128269; Search / Replace</button>` +
+                    `</div>`;
                 } else {
-                    selectHtml = `<div style="font-size:0.85em; color:#ef4444; margin-top:4px;">No results found.</div>`;
+                    selectHtml = `<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px;">` +
+                        `<span style="font-size:0.85em; color:#ef4444; font-weight:600;">No results found.</span>` +
+                        `<button type="button" class="v12-pending-replace-btn" onclick="openBuilderItemEditModal(${index}, 'pending', true)">&#128269; Search / Replace</button>` +
+                    `</div>`;
                 }
 
                 let metaBadgesHtml = '';
@@ -10316,7 +11084,7 @@
                     document.getElementById('cf-fat').value = (nut.fat * multiplier).toFixed(1);
                     document.getElementById('cf-carb').value = (nut.carbs * multiplier).toFixed(1);
                     document.getElementById('cf-fib').value = (nut.fiber * multiplier).toFixed(1);
-                    setBaseServingInfo();
+                    setExactBasePer100g(nut);
                     customFoodBarcodeMode = false;
                 } else if (recipeBarcodeMode) {
                     currentRecipeSearchResults = [{ ...localMatch, source: 'My Foods' }];
@@ -10392,7 +11160,7 @@
                     document.getElementById('cf-fat').value = (nut.fat * multiplier).toFixed(1);
                     document.getElementById('cf-carb').value = (nut.carbs * multiplier).toFixed(1);
                     document.getElementById('cf-fib').value = (nut.fiber * multiplier).toFixed(1);
-                    setBaseServingInfo();
+                    setExactBasePer100g(nut);
                     customFoodBarcodeMode = false;
                     return;
                 }
@@ -10569,10 +11337,25 @@
         let baseServingUnit = 'g';
         let baseNutrients = { cal: 0, pro: 0, fat: 0, carb: 0, fib: 0 };
 
+        function hasCustomFoodBaseNutrients() {
+            return (
+                baseNutrients.cal > 0 ||
+                baseNutrients.pro > 0 ||
+                baseNutrients.fat > 0 ||
+                baseNutrients.carb > 0 ||
+                baseNutrients.fib > 0
+            );
+        }
+
         function setBaseServingInfo() {
-            baseServingVal = parseFloat(document.getElementById('cf-serving').value) || 100;
-            if (baseServingVal <= 0) baseServingVal = 1;
-            baseServingUnit = document.getElementById('cf-serving-unit').value || 'g';
+            const rawServing = parseFloat(document.getElementById('cf-serving').value);
+            if (!isNaN(rawServing) && rawServing > 0) {
+                baseServingVal = rawServing;
+                baseServingUnit = document.getElementById('cf-serving-unit').value || 'g';
+            } else if (!(baseServingVal > 0)) {
+                baseServingVal = 100;
+                baseServingUnit = 'g';
+            }
 
             baseNutrients.cal = parseFloat(document.getElementById('cf-cal').value) || 0;
             baseNutrients.pro = parseFloat(document.getElementById('cf-pro').value) || 0;
@@ -10581,14 +11364,56 @@
             baseNutrients.fib = parseFloat(document.getElementById('cf-fib').value) || 0;
         }
 
+        function setExactBasePer100g(nutPer100g) {
+            baseServingVal = 100;
+            baseServingUnit = 'g';
+            baseNutrients = {
+                cal: parseFloat(nutPer100g && nutPer100g.calories) || 0,
+                pro: parseFloat(nutPer100g && nutPer100g.protein) || 0,
+                fat: parseFloat(nutPer100g && nutPer100g.fat) || 0,
+                carb: parseFloat(nutPer100g && nutPer100g.carbs) || 0,
+                fib: parseFloat(nutPer100g && nutPer100g.fiber) || 0
+            };
+        }
+
+        function populateCustomFoodServingDisplay(food) {
+            const rawGrams = parseFloat(food && food.servingSize);
+            const sSizeGrams = (!isNaN(rawGrams) && rawGrams > 0) ? rawGrams : 100;
+            let displayVal = parseFloat(sSizeGrams.toFixed(2));
+            let displayUnit = 'g';
+
+            const hhText = String((food && food.householdServingFullText) || '').trim();
+            const ozMatch = hhText.match(/^([\d.]+)\s*oz$/i);
+            if (ozMatch) {
+                const parsedOz = parseFloat(ozMatch[1]);
+                if (!isNaN(parsedOz) && parsedOz > 0 && Math.abs(parsedOz * 28.3495 - sSizeGrams) < 0.35) {
+                    displayVal = parsedOz;
+                    displayUnit = 'oz';
+                }
+            }
+
+            document.getElementById('cf-serving').value = displayVal;
+            const unitSel = document.getElementById('cf-serving-unit');
+            if (unitSel) unitSel.value = displayUnit;
+            return sSizeGrams;
+        }
+
         function adjustCustomFoodNutrients() {
             const newServingVal = parseFloat(document.getElementById('cf-serving').value) || 0;
             const newServingUnit = document.getElementById('cf-serving-unit').value || 'g';
 
             if (newServingVal <= 0) return;
 
+            // When creating a brand-new food with no nutrients entered yet, update the serving baseline without zero-filling blank fields
+            if (!hasCustomFoodBaseNutrients()) {
+                baseServingVal = newServingVal;
+                baseServingUnit = newServingUnit;
+                return;
+            }
+
             let baseGrams = baseServingVal;
             if (baseServingUnit === 'oz') baseGrams *= 28.3495;
+            if (!(baseGrams > 0)) return;
 
             let newGrams = newServingVal;
             if (newServingUnit === 'oz') newGrams *= 28.3495;
@@ -10613,28 +11438,17 @@
                 document.getElementById('cf-category').value = food.foodCategory || 'Other';
                 document.getElementById('cf-upc').value = food.upc || '';
 
-                document.getElementById('cf-serving').value = food.servingSize || 100;
-                document.getElementById('cf-serving-unit').value = 'g';
+                const sSizeGrams = populateCustomFoodServingDisplay(food);
+                const nut = getAllNutrients(food);
+                const multiplier = sSizeGrams / 100;
 
-                const findNut = (id) => {
-                    const n = (food.foodNutrients || []).find(x => x.nutrientId === id);
-                    return n ? n.value : 0;
-                };
-                const cals = findNut(1008);
-                const pro = findNut(1003);
-                const fat = findNut(1004);
-                const carb = findNut(1005);
-                const fib = findNut(1079);
+                document.getElementById('cf-cal').value = (nut.calories * multiplier).toFixed(1);
+                document.getElementById('cf-pro').value = (nut.protein * multiplier).toFixed(1);
+                document.getElementById('cf-fat').value = (nut.fat * multiplier).toFixed(1);
+                document.getElementById('cf-carb').value = (nut.carbs * multiplier).toFixed(1);
+                document.getElementById('cf-fib').value = (nut.fiber * multiplier).toFixed(1);
 
-                const sSize = food.servingSize || 100;
-                const multiplier = sSize / 100;
-
-                document.getElementById('cf-cal').value = (cals * multiplier).toFixed(1);
-                document.getElementById('cf-pro').value = (pro * multiplier).toFixed(1);
-                document.getElementById('cf-fat').value = (fat * multiplier).toFixed(1);
-                document.getElementById('cf-carb').value = (carb * multiplier).toFixed(1);
-                document.getElementById('cf-fib').value = (fib * multiplier).toFixed(1);
-
+                setExactBasePer100g(nut);
                 document.querySelector('#customFoodModal h3').innerText = customTitle || 'Custom Food Entry';
             } else {
                 const sIdx = (typeof slotIdx === 'number' && slotIdx >= 0) ? slotIdx : 0;
@@ -10651,11 +11465,7 @@
                     document.getElementById('cf-category').value = guessCategory(food);
                     document.getElementById('cf-upc').value = food.gtinUpc || food.upc || '';
 
-                    const servingSizeVal = parseFloat(food.servingSize) || 100;
-                    document.getElementById('cf-serving').value = servingSizeVal;
-                    const unitSel = document.getElementById('cf-serving-unit');
-                    if (unitSel) unitSel.value = 'g';
-
+                    const servingSizeVal = populateCustomFoodServingDisplay(food);
                     const nut = getAllNutrients(food);
                     const multiplier = servingSizeVal / 100;
 
@@ -10665,6 +11475,7 @@
                     document.getElementById('cf-carb').value = (nut.carbs * multiplier).toFixed(1);
                     document.getElementById('cf-fib').value = (nut.fiber * multiplier).toFixed(1);
 
+                    setExactBasePer100g(nut);
                     document.querySelector('#customFoodModal h3').innerText = customTitle || 'Modify Search Item';
                 } else {
                     document.getElementById('cf-name').value = '';
@@ -10679,6 +11490,7 @@
                     document.getElementById('cf-carb').value = '';
                     document.getElementById('cf-fib').value = '';
 
+                    setBaseServingInfo();
                     document.querySelector('#customFoodModal h3').innerText = customTitle || 'Custom Food Entry';
                 }
             }
@@ -10801,7 +11613,7 @@
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.3',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.4',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -12667,8 +13479,8 @@
                     myFoodMatchesAllTokens(f, query)
                 ).map(f => ({ ...f, source: 'My Foods' }));
 
-                // Closest match first (exact, starts-with, all words in any order), shortest description wins ties
-                localMatches.sort((a, b) => compareMyFoodMatches(a, b, query));
+                // Closest match first (personal non-restaurant My Foods first, shortest description wins ties)
+                localMatches.sort((a, b) => compareMyFoodMatches(a, b, query, false));
 
                 // Filter out zero-calorie items (except water)
                 localMatches = localMatches.filter(food => guessCategory(food) === 'Water' || getAllNutrients(food).calories > 0);
@@ -14401,12 +15213,25 @@
                 return 99;
             };
 
-            const pinnedLocal = localMatches.filter(f => getPinTier(f) < 99);
+            const restPrio = Boolean(options && options.restaurantMode);
+            const pinnedLocal = localMatches.filter(f => {
+                if (getPinTier(f) >= 99) return false;
+                // When restaurant mode is OFF, only pin non-restaurant My Foods or restaurant items explicitly matching the brand name
+                if (!restPrio && isRestaurantMyFood(f) && !restaurantBrandMatchesQuery(f, cleanedQuery)) {
+                    return false;
+                }
+                return true;
+            });
             pinnedLocal.sort((a, b) => {
+                const aRest = isRestaurantMyFood(a);
+                const bRest = isRestaurantMyFood(b);
+                if (aRest !== bRest) {
+                    return restPrio ? (aRest ? -1 : 1) : (aRest ? 1 : -1);
+                }
                 const ta = getPinTier(a);
                 const tb = getPinTier(b);
                 if (ta !== tb) return ta - tb;
-                return compareMyFoodMatches(a, b, coreQuery || cleanedQuery);
+                return compareMyFoodMatches(a, b, coreQuery || cleanedQuery, restPrio);
             });
             const pinnedSet = new Set(pinnedLocal);
 
@@ -14436,8 +15261,14 @@
             };
 
             const priorities = appData.dbPriorities || ["USDA Branded", "USDA Generic", "Open Food Facts", "API Ninjas", "Nutritionix"];
-            const getPriority = (source) => {
-                if (source === 'My Foods') return -1;
+            const getPriority = (item) => {
+                let source = item && item.source;
+                if (source === 'My Foods') {
+                    if (!restPrio && isRestaurantMyFood(item) && !restaurantBrandMatchesQuery(item, cleanedQuery)) {
+                        return 98; // Keep non-brand-matched restaurant items behind non-restaurant & API hits when restaurant mode is OFF
+                    }
+                    return -1;
+                }
                 if (source === 'Search-a-licious' || source === 'OFF (legacy)') source = 'Open Food Facts';
                 if (source === 'USDA') source = 'USDA Generic';
                 const idx = priorities.indexOf(source);
@@ -14445,12 +15276,16 @@
             };
 
             combined.sort((a, b) => {
+                const aDeferredRest = !restPrio && a.source === 'My Foods' && isRestaurantMyFood(a) && !restaurantBrandMatchesQuery(a, cleanedQuery);
+                const bDeferredRest = !restPrio && b.source === 'My Foods' && isRestaurantMyFood(b) && !restaurantBrandMatchesQuery(b, cleanedQuery);
+                if (aDeferredRest !== bDeferredRest) return aDeferredRest ? 1 : -1;
+
                 const aScore = scoreBest(a);
                 const bScore = scoreBest(b);
                 if (Math.abs(aScore - bScore) > 0.001) return aScore - bScore;
 
-                const aPrio = getPriority(a.source);
-                const bPrio = getPriority(b.source);
+                const aPrio = getPriority(a);
+                const bPrio = getPriority(b);
                 if (aPrio !== bPrio) return aPrio - bPrio;
 
                 return String(a.description || '').localeCompare(String(b.description || ''));
