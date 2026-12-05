@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v12.7</title>
+    <title>EatMyPyramid v12.8</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "12.7";
+        const APP_VERSION = "12.8";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -144,15 +144,16 @@
             color: var(--text-primary);
             margin: 0;
             padding: 0;
-            position: fixed;
-            inset: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
             width: 100%;
-            height: 100%;
-            overflow: hidden;
-            overscroll-behavior: none;
             line-height: 1.45;
             font-variant-numeric: tabular-nums;
             -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
         }
 
         button, .btn, [role="button"], input[type="button"], input[type="submit"] {
@@ -192,31 +193,28 @@
             box-shadow: var(--focus-ring);
         }
 
-        /* Archive Read-Only Banner (Safe-Area Aware Flex Top Bar) */
+        /* Archive Read-Only Banner (Safe-Area Aware) */
         #archiveModeBanner {
             display: none;
-            position: relative;
-            flex: 0 0 auto;
-            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
             background: var(--danger);
             color: #ffffff;
             text-align: center;
             padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
             font-size: 13px;
             font-weight: 700;
-            z-index: 600;
+            z-index: 12000;
         }
 
-        #archiveModeBanner[style*="block"] + .ios-app-header {
-            padding-top: 8px;
-        }
-
-        /* Pinned Frosted iOS App Header (Flex Shell Top) */
+        /* Sticky Frosted iOS App Header */
         .ios-app-header {
-            position: relative;
-            flex: 0 0 auto;
+            position: sticky;
+            top: 0;
             z-index: 500;
-            padding-top: calc(env(safe-area-inset-top, 0px) + 4px);
+            padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
             background: var(--surface-glass);
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
@@ -1296,19 +1294,21 @@
         .ios-switch input:checked + .ios-slider { background: var(--success); }
         .ios-switch input:checked + .ios-slider::before { transform: translateX(20px); }
 
-        /* 5-Tab Frosted Bottom Navigation (Structurally Anchored Flex Shell Footer) */
+        /* 5-Tab Frosted Bottom Navigation */
         .bottom-nav {
-            position: relative;
-            flex: 0 0 auto;
-            width: 100%;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
             background: var(--surface-glass);
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
             border-top: 1px solid var(--border);
-            padding: 7px 6px max(10px, env(safe-area-inset-bottom, 0px));
+            padding: 8px 6px max(10px, env(safe-area-inset-bottom, 0px));
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             z-index: 900;
+            width: 100%;
         }
 
         .nav-item {
@@ -3282,11 +3282,6 @@
         }
 
         @media print {
-            html, body, #empAppShell, #empScrollArea {
-                position: static !important;
-                height: auto !important;
-                overflow: visible !important;
-            }
             .ios-app-header, .bottom-nav, #mpSetupPane, .mp-meal-actions, #mpRefineCard, #mpPlanTopBtns {
                 display: none !important;
             }
@@ -3644,36 +3639,11 @@
         }
 
 
-
-        /* ==================== v12.6 LOCKED iPHONE 15+ APP-SHELL & KEYBOARD VIEWPORT GUARD ==================== */
-        #empAppShell {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            background-color: var(--bg-app);
-        }
-
-        #empScrollArea {
-            flex: 1 1 0%;
-            min-height: 0;
-            width: 100%;
-            overflow-y: auto;
-            overflow-x: clip;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-y: contain;
-        }
-
+        /* ==================== v12.5 iOS / iPHONE KEYBOARD VIEWPORT & SCROLL GUARD ==================== */
         /* Prevent iOS Safari / standalone PWA from zooming or miscalculating scroll rects on inputs */
         input, select, textarea {
-            scroll-margin-top: 24px;
-            scroll-margin-bottom: 48px;
+            scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 84px);
+            scroll-margin-bottom: 120px;
         }
 
         @media (pointer: coarse), (max-width: 768px) {
@@ -3690,55 +3660,29 @@
         }
 
         /* When the mobile virtual keyboard is open:
-           1. Resize #empAppShell to the live visualViewport above the keyboard so the outer frame never shifts.
-           2. Hide .bottom-nav & .bulk-bar cleanly so the full area above the keyboard belongs to the active form.
-           3. Remove backdrop-filter on the top header while typing to prevent WebKit compositor glitches.
+           1. Hide fixed bottom bars so iOS WebKit cannot float them into the top/middle of the viewport.
+           2. Un-stick the frosted header so it releases vertical space and avoids WebKit sticky+blur desync.
+           3. Add temporary scroll headroom at the bottom of body so inputs near the bottom stay reachable.
            4. Reposition bottom-sheet modals (.v10-modal) to fit inside the live visualViewport above the keyboard. */
-
-        /* ==================== v12.7 FULL-HEIGHT iOS STANDALONE PWA EXPANSION ==================== */
-        /* In iOS Home Screen standalone mode with black-translucent + viewport-fit=cover,
-           WebKit computes height:100% / inset:0 as (screenHeight - safeAreaTop), leaving a dead
-           bottom chin gap (~47pt on iPhone 14, ~59-62pt on iPhone 15-17). Expanding to the true
-           screen height when detected eliminates the gap and reclaims full vertical screen space. */
-        @media all and (display-mode: standalone) {
-            html, body, #empAppShell {
-                bottom: auto;
-                height: var(--emp-shell-height, 100vh);
-            }
-        }
-
-        html.emp-standalone-full,
-        html.emp-standalone-full body,
-        html.emp-standalone-full #empAppShell {
-            bottom: auto;
-            height: var(--emp-shell-height, 100vh);
-        }
-
-        html.emp-standalone-full .v10-modal,
-        html.emp-standalone-full #splashScreen {
-            bottom: auto !important;
-            height: var(--emp-shell-height, 100vh) !important;
-        }
-
-        html.emp-kb-open #empAppShell {
-            top: var(--emp-vv-top, 0px) !important;
-            bottom: auto !important;
-            height: var(--emp-vv-height, 100%) !important;
-        }
-
         html.emp-kb-open .bottom-nav,
         html.emp-kb-open .bulk-bar {
             display: none !important;
         }
 
         html.emp-kb-open .ios-app-header {
+            position: relative !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
             background: var(--surface) !important;
         }
 
-        html.emp-kb-open #empScrollArea {
-            padding-bottom: 96px;
+        html.emp-kb-open,
+        html.emp-kb-open body {
+            min-height: 100%;
+        }
+
+        html.emp-kb-open body {
+            padding-bottom: calc(var(--emp-kb-height, 340px) + 72px) !important;
         }
 
         html.emp-kb-open .v10-modal {
@@ -3786,7 +3730,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v12.7</span>
+                <span class="v10-splash-pill">v12.8</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -3821,6 +3765,11 @@
             _v10SplashTimer = setTimeout(dismissSplashScreen, 2000);
         });
     </script>
+    <div id="archiveModeBanner">
+        Viewing Read-Only Archive (Changes are not saved)
+        <button onclick="exitArchiveMode()"
+            style="margin-left:10px; background:#ffffff; color:#ef4444; border:none; padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; cursor:pointer;">Exit</button>
+    </div>
 
     <div id="v10Toast">Saved</div>
 
@@ -3828,14 +3777,6 @@
     <div id="Day_Date_box" style="display:none !important;">
         <select id="daySelect" onchange="changeDay()"></select>
         <input type="text" id="dayDateDisplay" readonly value="--/--/--">
-    </div>
-
-    <!-- Locked Full-Screen iOS App Shell -->
-    <div id="empAppShell">
-    <div id="archiveModeBanner">
-        Viewing Read-Only Archive (Changes are not saved)
-        <button onclick="exitArchiveMode()"
-            style="margin-left:10px; background:#ffffff; color:#ef4444; border:none; padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; cursor:pointer;">Exit</button>
     </div>
 
     <!-- Persistent Frosted iOS App Header -->
@@ -3884,7 +3825,6 @@
         </div>
     </header>
 
-    <main id="empScrollArea">
     <div class="container">
         <!-- ==================== VIEW: PROFILE ==================== -->
         <div class="card full-width" id="view-profile">
@@ -4117,7 +4057,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.7)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.8)</div>
             </div>
         </div>
 
@@ -4832,31 +4772,6 @@
             </div>
         </div>
     </div>
-    </main>
-
-    <nav class="bottom-nav">
-        <button type="button" class="nav-item active" data-nav="today" onclick="switchTab('today', this)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
-            <span>Today</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="log" onclick="switchTab('log', this)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
-            <span>Log</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="search" onclick="switchTab('search', this)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            <span>Add</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="library" onclick="switchTab('library', this)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>Library</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="profile" onclick="switchTab('profile', this)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
-            <span>Profile</span>
-        </button>
-    </nav>
-    </div><!-- /#empAppShell -->
 
     <!-- Floating Bulk Action Bar for Library Select Mode -->
     <div class="bulk-bar" id="v10LibraryBulkBar">
@@ -11761,7 +11676,7 @@
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.7',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.8',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -15526,7 +15441,7 @@
                     updateVmProfileBadge();
 
                     document.getElementById('archiveModeBanner').style.display = 'block';
-                    // #archiveModeBanner is a flex top bar inside #empAppShell; no body paddingTop needed
+                    document.body.style.paddingTop = '50px'; // Give room for banner
 
                     // Re-init UI with the loaded data
                     populateHistoricalAverages();
@@ -15560,6 +15475,28 @@
 
         // Boot deferred to single unified startup pass after v10/v12 modules attach
     </script>
+    <nav class="bottom-nav">
+        <button type="button" class="nav-item active" data-nav="today" onclick="switchTab('today', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+            <span>Today</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="log" onclick="switchTab('log', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            <span>Log</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="search" onclick="switchTab('search', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <span>Add</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="library" onclick="switchTab('library', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Library</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="profile" onclick="switchTab('profile', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+            <span>Profile</span>
+        </button>
+    </nav>
 
     
     <script>
@@ -16522,7 +16459,7 @@
 
             renderV10Header();
             syncV10HeaderDate();
-            empScrollMainToTop();
+            window.scrollTo(0, 0);
         }
 
         function switchTodaySub(sub) {
@@ -19667,7 +19604,7 @@
                     mpUpdateResumeBanner();
                 }
             }
-            empScrollMainToTop();
+            window.scrollTo(0, 0);
         }
 
         function toggleMpInfo(e) {
@@ -19744,7 +19681,7 @@
             document.getElementById('mpLoadingPane').style.display = 'none';
             document.getElementById('mpSetupPane').style.display = 'block';
             mpUpdateResumeBanner();
-            empScrollMainToTop();
+            window.scrollTo(0, 0);
         }
 
         function mpShowResultView() {
@@ -19759,7 +19696,7 @@
             document.getElementById('mpLoadingPane').style.display = 'none';
             document.getElementById('mpResultPane').style.display = 'block';
             mpRenderPlanViewer(plan);
-            empScrollMainToTop();
+            window.scrollTo(0, 0);
         }
 
         // ==================== MULTI-PHOTO DOWNSCALER (1024px JPEG, MEMORY ONLY) ====================
@@ -20737,7 +20674,7 @@
                 if (setupEl) setupEl.style.display = 'none';
                 if (resEl) resEl.style.display = 'none';
                 if (loadEl) loadEl.style.display = 'block';
-                empScrollMainToTop();
+                window.scrollTo(0, 0);
             } else {
                 if (loadEl) loadEl.style.display = 'none';
                 if (resEl && resEl.style.display !== 'block' && setupEl) {
@@ -21770,14 +21707,7 @@
             mpRefreshModelUi();
         })();
 
-
-        // ==================== v12.6 LOCKED iPHONE APP-SHELL & KEYBOARD VIEWPORT GUARD ====================
-        function empScrollMainToTop() {
-            var sc = document.getElementById('empScrollArea');
-            if (sc) sc.scrollTop = 0;
-            try { window.scrollTo(0, 0); } catch (e) {}
-        }
-
+        // ==================== v12.5 iOS / MOBILE KEYBOARD VIEWPORT & FOCUS GUARD ====================
         (function initIosKeyboardViewportGuard() {
             var docEl = document.documentElement;
             var vv = window.visualViewport || null;
@@ -21831,66 +21761,13 @@
                     var hdr = document.querySelector('.ios-app-header');
                     if (hdr) {
                         var pt = parseFloat(window.getComputedStyle(hdr).paddingTop);
-                        if (!isNaN(pt) && pt >= 4) {
-                            cachedSafeAreaTop = Math.round(pt - 4);
+                        if (!isNaN(pt) && pt >= 6) {
+                            cachedSafeAreaTop = Math.round(pt - 6);
                             return cachedSafeAreaTop;
                         }
                     }
                 } catch (e) {}
                 return 0;
-            }
-
-            // Detect iOS standalone PWA black-translucent height shortfall (screenHeight - safeAreaTop)
-            // and expand --emp-shell-height to exact full display height (works across iPhone 14/15/16/17).
-            function syncStandaloneFullHeight() {
-                if (docEl.classList.contains('emp-kb-open')) return;
-                var isStandalone = Boolean(
-                    window.navigator.standalone === true ||
-                    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
-                );
-                if (!isStandalone || !window.screen) {
-                    docEl.classList.remove('emp-standalone-full');
-                    docEl.style.removeProperty('--emp-shell-height');
-                    return;
-                }
-
-                var sw = window.screen.width || 0;
-                var sh = window.screen.height || 0;
-                var iw = window.innerWidth || 0;
-                var ih = window.innerHeight || 0;
-                if (!sw || !sh || !iw || !ih) return;
-
-                var isPortrait = iw <= ih;
-                var expectedW = isPortrait ? Math.min(sw, sh) : Math.max(sw, sh);
-                var expectedH = isPortrait ? Math.max(sw, sh) : Math.min(sw, sh);
-
-                // Guard against iPad Split View / Stage Manager partial windows
-                if (Math.abs(iw - expectedW) > 24) {
-                    docEl.classList.remove('emp-standalone-full');
-                    docEl.style.removeProperty('--emp-shell-height');
-                    return;
-                }
-
-                var shell = document.getElementById('empAppShell');
-                var shellH = shell ? Math.round(shell.getBoundingClientRect().height) : ih;
-                var measuredH = Math.min(ih, shellH || ih);
-                var gap = expectedH - measuredH;
-
-                // Apply exact display height when WebKit leaves a status-bar-sized bottom gap (e.g. 47pt iPhone 14, 59-62pt iPhone 15-17)
-                if (gap > 8 && gap <= 90) {
-                    docEl.style.setProperty('--emp-shell-height', expectedH + 'px');
-                    docEl.classList.add('emp-standalone-full');
-                } else if (shellH > expectedH + 4) {
-                    // Never allow 100vh to overshoot physical screen height
-                    docEl.style.setProperty('--emp-shell-height', expectedH + 'px');
-                    docEl.classList.add('emp-standalone-full');
-                } else if (gap >= 0 && gap <= 8) {
-                    docEl.style.setProperty('--emp-shell-height', expectedH + 'px');
-                    docEl.classList.add('emp-standalone-full');
-                } else {
-                    docEl.classList.remove('emp-standalone-full');
-                    docEl.style.removeProperty('--emp-shell-height');
-                }
             }
 
             function clearSettleTimers() {
@@ -21925,14 +21802,6 @@
                     return sheet;
                 }
                 return sheet || modal;
-            }
-
-            function resetOuterWindowPan() {
-                if ((window.scrollY || docEl.scrollTop || 0) !== 0) {
-                    window.scrollTo(0, 0);
-                } else if (vv && vv.offsetTop > 1) {
-                    window.scrollTo(0, 0);
-                }
             }
 
             function syncViewportVars(forceOpen) {
@@ -21972,44 +21841,11 @@
                 };
             }
 
-            function scrollFieldIntoScroller(el, scroller, vvH, vvTop, sat) {
-                if (!scroller) return false;
-                var rect = el.getBoundingClientRect();
-                var scRect = scroller.getBoundingClientRect();
-
-                var visTop = rect.top - vvTop;
-                var visBottom = rect.bottom - vvTop;
-                var scVisTop = Math.max(scRect.top - vvTop, sat + 8);
-                var scVisBottom = Math.min(scRect.bottom - vvTop, vvH - 12);
-                var scAvail = Math.max(44, scVisBottom - scVisTop);
-                var isTall = rect.height > (scAvail * 0.65);
-
-                var outOfView = isTall
-                    ? (visTop < scVisTop + 8 || visTop > scVisBottom - 56)
-                    : (visTop < scVisTop + 10 || visBottom > scVisBottom - 16);
-
-                if (!outOfView) return false;
-
-                var targetVisTop = isTall
-                    ? (scVisTop + 10)
-                    : (scVisTop + Math.min(96, Math.max(12, (scAvail - rect.height) * 0.36)));
-
-                var delta = visTop - targetVisTop;
-                var curTop = scroller.scrollTop || 0;
-                var nextTop = Math.max(0, Math.round(curTop + delta));
-                if (Math.abs(nextTop - curTop) >= 2) {
-                    scroller.scrollTop = nextTop;
-                    return true;
-                }
-                return false;
-            }
-
             function ensureFocusedInputVisible(el) {
                 if (!el || !isKeyboardInput(el) || !isElementVisible(el)) return;
                 if (document.activeElement !== el) return;
                 if (userDraggedDuringFocus) return;
 
-                resetOuterWindowPan();
                 var state = syncViewportVars(false);
                 if (!state.open) return;
 
@@ -22020,22 +21856,84 @@
                     correctionAttempts = 0;
                 }
 
-                if (correctionAttempts >= 4) return;
                 var sat = getSafeAreaTopPx();
+                var rect = el.getBoundingClientRect();
+
+                // Actual physical screen coordinates of the focused field
+                var visTop = rect.top - vvTop;
+                var visBottom = rect.bottom - vvTop;
 
                 var modal = el.closest ? el.closest('.v10-modal') : null;
-                var targetScroller = (modal && window.getComputedStyle(modal).display !== 'none')
-                    ? findModalScroller(el, modal)
-                    : document.getElementById('empScrollArea');
-
-                var didAdjust = scrollFieldIntoScroller(el, targetScroller, vvH, vvTop, sat);
-                if (didAdjust) {
-                    correctionAttempts += 1;
-                    if (correctionAttempts < 4) {
-                        window.requestAnimationFrame(function () {
-                            ensureFocusedInputVisible(el);
-                        });
+                if (modal && window.getComputedStyle(modal).display !== 'none') {
+                    var scroller = findModalScroller(el, modal);
+                    if (!scroller) return;
+                    var scRect = scroller.getBoundingClientRect();
+                    var scVisTop = Math.max(scRect.top - vvTop, sat + 10);
+                    var scVisBottom = Math.min(scRect.bottom - vvTop, vvH - 12);
+                    var scAvail = Math.max(44, scVisBottom - scVisTop);
+                    var isTallM = rect.height > (scAvail * 0.65);
+                    var outM = isTallM
+                        ? (visTop < scVisTop + 8 || visTop > scVisBottom - 56)
+                        : (visTop < scVisTop + 10 || visBottom > scVisBottom - 14);
+                    if (outM) {
+                        var targetM = isTallM
+                            ? (scVisTop + 10)
+                            : (scVisTop + Math.min(84, Math.max(12, (scAvail - rect.height) * 0.35)));
+                        var deltaM = visTop - targetM;
+                        scroller.scrollTop = Math.max(0, Math.round(scroller.scrollTop + deltaM));
                     }
+                    return;
+                }
+
+                // Main page field (outside modals)
+                var archiveBanner = document.getElementById('archiveModeBanner');
+                var bannerH = (archiveBanner && window.getComputedStyle(archiveBanner).display !== 'none')
+                    ? (archiveBanner.getBoundingClientRect().height || 0)
+                    : 0;
+                var safeTop = Math.max(sat + 16, bannerH + 14, 24);
+                var safeBottom = Math.max(safeTop + 56, vvH - 24);
+                var availH = Math.max(44, safeBottom - safeTop);
+                var isTall = rect.height > (availH * 0.65);
+
+                var outOfView = isTall
+                    ? (visTop < safeTop || visTop > safeBottom - 60)
+                    : (visTop < safeTop || visBottom > safeBottom);
+
+                if (!outOfView) return;
+                if (correctionAttempts >= 4) return;
+                correctionAttempts += 1;
+
+                var targetVisTop = isTall
+                    ? (safeTop + 12)
+                    : (safeTop + Math.min(110, Math.max(12, (availH - rect.height) * 0.36)));
+
+                var delta = visTop - targetVisTop;
+                var curScrollY = window.scrollY || docEl.scrollTop || 0;
+                var nextScrollY = Math.max(0, Math.round(curScrollY + delta));
+
+                var didAdjust = false;
+                if (nextScrollY === 0 && curScrollY === 0 && vvTop > 2) {
+                    // Break iOS WebKit's same-scrollY no-op when visualViewport.offsetTop is stuck > 0
+                    window.scrollTo(0, 1);
+                    window.scrollTo(0, 0);
+                    didAdjust = true;
+                } else if (Math.abs(nextScrollY - curScrollY) >= 2) {
+                    window.scrollTo(0, nextScrollY);
+                    didAdjust = true;
+                } else if (vvTop > 2 && visTop < safeTop) {
+                    // Fallback if layout scroll is pinned at bounds while visualViewport is shifted
+                    if (typeof el.scrollIntoView === 'function') {
+                        try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+                        catch (e) { el.scrollIntoView(true); }
+                        didAdjust = true;
+                    }
+                }
+
+                // Follow up on next frame in case WebKit reset visualViewport.offsetTop during window.scrollTo
+                if (didAdjust && correctionAttempts < 4) {
+                    window.requestAnimationFrame(function () {
+                        ensureFocusedInputVisible(el);
+                    });
                 }
             }
 
@@ -22062,26 +21960,19 @@
                 var state = syncViewportVars(false);
                 if (state.open) return;
 
-                resetOuterWindowPan();
-                syncStandaloneFullHeight();
-
-                // Guard against iOS standalone PWA getting stuck at a shrunk viewport height after keyboard dismissal
-                setTimeout(function () {
-                    if (docEl.classList.contains('emp-kb-open')) return;
-                    resetOuterWindowPan();
-                    var curH = window.innerHeight || 0;
-                    if (baseHeight > 0 && (baseHeight - curH) > 40) {
-                        var shell = document.getElementById('empAppShell');
-                        var sc = document.getElementById('empScrollArea');
-                        var savedTop = sc ? sc.scrollTop : 0;
-                        if (shell) {
-                            shell.style.display = 'none';
-                            void shell.offsetHeight;
-                            shell.style.display = '';
-                            if (sc) sc.scrollTop = savedTop;
-                        }
+                // Clamp scrollY if removing temporary keyboard padding left us past normal document bottom
+                var curY = window.scrollY || docEl.scrollTop || 0;
+                var maxY = Math.max(0, (docEl.scrollHeight || 0) - (window.innerHeight || baseHeight || 0));
+                if (curY > maxY) {
+                    window.scrollTo(0, maxY);
+                } else if (vv && vv.offsetTop > 1) {
+                    if (curY === 0) {
+                        window.scrollTo(0, 1);
+                        window.scrollTo(0, 0);
+                    } else {
+                        window.scrollTo(0, curY);
                     }
-                }, 180);
+                }
             }
 
             document.addEventListener('focusin', function (e) {
@@ -22165,8 +22056,6 @@
                     var layoutH = window.innerHeight || 0;
                     var vvH = (vv && vv.height) ? vv.height : layoutH;
                     baseHeight = Math.max(layoutH, vvH);
-                    resetOuterWindowPan();
-                    syncStandaloneFullHeight();
                     if (docEl.classList.contains('emp-kb-open') && activeInput) {
                         correctionAttempts = 0;
                         lastSettledVvH = 0;
@@ -22174,10 +22063,6 @@
                     }
                 }, 260);
             });
-
-            // Run once immediately on boot and again on load so standalone full-height locks cleanly
-            syncStandaloneFullHeight();
-            window.addEventListener('load', syncStandaloneFullHeight);
         })();
 
     </script>
