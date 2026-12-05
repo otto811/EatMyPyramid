@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v12.6</title>
+    <title>EatMyPyramid v12.7</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "12.6";
+        const APP_VERSION = "12.7";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -216,7 +216,7 @@
             position: relative;
             flex: 0 0 auto;
             z-index: 500;
-            padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+            padding-top: calc(env(safe-area-inset-top, 0px) + 4px);
             background: var(--surface-glass);
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
@@ -1305,7 +1305,7 @@
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
             border-top: 1px solid var(--border);
-            padding: 8px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+            padding: 7px 6px max(10px, env(safe-area-inset-bottom, 0px));
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             z-index: 900;
@@ -3694,10 +3694,36 @@
            2. Hide .bottom-nav & .bulk-bar cleanly so the full area above the keyboard belongs to the active form.
            3. Remove backdrop-filter on the top header while typing to prevent WebKit compositor glitches.
            4. Reposition bottom-sheet modals (.v10-modal) to fit inside the live visualViewport above the keyboard. */
-        html.emp-kb-open #empAppShell {
-            top: var(--emp-vv-top, 0px);
+
+        /* ==================== v12.7 FULL-HEIGHT iOS STANDALONE PWA EXPANSION ==================== */
+        /* In iOS Home Screen standalone mode with black-translucent + viewport-fit=cover,
+           WebKit computes height:100% / inset:0 as (screenHeight - safeAreaTop), leaving a dead
+           bottom chin gap (~47pt on iPhone 14, ~59-62pt on iPhone 15-17). Expanding to the true
+           screen height when detected eliminates the gap and reclaims full vertical screen space. */
+        @media all and (display-mode: standalone) {
+            html, body, #empAppShell {
+                bottom: auto;
+                height: var(--emp-shell-height, 100vh);
+            }
+        }
+
+        html.emp-standalone-full,
+        html.emp-standalone-full body,
+        html.emp-standalone-full #empAppShell {
             bottom: auto;
-            height: var(--emp-vv-height, 100%);
+            height: var(--emp-shell-height, 100vh);
+        }
+
+        html.emp-standalone-full .v10-modal,
+        html.emp-standalone-full #splashScreen {
+            bottom: auto !important;
+            height: var(--emp-shell-height, 100vh) !important;
+        }
+
+        html.emp-kb-open #empAppShell {
+            top: var(--emp-vv-top, 0px) !important;
+            bottom: auto !important;
+            height: var(--emp-vv-height, 100%) !important;
         }
 
         html.emp-kb-open .bottom-nav,
@@ -3760,7 +3786,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v12.6</span>
+                <span class="v10-splash-pill">v12.7</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -4091,7 +4117,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.6)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.7)</div>
             </div>
         </div>
 
@@ -11735,7 +11761,7 @@
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.6',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.7',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -21805,13 +21831,66 @@
                     var hdr = document.querySelector('.ios-app-header');
                     if (hdr) {
                         var pt = parseFloat(window.getComputedStyle(hdr).paddingTop);
-                        if (!isNaN(pt) && pt >= 16) {
-                            cachedSafeAreaTop = Math.round(pt - 16);
+                        if (!isNaN(pt) && pt >= 4) {
+                            cachedSafeAreaTop = Math.round(pt - 4);
                             return cachedSafeAreaTop;
                         }
                     }
                 } catch (e) {}
                 return 0;
+            }
+
+            // Detect iOS standalone PWA black-translucent height shortfall (screenHeight - safeAreaTop)
+            // and expand --emp-shell-height to exact full display height (works across iPhone 14/15/16/17).
+            function syncStandaloneFullHeight() {
+                if (docEl.classList.contains('emp-kb-open')) return;
+                var isStandalone = Boolean(
+                    window.navigator.standalone === true ||
+                    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+                );
+                if (!isStandalone || !window.screen) {
+                    docEl.classList.remove('emp-standalone-full');
+                    docEl.style.removeProperty('--emp-shell-height');
+                    return;
+                }
+
+                var sw = window.screen.width || 0;
+                var sh = window.screen.height || 0;
+                var iw = window.innerWidth || 0;
+                var ih = window.innerHeight || 0;
+                if (!sw || !sh || !iw || !ih) return;
+
+                var isPortrait = iw <= ih;
+                var expectedW = isPortrait ? Math.min(sw, sh) : Math.max(sw, sh);
+                var expectedH = isPortrait ? Math.max(sw, sh) : Math.min(sw, sh);
+
+                // Guard against iPad Split View / Stage Manager partial windows
+                if (Math.abs(iw - expectedW) > 24) {
+                    docEl.classList.remove('emp-standalone-full');
+                    docEl.style.removeProperty('--emp-shell-height');
+                    return;
+                }
+
+                var shell = document.getElementById('empAppShell');
+                var shellH = shell ? Math.round(shell.getBoundingClientRect().height) : ih;
+                var measuredH = Math.min(ih, shellH || ih);
+                var gap = expectedH - measuredH;
+
+                // Apply exact display height when WebKit leaves a status-bar-sized bottom gap (e.g. 47pt iPhone 14, 59-62pt iPhone 15-17)
+                if (gap > 8 && gap <= 90) {
+                    docEl.style.setProperty('--emp-shell-height', expectedH + 'px');
+                    docEl.classList.add('emp-standalone-full');
+                } else if (shellH > expectedH + 4) {
+                    // Never allow 100vh to overshoot physical screen height
+                    docEl.style.setProperty('--emp-shell-height', expectedH + 'px');
+                    docEl.classList.add('emp-standalone-full');
+                } else if (gap >= 0 && gap <= 8) {
+                    docEl.style.setProperty('--emp-shell-height', expectedH + 'px');
+                    docEl.classList.add('emp-standalone-full');
+                } else {
+                    docEl.classList.remove('emp-standalone-full');
+                    docEl.style.removeProperty('--emp-shell-height');
+                }
             }
 
             function clearSettleTimers() {
@@ -21984,6 +22063,7 @@
                 if (state.open) return;
 
                 resetOuterWindowPan();
+                syncStandaloneFullHeight();
 
                 // Guard against iOS standalone PWA getting stuck at a shrunk viewport height after keyboard dismissal
                 setTimeout(function () {
@@ -22086,6 +22166,7 @@
                     var vvH = (vv && vv.height) ? vv.height : layoutH;
                     baseHeight = Math.max(layoutH, vvH);
                     resetOuterWindowPan();
+                    syncStandaloneFullHeight();
                     if (docEl.classList.contains('emp-kb-open') && activeInput) {
                         correctionAttempts = 0;
                         lastSettledVvH = 0;
@@ -22093,6 +22174,10 @@
                     }
                 }, 260);
             });
+
+            // Run once immediately on boot and again on load so standalone full-height locks cleanly
+            syncStandaloneFullHeight();
+            window.addEventListener('load', syncStandaloneFullHeight);
         })();
 
     </script>
