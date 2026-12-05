@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v12.8</title>
+    <title>EatMyPyramid v12.9</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "12.8";
+        const APP_VERSION = "12.9";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -3282,11 +3282,18 @@
         }
 
         @media print {
-            .ios-app-header, .bottom-nav, #mpSetupPane, .mp-meal-actions, #mpRefineCard, #mpPlanTopBtns {
+            .ios-app-header, .bottom-nav, #mpSetupPane, .mp-meal-actions, #mpRefineCard, #mpPlanTopBtns,
+            #mpResultToolbar, #mpSaveMealsBulkBar, .mp-meal-select-cb-wrap, #add-planner-subview .v10-collapse-chevron {
                 display: none !important;
             }
             #view-search, #add-planner-subview, #mpResultPane {
                 display: block !important;
+            }
+            #mpResultPane .mp-sec-body.collapsed {
+                display: block !important;
+            }
+            #mpResultPane .mp-sec-head-btn .mp-sec-summary {
+                display: none !important;
             }
             .mp-meal-card { break-inside: avoid; box-shadow: none; border: 1px solid #cbd5e1; }
         }
@@ -3474,15 +3481,17 @@
             display: none;
         }
 
-        /* Ensure .v10-collapse-chevron matches Daily Log identically inside Meal Planner & dropdowns */
-        #add-planner-subview .v10-collapse-chevron {
+        /* Ensure .v10-collapse-chevron matches Daily Log identically inside Meal Planner, Recall Sheet & dropdowns */
+        #add-planner-subview .v10-collapse-chevron,
+        #mpMealRecallModal .v10-collapse-chevron {
             width: 26px;
             height: 26px;
             background: var(--surface-subtle);
             border: 1px solid var(--border);
             color: var(--text-primary);
         }
-        #add-planner-subview .v10-collapse-chevron.collapsed {
+        #add-planner-subview .v10-collapse-chevron.collapsed,
+        #mpMealRecallModal .v10-collapse-chevron.collapsed {
             transform: rotate(-90deg);
             color: var(--accent-text);
             background: var(--accent-soft);
@@ -3701,6 +3710,167 @@
             padding-bottom: 18px !important;
         }
 
+        /* ==================== v12.9 COLLAPSIBLE OUTPUT, LIVE INVENTORY & SAVED MEAL RECALL ==================== */
+        .mp-meal-card.mp-collapsible {
+            padding: 0;
+            overflow: hidden;
+        }
+        .mp-meal-head-row {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+        }
+        .mp-meal-select-cb-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 2px 0 12px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .mp-meal-select-cb {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            margin: 0;
+        }
+        .mp-meal-head-row .mp-sec-head-btn {
+            flex: 1;
+            min-width: 0;
+        }
+        .mp-meal-head-badges {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 4px;
+        }
+        .mp-meal-head-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.28;
+        }
+        .mp-saved-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--accent-soft);
+            color: var(--accent-text);
+        }
+        .mp-new-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--warning-soft);
+            color: #b45309;
+        }
+        [data-theme="dark"] .mp-new-badge { color: #fbbf24; }
+        .mp-inv-pill-ok {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--success-soft);
+            color: var(--success);
+        }
+        .mp-inv-pill-miss {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--warning-soft);
+            color: #b45309;
+        }
+        [data-theme="dark"] .mp-inv-pill-miss { color: #fbbf24; }
+        .mp-inv-pill-pantry {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--surface-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+        .mp-pin-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            padding: 0;
+            box-shadow: none !important;
+        }
+        .mp-pin-btn.pinned {
+            background: var(--warning-soft);
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #d97706;
+        }
+        [data-theme="dark"] .mp-pin-btn.pinned { color: #fbbf24; }
+        .mp-recall-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .mp-recall-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            font-size: 13px;
+            line-height: 1.35;
+        }
+        .mp-recall-subhead {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin: 10px 0 6px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .mp-recall-subhead:first-child { margin-top: 0; }
+        .mp-day-tab.has-sel {
+            border-color: var(--accent);
+            box-shadow: inset 0 0 0 1px var(--accent) !important;
+        }
+        [data-density="compact"] .mp-meal-head-title { font-size: 14px; }
+        [data-density="large"] .mp-meal-head-title { font-size: 17.5px; }
+
     </style>
 </head>
 
@@ -3730,7 +3900,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v12.8</span>
+                <span class="v10-splash-pill">v12.9</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -4057,7 +4227,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.8)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.9)</div>
             </div>
         </div>
 
@@ -4216,13 +4386,16 @@
                                         </div>
                                         <div id="mpFoodPhotoStrip" class="mp-photo-strip"></div>
 
-                                        <div style="display:flex; align-items:center; justify-content:space-between; margin:8px 0 5px 0;">
-                                            <label for="mpManualFoodsInput" style="font-size:12.5px; font-weight:700; color:var(--text-secondary); margin:0;">
-                                                Manual List (comma-separated)
-                                            </label>
-                                            <button type="button" class="emp-tip-btn" aria-label="Manual list tips"
-                                                data-tip-title="Manual Food List Tips"
-                                                data-tip="Type items separated by commas (e.g., '12 eggs, cottage cheese, cuties, 2 lbs chicken thighs, baby spinach (use soon), jasmine rice'). Rough quantities help Gemini portion a multi-day week realistically.">i</button>
+                                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0 5px 0;">
+                                            <span style="display:inline-flex; align-items:center; gap:4px;">
+                                                <label for="mpManualFoodsInput" style="font-size:12.5px; font-weight:700; color:var(--text-secondary); margin:0;">
+                                                    Manual List (comma-separated)
+                                                </label>
+                                                <button type="button" class="emp-tip-btn" aria-label="Manual list tips"
+                                                    data-tip-title="Manual Food List Tips"
+                                                    data-tip="Type items separated by commas (e.g., '12 eggs, cottage cheese, cuties, 2 lbs chicken thighs, baby spinach (use soon), jasmine rice'). Rough quantities help Gemini portion a multi-day week realistically.">i</button>
+                                            </span>
+                                            <button type="button" class="icon-pill-btn" style="height:26px; font-size:11.5px; padding:0 10px;" onclick="mpAddManualFoodsToInventory()">+ Save to Inventory</button>
                                         </div>
                                         <textarea id="mpManualFoodsInput" class="mp-textarea" rows="2" oninput="mpUpdateSectionSummaries()"
                                             placeholder="e.g., eggs, cottage cheese, cuties, chicken thighs, spinach, broccoli, brown rice"></textarea>
@@ -4245,20 +4418,39 @@
                                     </div>
                                 </div>
 
-                                <!-- OPTIONAL SCANNED INVENTORY REVIEW DRAWER -->
-                                <div id="mpInventoryReviewCard" class="mp-section-card" style="display:none; border-color:var(--accent);">
-                                    <div class="mp-card-header">
-                                        <div class="mp-card-title-wrap">
-                                            <h3 class="mp-card-title" style="color:var(--accent-text);">Verified Inventory</h3>
+                                <!-- PERSISTENT COLLAPSIBLE CURRENT INVENTORY DRAWER (v12.9) -->
+                                <div id="mpInventoryReviewCard" class="mp-section-card mp-collapsible" data-mp-sec="inventory">
+                                    <button type="button" class="mp-sec-head-btn" id="mpSecHead_inventory" onclick="mpToggleSection('inventory')" aria-expanded="false" aria-controls="mpSecBody_inventory">
+                                        <div class="mp-sec-head-left">
+                                            <div class="mp-sec-title-row">
+                                                <h3 class="mp-card-title" style="color:var(--accent-text);">Current Inventory</h3>
+                                                <span class="emp-tip-btn" role="button" tabindex="0" onclick="event.stopPropagation(); mpShowTooltipForEl(this, true);" aria-label="Current inventory info"
+                                                    data-tip-title="Persistent Kitchen Inventory"
+                                                    data-tip="Automatically saves foods recognized from photos or typed manually so you can redo plans, add more days, or append newly bought groceries without starting over. Also powers the live On-Hand vs. Missing check when recalling saved meals!">i</span>
+                                            </div>
+                                            <div id="mpSecSum_inventory" class="mp-sec-summary">0 items saved · Snap photos or append items</div>
                                         </div>
-                                        <button type="button" class="icon-pill-btn neutral" style="height:28px; font-size:12px;" onclick="mpClearScannedInventory()">Reset</button>
-                                    </div>
-                                    <p class="mp-card-sub">Tap an item to flag <strong>Use First</strong>, or tap &times; to remove misreads.</p>
-                                    <div id="mpInventoryChips" class="mp-chip-group"></div>
-                                    <div style="display:flex; gap:8px; margin-top:10px;">
-                                        <input type="text" id="mpAddInvItemInput" class="mp-text-input" placeholder="Add missed item..." style="padding:8px 10px;"
-                                            onkeypress="if(event.key==='Enter'){ event.preventDefault(); mpAddInventoryChip(); }">
-                                        <button type="button" class="icon-pill-btn" style="height:42px; padding:0 14px;" onclick="mpAddInventoryChip()">+ Add</button>
+                                        <div class="mp-sec-head-right">
+                                            <span id="mpInvCountBadge" style="font-size:11.5px; font-weight:700; color:var(--text-muted);">0 items</span>
+                                            <span id="mpSecChev_inventory" class="v10-collapse-chevron collapsed" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                        </div>
+                                    </button>
+                                    <div id="mpSecBody_inventory" class="mp-sec-body collapsed">
+                                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                                            <span id="mpInvUpdatedLabel" style="font-size:11.5px; color:var(--text-muted);">Tap an item to flag <strong>⚡ Use First</strong>, or &times; to remove when used up.</span>
+                                            <button type="button" id="mpClearInvBtn" class="icon-pill-btn neutral" style="height:26px; font-size:11.5px; padding:0 9px; display:none;" onclick="mpClearScannedInventory()">Clear All</button>
+                                        </div>
+                                        <div id="mpInvPhotoAppendRow" style="display:none; margin-bottom:8px;">
+                                            <button type="button" class="mp-photo-action-btn primary-tint" style="width:100%;" onclick="mpRunInventoryScan(true)">
+                                                <span>&#10024; Scan Attached Photos &amp; Append to Inventory</span>
+                                            </button>
+                                        </div>
+                                        <div id="mpInventoryChips" class="mp-chip-group"></div>
+                                        <div style="display:flex; gap:8px; margin-top:10px;">
+                                            <input type="text" id="mpAddInvItemInput" class="mp-text-input" placeholder="Append newly acquired items (comma-separated)..." style="padding:8px 10px;"
+                                                onkeypress="if(event.key==='Enter'){ event.preventDefault(); mpAddInventoryChip(); }">
+                                            <button type="button" class="icon-pill-btn" style="height:42px; padding:0 14px; flex-shrink:0;" onclick="mpAddInventoryChip()">+ Append</button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -4526,41 +4718,57 @@
                                     </div>
                                     <div id="mpPlanTopBtns" style="display:flex; gap:7px; flex-wrap:wrap; margin-top:11px;">
                                         <button type="button" class="icon-pill-btn neutral" style="height:32px; font-size:12px;" onclick="mpShowSetupView()">&larr; Edit / New</button>
+                                        <button type="button" id="mpToggleSaveSelectBtn" class="icon-pill-btn" style="height:32px; font-size:12px;" onclick="mpToggleSaveSelectMode()">Save Meals</button>
                                         <button type="button" class="icon-pill-btn neutral" style="height:32px; font-size:12px;" onclick="mpOpenSavedPlansModal()">Saved Plans</button>
                                         <button type="button" class="icon-pill-btn neutral" style="height:32px; font-size:12px;" onclick="mpCopyPlanSummary()">Copy Plan</button>
                                         <button type="button" class="icon-pill-btn neutral" style="height:32px; font-size:12px;" onclick="window.print()">Print</button>
                                     </div>
                                 </div>
 
-                                <!-- Detected Inventory & Appliances Summary -->
-                                <div id="mpDetectedSummaryCard" class="mp-section-card" style="display:none; padding:12px 14px;"></div>
+                                <div id="mpResultToolbar" class="mp-setup-toolbar">
+                                    <span class="mp-setup-toolbar-label">Plan Sections</span>
+                                    <button type="button" id="mpResultExpandAllBtn" class="mp-expand-all-btn" onclick="mpToggleAllResultSections()">Expand All</button>
+                                </div>
 
-                                <!-- Weekly Prep Game Plan (multi-day) -->
-                                <div id="mpPrepRoadmapCard" class="mp-section-card" style="display:none; border-left:3.5px solid var(--teal);"></div>
+                                <!-- Detected Inventory & Appliances Summary (Collapsible) -->
+                                <div id="mpDetectedSummaryCard" class="mp-section-card mp-collapsible" style="display:none;"></div>
+
+                                <!-- Weekly Prep Game Plan (multi-day, Collapsible) -->
+                                <div id="mpPrepRoadmapCard" class="mp-section-card mp-collapsible" style="display:none; border-left:3.5px solid var(--teal);"></div>
 
                                 <!-- Day Tabs -->
                                 <div id="mpDayTabs" class="mp-day-tabs"></div>
 
-                                <!-- Active Day Scorecard + Meals -->
+                                <!-- Active Day Scorecard + Meals (Collapsible) -->
                                 <div id="mpDayScorecard"></div>
                                 <div id="mpDayMealsContainer"></div>
 
-                                <!-- Grocery Top-Up Checklist -->
-                                <div id="mpGroceryCard" class="mp-section-card" style="display:none;"></div>
+                                <!-- Grocery Top-Up Checklist (Collapsible) -->
+                                <div id="mpGroceryCard" class="mp-section-card mp-collapsible" style="display:none;"></div>
 
-                                <!-- Conversational Refine Bar -->
-                                <div id="mpRefineCard" class="mp-section-card">
-                                    <div class="mp-card-title-wrap" style="margin-bottom:8px;">
-                                        <h4 class="mp-card-title" style="font-size:13.5px;">Refine This Plan</h4>
-                                        <button type="button" class="emp-tip-btn" aria-label="Refine tips"
-                                            data-tip-title="Instant Follow-Up Tweaks"
-                                            data-tip="Ask Gemini to adjust the current plan without re-uploading photos — e.g., 'Make Tuesday dinner dairy-free', 'Swap eggs for Greek yogurt', or 'I also bought salmon'.">i</button>
-                                    </div>
-                                    <div style="display:flex; gap:8px; align-items:center;">
-                                        <input type="text" id="mpRefineInput" class="mp-text-input" style="padding:9px 11px;"
-                                            placeholder="e.g., Make Day 2 dinner quicker, no fish..."
-                                            onkeypress="if(event.key==='Enter'){ event.preventDefault(); mpRefineCurrentPlan(); }">
-                                        <button type="button" id="mpRefineBtn" class="icon-pill-btn" style="height:42px; padding:0 14px; flex-shrink:0;" onclick="mpRefineCurrentPlan()">Refine</button>
+                                <!-- Conversational Refine Bar (Collapsible) -->
+                                <div id="mpRefineCard" class="mp-section-card mp-collapsible">
+                                    <button type="button" class="mp-sec-head-btn" id="mpResHead_refine" onclick="mpToggleResultSection('refine')" aria-expanded="false" aria-controls="mpResBody_refine">
+                                        <div class="mp-sec-head-left">
+                                            <div class="mp-sec-title-row">
+                                                <h4 class="mp-card-title" style="font-size:13.5px;">Refine This Plan</h4>
+                                                <span class="emp-tip-btn" role="button" tabindex="0" onclick="event.stopPropagation(); mpShowTooltipForEl(this, true);" aria-label="Refine tips"
+                                                    data-tip-title="Instant Follow-Up Tweaks"
+                                                    data-tip="Ask Gemini to adjust the current plan without re-uploading photos — e.g., 'Make Tuesday dinner dairy-free', 'Swap eggs for Greek yogurt', or 'I also bought salmon'.">i</span>
+                                            </div>
+                                            <div class="mp-sec-summary">Ask Gemini to tweak meals, swap foods, or add items</div>
+                                        </div>
+                                        <div class="mp-sec-head-right">
+                                            <span id="mpResChev_refine" class="v10-collapse-chevron collapsed" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                        </div>
+                                    </button>
+                                    <div id="mpResBody_refine" class="mp-sec-body collapsed">
+                                        <div style="display:flex; gap:8px; align-items:center;">
+                                            <input type="text" id="mpRefineInput" class="mp-text-input" style="padding:9px 11px;"
+                                                placeholder="e.g., Make Day 2 dinner quicker, no fish..."
+                                                onkeypress="if(event.key==='Enter'){ event.preventDefault(); mpRefineCurrentPlan(); }">
+                                            <button type="button" id="mpRefineBtn" class="icon-pill-btn" style="height:42px; padding:0 14px; flex-shrink:0;" onclick="mpRefineCurrentPlan()">Refine</button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -4749,6 +4957,7 @@
                         <button type="button" class="chip" onclick="setV10LibCat('Vegetable', this)">Vegetable</button>
                         <button type="button" class="chip" onclick="setV10LibCat('Dairy', this)">Dairy</button>
                         <button type="button" class="chip" onclick="setV10LibCat('Grain', this)">Grain</button>
+                        <button type="button" class="chip" onclick="setV10LibCat('Meals', this)">Meals</button>
                         <button type="button" class="chip" onclick="setV10LibCat('Recipe', this)">Recipes</button>
                     </div>
 
@@ -4780,6 +4989,16 @@
             <button type="button" class="icon-pill-btn neutral" onclick="v10SelectAllMyFoods()">All</button>
             <button type="button" class="icon-pill-btn" onclick="v10BulkExportMyFoods()">Export</button>
             <button type="button" class="icon-pill-btn danger" onclick="v10BulkDeleteMyFoods()">Delete</button>
+        </div>
+    </div>
+
+    <!-- Floating Selective Save Bar for AI Meal Planner (v12.9) -->
+    <div class="bulk-bar" id="mpSaveMealsBulkBar">
+        <span id="mpSaveMealsCountLabel" style="font-size:13px; font-weight:700; white-space:nowrap;">0 selected</span>
+        <div style="display:flex; gap:7px; flex-wrap:nowrap;">
+            <button type="button" id="mpSaveSelectAllBtn" class="icon-pill-btn neutral" style="height:32px; font-size:12px;" onclick="mpSaveSelectAllToggle()">Select All</button>
+            <button type="button" class="icon-pill-btn" style="height:32px; font-size:12px; background:var(--accent); color:#ffffff;" onclick="mpConfirmSaveSelectedMeals()">Save</button>
+            <button type="button" class="icon-pill-btn neutral" style="height:32px; font-size:12px;" onclick="mpToggleSaveSelectMode(false)">Done</button>
         </div>
     </div>
 
@@ -4971,6 +5190,7 @@
                         <option value="Fruit">Fruit</option>
                         <option value="Dairy">Dairy</option>
                         <option value="Grain">Grain</option>
+                        <option value="Meals">Meals</option>
                     </select>
                 </div>
                 <div class="form-group"><label>UPC / Barcode (Optional)</label><input type="text" id="cf-upc"
@@ -5842,6 +6062,15 @@
                     <option value="Saturday">Saturday</option>
                 </select>
             </div>
+            <!-- Log Mode selector — shown when logging a saved AI Meal / Recipe with component ingredients (v12.9) -->
+            <div class="form-group" id="copyLogModeGroup" style="display:none; margin-top:12px;">
+                <label style="font-size:0.9em; font-weight:600; margin-bottom:6px; display:block;">How to Log This Meal</label>
+                <div class="segmented" id="copyLogModeSeg">
+                    <button type="button" class="seg-btn active" data-logmode="single" onclick="setCopyMealLogMode('single')">1 Single Meal</button>
+                    <button type="button" class="seg-btn" data-logmode="ingredients" onclick="setCopyMealLogMode('ingredients')">Individual Ingredients</button>
+                </div>
+                <div id="copyLogModeHint" style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">Logs 1 compact entry in your Daily Log.</div>
+            </div>
             <!-- Meal selector — shown when logging from My Foods or copying a single item -->
             <div class="form-group" id="copyMealGroup" style="display:none; margin-top:12px;">
                 <label style="font-size:0.9em; font-weight:600; margin-bottom:5px;">Meal</label>
@@ -6677,6 +6906,41 @@
         </div>
     </div>
 
+    <!-- ==================== v12.9 SAVED MEAL / RECIPE RECALL SHEET (LIVE INVENTORY CHECK) ==================== -->
+    <div id="mpMealRecallModal" class="v10-modal" onclick="if(event.target===this) mpCloseMealRecallSheet()"
+        style="display:none; position:fixed; inset:0; z-index:10055;">
+        <div style="display:flex; flex-direction:column; max-height:92dvh; overflow:hidden;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--border); flex-shrink:0;">
+                <div style="min-width:0; flex:1;">
+                    <div id="mpRecallBadges" style="display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-bottom:4px;"></div>
+                    <h3 id="mpRecallTitle" style="margin:0; font-size:17.5px; font-weight:800; line-height:1.25;">Saved Meal</h3>
+                </div>
+                <button type="button" class="icon-circle-btn" onclick="mpCloseMealRecallSheet()" aria-label="Close">&times;</button>
+            </div>
+
+            <div style="overflow-y:auto; flex:1; padding-right:2px; -webkit-overflow-scrolling:touch;">
+                <div id="mpRecallMetaPills" class="mp-meta-pills" style="margin-bottom:8px;"></div>
+                <div id="mpRecallMacroStrip" class="mp-macro-strip" style="margin-bottom:10px;"></div>
+
+                <div class="mp-setup-toolbar" style="padding-top:0;">
+                    <span class="mp-setup-toolbar-label">Meal Details</span>
+                    <button type="button" id="mpRecallExpandAllBtn" class="mp-expand-all-btn" onclick="mpToggleAllRecallSections()">Expand All</button>
+                </div>
+
+                <!-- 1. Kitchen Inventory Check (On Hand vs. Missing) -->
+                <div id="mpRecallSec_inventory" class="mp-section-card mp-collapsible" style="margin-bottom:10px;"></div>
+                <!-- 2. Ingredients -->
+                <div id="mpRecallSec_ingredients" class="mp-section-card mp-collapsible" style="margin-bottom:10px;"></div>
+                <!-- 3. Recipe Instructions & Appliance -->
+                <div id="mpRecallSec_steps" class="mp-section-card mp-collapsible" style="margin-bottom:10px;"></div>
+                <!-- 4. Dietary Plan, Restrictions & Notes -->
+                <div id="mpRecallSec_diet" class="mp-section-card mp-collapsible" style="margin-bottom:10px;"></div>
+            </div>
+
+            <div id="mpRecallFooter" style="padding-top:10px; border-top:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; flex-shrink:0;"></div>
+        </div>
+    </div>
+
     <!-- ==================== v12.0 SAVED MEAL PLANS MODAL ==================== -->
     <div id="mpSavedPlansModal" class="v10-modal" onclick="if(event.target===this) mpCloseSavedPlansModal()"
         style="display:none; position:fixed; inset:0; z-index:10060;">
@@ -6685,7 +6949,7 @@
                 <h3 style="margin:0; font-size:18px;">Saved Meal Plans</h3>
                 <button type="button" class="icon-circle-btn" onclick="mpCloseSavedPlansModal()">&times;</button>
             </div>
-            <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px 0;">Up to 5 recent text-only plans are saved locally on your device (photos are never stored).</p>
+            <p id="mpSavedPlansHint" style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px 0;">Keeping up to 10 recent unpinned plans (photos are never stored). Tap &#9733; to pin favorites or adjust the limit in Profile &rarr; Manage Storage.</p>
             <div id="mpSavedPlansList" style="max-height:55vh; overflow-y:auto;"></div>
             <button type="button" class="v10-btn neutral full" style="margin-top:12px;" onclick="mpCloseSavedPlansModal()">Close</button>
         </div>
@@ -6735,6 +6999,17 @@
                 <button onclick="deleteOldHistory(12)"
                     style="background:#ef4444; color:white; padding:10px; border-radius:6px; border:none; cursor:pointer; font-weight:bold;">Delete
                     logs older than 1 year</button>
+                <div style="background:var(--surface-subtle, #f3f4f6); border:1px solid var(--border, #e5e7eb); border-radius:10px; padding:10px 12px; margin-top:4px;">
+                    <label for="mpMaxSavedPlansSelect" style="display:block; font-size:12.5px; font-weight:700; color:var(--text-primary, #1f2937); margin-bottom:5px;">Max Auto-Saved AI Meal Plans</label>
+                    <select id="mpMaxSavedPlansSelect" onchange="mpUpdateMaxSavedPlans(this.value)" style="width:100%; padding:9px 10px; border-radius:8px; font-size:14px;">
+                        <option value="5">5 recent plans</option>
+                        <option value="10">10 recent plans (Default)</option>
+                        <option value="15">15 recent plans</option>
+                        <option value="25">25 recent plans</option>
+                        <option value="0">Unlimited (delete manually)</option>
+                    </select>
+                    <div style="font-size:11.5px; color:var(--text-muted, #6b7280); margin-top:5px;">Text-only (~6–20 KB each). Pinned (&#9733;) plans are always protected from auto-trim.</div>
+                </div>
                 <button onclick="mpClearSavedPlansStorage()"
                     style="background:#6366f1; color:white; padding:10px; border-radius:6px; border:none; cursor:pointer; font-weight:bold;">Clear
                     Saved AI Meal Plans (<span id="mpStoragePlanCount">0</span>)</button>
@@ -7187,7 +7462,11 @@
                     servings: 1,
                     aiTier: 'fast',
                     activePlanId: null,
-                    savedPlans: []
+                    savedPlans: [],
+                    maxSavedPlans: 10,
+                    currentInventory: [],
+                    currentInventoryUpdatedAt: null,
+                    preferredMealLogMode: 'single'
                 };
             }
             // Migration 14 (v12.0): Normalize legacy points/reserve keys into clean EMP keys (lossless)
@@ -8273,6 +8552,10 @@
             const validGroups = ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'];
             if (validGroups.includes(food.foodCategory)) {
                 return food.foodCategory;
+            }
+            // Saved composite Meals & Recipes should not mis-match a single ingredient keyword in their title
+            if (food.foodCategory === 'Meals' || food.brandOwner === 'AI Meal' || food.brandOwner === 'Recipe') {
+                return 'Other';
             }
 
             if (cat.includes('vegetable') || desc.includes('broccoli') || desc.includes('green bean')) return 'Vegetable';
@@ -10709,6 +10992,32 @@
                     return;
                 }
                 var conv = computeUnitConversion(amtVal, selUnit, sSize, sSize);
+                if (window.currentCopyLogMode === 'ingredients' && window.currentCopyLinkedRecipe && Array.isArray(window.currentCopyLinkedRecipe.ingredients) && window.currentCopyLinkedRecipe.ingredients.length > 0) {
+                    var recObj = window.currentCopyLinkedRecipe;
+                    var recServ = parseFloat(recObj.servings) || 1;
+                    var servScale = (conv.foodGroupAmount > 0 ? conv.foodGroupAmount : amtVal) / recServ;
+                    var iCal = 0, iPro = 0, iFat = 0, iCarb = 0, iFib = 0;
+                    var fgSet = [];
+                    var validG = ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'];
+                    recObj.ingredients.forEach(function (ing) {
+                        var n = ing.nutrients || {};
+                        iCal += (parseFloat(n.calories) || 0) * servScale;
+                        iPro += (parseFloat(n.protein) || 0) * servScale;
+                        iFat += (parseFloat(n.fat) || 0) * servScale;
+                        iCarb += (parseFloat(n.carbs) || 0) * servScale;
+                        iFib += (parseFloat(n.fiber) || 0) * servScale;
+                        var cat = (ing.category || (ing.food && ing.food.foodCategory) || 'Other');
+                        if (validG.indexOf(cat) === -1 && ing.food && typeof guessCategory === 'function') cat = guessCategory(ing.food);
+                        if (validG.indexOf(cat) !== -1 && fgSet.indexOf(cat) === -1) fgSet.push(cat);
+                    });
+                    var iPts = calculateEmpPoints(iCal, iFat, iFib);
+                    prevEl.style.display = 'block';
+                    prevEl.innerHTML =
+                        '<div style="color:var(--text-muted); font-size:11.5px; margin-bottom:3px;">Logs <strong>' + recObj.ingredients.length + ' individual items</strong>' +
+                        (fgSet.length ? (' &middot; Food Groups: <strong>' + escapeHtml(fgSet.join(', ')) + '</strong>') : '') + '</div>' +
+                        '<div><strong>' + Math.round(iCal) + ' kcal</strong> &middot; P ' + iPro.toFixed(1) + 'g &middot; C ' + iCarb.toFixed(1) + 'g &middot; F ' + iFat.toFixed(1) + 'g &middot; <strong style="color:var(--purple);">' + iPts.toFixed(1) + ' EMP</strong></div>';
+                    return;
+                }
                 var mult = conv.grams / 100;
                 var nut = getAllNutrients(food);
                 var pCal = (nut.calories || 0) * mult;
@@ -10723,6 +11032,40 @@
                 prevEl.innerHTML =
                     '<div style="color:var(--text-muted); font-size:11.5px; margin-bottom:3px;">1 serving = ' + householdTxt + Math.round(sSize) + 'g (' + sOz + ' oz) &middot; ' + grpLabel + '</div>' +
                     '<div><strong>' + Math.round(pCal) + ' kcal</strong> &middot; P ' + pPro.toFixed(1) + 'g &middot; C ' + pCarb.toFixed(1) + 'g &middot; F ' + pFat.toFixed(1) + 'g &middot; <strong style="color:var(--purple);">' + pPts.toFixed(1) + ' EMP</strong></div>';
+            } else if (window.currentCopyLinkedRecipe && currentMyFoodCopyIndex < 0 && currentCopyIndex < 0) {
+                var recOnly = window.currentCopyLinkedRecipe;
+                var rServ = parseFloat(recOnly.servings) || 1;
+                var totG = (recOnly.ingredients || []).reduce(function (a, it) { return a + (parseFloat(it.grams) || 0); }, 0) || 250;
+                var perG = totG / rServ;
+                if (isNaN(amtVal) || amtVal <= 0) {
+                    prevEl.style.display = 'block';
+                    prevEl.innerHTML = '<em>Enter a positive serving amount.</em>';
+                    return;
+                }
+                var rConv = computeUnitConversion(amtVal, selUnit, perG, perG);
+                var rScale = (rConv.foodGroupAmount > 0 ? rConv.foodGroupAmount : amtVal) / rServ;
+                var rCal = 0, rPro = 0, rFat = 0, rCarb = 0, rFib = 0;
+                var rFg = [];
+                var vGrps = ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'];
+                (recOnly.ingredients || []).forEach(function (ing) {
+                    var n = ing.nutrients || {};
+                    rCal += (parseFloat(n.calories) || 0) * rScale;
+                    rPro += (parseFloat(n.protein) || 0) * rScale;
+                    rFat += (parseFloat(n.fat) || 0) * rScale;
+                    rCarb += (parseFloat(n.carbs) || 0) * rScale;
+                    rFib += (parseFloat(n.fiber) || 0) * rScale;
+                    var cat = (ing.category || (ing.food && ing.food.foodCategory) || 'Other');
+                    if (vGrps.indexOf(cat) === -1 && ing.food && typeof guessCategory === 'function') cat = guessCategory(ing.food);
+                    if (vGrps.indexOf(cat) !== -1 && rFg.indexOf(cat) === -1) rFg.push(cat);
+                });
+                var rPts = calculateEmpPoints(rCal, rFat, rFib);
+                var rMeta = (window.currentCopyLogMode === 'ingredients')
+                    ? ('Logs <strong>' + (recOnly.ingredients || []).length + ' individual items</strong>' + (rFg.length ? (' &middot; Food Groups: <strong>' + escapeHtml(rFg.join(', ')) + '</strong>') : ''))
+                    : ('1 serving (~' + Math.round(perG) + 'g) &middot; ' + (selGrp === 'Other' ? 'Not counted in Food Groups' : (selGrp + ' (+' + rConv.foodGroupAmount.toFixed(2).replace(/\.?0+$/, '') + ')')));
+                prevEl.style.display = 'block';
+                prevEl.innerHTML =
+                    '<div style="color:var(--text-muted); font-size:11.5px; margin-bottom:3px;">' + rMeta + '</div>' +
+                    '<div><strong>' + Math.round(rCal) + ' kcal</strong> &middot; P ' + rPro.toFixed(1) + 'g &middot; C ' + rCarb.toFixed(1) + 'g &middot; F ' + rFat.toFixed(1) + 'g &middot; <strong style="color:var(--purple);">' + rPts.toFixed(1) + ' EMP</strong></div>';
             } else if (currentCopyIndex >= 0 && state.log && state.log[currentCopyIndex]) {
                 var item = state.log[currentCopyIndex];
                 var iSize = parseFloat(item.servingSize) || 100;
@@ -10752,10 +11095,37 @@
             }
         }
 
+        function setCopyMealLogMode(mode) {
+            window.currentCopyLogMode = (mode === 'ingredients') ? 'ingredients' : 'single';
+            if (typeof ensureV12DataDefaults === 'function') {
+                ensureV12DataDefaults();
+                appData.mealPlanner.preferredMealLogMode = window.currentCopyLogMode;
+                saveData();
+            }
+            document.querySelectorAll('#copyLogModeSeg .seg-btn').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-logmode') === window.currentCopyLogMode);
+            });
+            var hintEl = document.getElementById('copyLogModeHint');
+            if (hintEl) {
+                hintEl.textContent = (window.currentCopyLogMode === 'ingredients')
+                    ? 'Logs each ingredient separately so all EatMyPyramid Food Groups credit automatically.'
+                    : 'Logs 1 compact entry in your Daily Log.';
+            }
+            var fgWrap = document.getElementById('copyFoodGroupGroup');
+            if (fgWrap) {
+                fgWrap.style.display = (window.currentCopyLogMode === 'ingredients' && window.currentCopyLinkedRecipe) ? 'none' : 'block';
+            }
+            updateCopyToDayPreview();
+        }
+
         function showCopyToDayModal(index) {
             currentCopyIndex = index;
             currentMyFoodCopyIndex = -1;
+            window.currentCopyLinkedRecipe = null;
+            window.currentCopyLogMode = 'single';
             window.isCopyingMultipleSelectedItems = false;
+            var modeWrap = document.getElementById('copyLogModeGroup');
+            if (modeWrap) modeWrap.style.display = 'none';
 
             const activeDayEl = document.getElementById('daySelect');
             if (activeDayEl && activeDayEl.value) {
@@ -10803,13 +11173,24 @@
             }
 
             const food = (appData && appData.myFoods) ? appData.myFoods[index] : null;
+            const linkedRec = (food && typeof mpFindLinkedRecipeForFood === 'function') ? mpFindLinkedRecipeForFood(food) : null;
+            window.currentCopyLinkedRecipe = (linkedRec && Array.isArray(linkedRec.ingredients) && linkedRec.ingredients.length > 0) ? linkedRec : null;
+
             const amtEl = document.getElementById('copyAmountInput');
             const unitEl = document.getElementById('copyUnitSelect');
             const grpEl = document.getElementById('copyFoodGroupSelect');
+            const mealEl = document.getElementById('copyMealSelect');
+            const modeWrap = document.getElementById('copyLogModeGroup');
             const validGroups = ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'];
 
             if (amtEl) amtEl.value = 1;
             if (unitEl) populateUnitDropdown(unitEl, 'servings');
+            if (mealEl && window.currentCopyLinkedRecipe && window.currentCopyLinkedRecipe.slot) {
+                var validSlots = ['Breakfast', 'Lunch', 'Dinner', 'Discretionary', 'Other'];
+                if (validSlots.indexOf(window.currentCopyLinkedRecipe.slot) !== -1) {
+                    mealEl.value = window.currentCopyLinkedRecipe.slot;
+                }
+            }
             if (grpEl) {
                 var detectedCat = (food && food.foodCategory) ? food.foodCategory : '';
                 if (!validGroups.includes(detectedCat) && food && typeof getFoodCategory === 'function') {
@@ -10821,8 +11202,27 @@
 
             document.getElementById('copyMealGroup').style.display = 'block';
             document.getElementById('copyAmountGroup').style.display = 'block';
-            document.getElementById('copyFoodGroupGroup').style.display = 'block';
-            document.getElementById('copyToDayTitle').textContent = 'Log Food to Day';
+            if (window.currentCopyLinkedRecipe && modeWrap) {
+                modeWrap.style.display = 'block';
+                var prefMode = (appData.mealPlanner && appData.mealPlanner.preferredMealLogMode) || 'single';
+                window.currentCopyLogMode = (prefMode === 'ingredients') ? 'ingredients' : 'single';
+                document.querySelectorAll('#copyLogModeSeg .seg-btn').forEach(function (b) {
+                    b.classList.toggle('active', b.getAttribute('data-logmode') === window.currentCopyLogMode);
+                });
+                var hintEl = document.getElementById('copyLogModeHint');
+                if (hintEl) {
+                    hintEl.textContent = (window.currentCopyLogMode === 'ingredients')
+                        ? 'Logs each ingredient separately so all EatMyPyramid Food Groups credit automatically.'
+                        : 'Logs 1 compact entry in your Daily Log.';
+                }
+                document.getElementById('copyFoodGroupGroup').style.display = (window.currentCopyLogMode === 'ingredients') ? 'none' : 'block';
+                document.getElementById('copyToDayTitle').textContent = 'Log Saved Meal';
+            } else {
+                if (modeWrap) modeWrap.style.display = 'none';
+                window.currentCopyLogMode = 'single';
+                document.getElementById('copyFoodGroupGroup').style.display = 'block';
+                document.getElementById('copyToDayTitle').textContent = 'Log Food to Day';
+            }
             document.getElementById('copyToDayDesc').textContent = (food && food.description)
                 ? food.description
                 : 'Choose day, meal, amount, and food group:';
@@ -10834,6 +11234,8 @@
             document.getElementById('copyToDayModal').style.display = 'none';
             currentCopyIndex = -1;
             currentMyFoodCopyIndex = -1;
+            window.currentCopyLinkedRecipe = null;
+            window.currentCopyLogMode = 'single';
             window.isCopyingMultipleSelectedItems = false;
         }
 
@@ -10850,10 +11252,10 @@
             const targetLog = appData.history[targetDay].log;
             const trackedGroups = ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'];
 
-            if (currentMyFoodCopyIndex >= 0) {
-                // ---- PATH A: Log from My Foods / Recent / Restaurants with chosen amount, unit, meal & food group ----
-                const food = appData.myFoods[currentMyFoodCopyIndex];
-                if (!food) { closeCopyToDayModal(); return; }
+            if (currentMyFoodCopyIndex >= 0 || (window.currentCopyLinkedRecipe && currentCopyIndex < 0)) {
+                const food = (currentMyFoodCopyIndex >= 0 && appData.myFoods) ? appData.myFoods[currentMyFoodCopyIndex] : null;
+                const linkedRec = window.currentCopyLinkedRecipe || null;
+                if (!food && !linkedRec) { closeCopyToDayModal(); return; }
 
                 const amtVal = parseFloat(document.getElementById('copyAmountInput').value);
                 if (isNaN(amtVal) || amtVal <= 0) {
@@ -10862,15 +11264,125 @@
                 const selUnit = document.getElementById('copyUnitSelect').value || 'servings';
                 const category = document.getElementById('copyFoodGroupSelect').value || 'Other';
                 const meal = document.getElementById('copyMealSelect').value;
-                const nut = getAllNutrients(food);
-                const servingSize = parseFloat(food.servingSize) || 100;
+
+                // ---- PATH A-INDIVIDUAL: Log component ingredients of a saved AI Meal / Recipe ----
+                if (window.currentCopyLogMode === 'ingredients' && linkedRec && Array.isArray(linkedRec.ingredients) && linkedRec.ingredients.length > 0) {
+                    var recServ = parseFloat(linkedRec.servings) || 1;
+                    var totalRecGrams = linkedRec.ingredients.reduce(function (a, it) { return a + (parseFloat(it.grams) || 0); }, 0) || 250;
+                    var baseServingSize = food ? (parseFloat(food.servingSize) || (totalRecGrams / recServ)) : (totalRecGrams / recServ);
+                    var rConv = computeUnitConversion(amtVal, selUnit, baseServingSize, baseServingSize);
+                    var servMultiplier = (rConv.foodGroupAmount > 0 ? rConv.foodGroupAmount : amtVal) / recServ;
+                    var loggedCount = 0;
+
+                    linkedRec.ingredients.forEach(function (ing) {
+                        var rawAmt = (parseFloat(ing.amount) || 1) * servMultiplier;
+                        var grams = Math.max(1, (parseFloat(ing.grams) || 100) * servMultiplier);
+                        var n = ing.nutrients || {};
+                        var cal = Math.max(0, (parseFloat(n.calories) || 0) * servMultiplier);
+                        var pro = Math.max(0, (parseFloat(n.protein) || 0) * servMultiplier);
+                        var fat = Math.max(0, (parseFloat(n.fat) || 0) * servMultiplier);
+                        var carb = Math.max(0, (parseFloat(n.carbs) || 0) * servMultiplier);
+                        var fib = Math.max(0, (parseFloat(n.fiber) || 0) * servMultiplier);
+                        var cat = ing.category || (ing.food && ing.food.foodCategory) || 'Other';
+                        if (trackedGroups.indexOf(cat) === -1 && ing.food && typeof guessCategory === 'function') {
+                            cat = guessCategory(ing.food);
+                        }
+                        if (trackedGroups.indexOf(cat) === -1) cat = 'Other';
+                        var fgAmt = (cat === 'Other') ? 0 : (Math.round(servMultiplier * 100) / 100);
+                        var safeAmt = Math.max(0.01, Math.round(rawAmt * 100) / 100);
+
+                        var logItem = {
+                            name: (ing.food && ing.food.description) || ing.name || linkedRec.name || 'Meal Ingredient',
+                            upc: (ing.food && ing.food.upc) || null,
+                            source: linkedRec.source || 'Saved Meal',
+                            amount: safeAmt,
+                            unit: ing.unit || 'serving',
+                            category: cat,
+                            servingSize: grams,
+                            gramsPerUnit: grams / safeAmt,
+                            foodGroupAmount: fgAmt,
+                            calories: cal,
+                            protein: pro,
+                            fat: fat,
+                            carbs: carb,
+                            fiber: fib,
+                            empPoints: calculateEmpPoints(cal, fat, fib),
+                            meal: meal,
+                            calsPerUnit: cal / safeAmt,
+                            protPerUnit: pro / safeAmt,
+                            fatPerUnit: fat / safeAmt,
+                            carbsPerUnit: carb / safeAmt,
+                            fibPerUnit: fib / safeAmt
+                        };
+                        targetLog.push(logItem);
+                        targetCurrent.Calories = (targetCurrent.Calories || 0) + cal;
+                        targetCurrent.Protein = (targetCurrent.Protein || 0) + pro;
+                        targetCurrent.Fat = (targetCurrent.Fat || 0) + fat;
+                        targetCurrent.Carbs = (targetCurrent.Carbs || 0) + carb;
+                        if (cat !== 'Other') {
+                            if (targetCurrent[cat] === undefined) targetCurrent[cat] = 0;
+                            targetCurrent[cat] += fgAmt;
+                        }
+                        loggedCount++;
+                    });
+
+                    saveData();
+                    const curDayA = document.getElementById('daySelect').value;
+                    if (curDayA === targetDay) {
+                        state.current = appData.history[targetDay].current;
+                        state.log = appData.history[targetDay].log;
+                        renderLog();
+                        renderBarometers();
+                        if (typeof checkDailyThresholdAlerts === 'function') checkDailyThresholdAlerts(targetDay);
+                    }
+                    if (typeof renderRecentFoodsQuickList === 'function') renderRecentFoodsQuickList();
+                    if (typeof showToast === 'function') {
+                        showToast('Logged ' + loggedCount + ' ingredients to ' + targetDay + ' (' + (meal === 'Discretionary' ? 'Snacks' : meal) + ')');
+                    }
+                    closeCopyToDayModal();
+                    return;
+                }
+
+                // ---- PATH A-SINGLE: Log 1 compact entry (My Foods item OR 1-serving Recipe summary) ----
+                var effectiveFood = food;
+                if (!effectiveFood && linkedRec) {
+                    var rServS = parseFloat(linkedRec.servings) || 1;
+                    var tCal = 0, tPro = 0, tFat = 0, tCarb = 0, tFib = 0, tG = 0;
+                    (linkedRec.ingredients || []).forEach(function (ing) {
+                        var n = ing.nutrients || {};
+                        tCal += parseFloat(n.calories) || 0;
+                        tPro += parseFloat(n.protein) || 0;
+                        tFat += parseFloat(n.fat) || 0;
+                        tCarb += parseFloat(n.carbs) || 0;
+                        tFib += parseFloat(n.fiber) || 0;
+                        tG += parseFloat(ing.grams) || 0;
+                    });
+                    var psG = Math.max(1, (tG || 250) / rServS);
+                    var d100 = 100 / psG;
+                    effectiveFood = {
+                        description: linkedRec.name || 'Saved Recipe',
+                        upc: '',
+                        source: linkedRec.source || 'Recipe',
+                        servingSize: psG,
+                        foodNutrients: [
+                            { nutrientId: 1008, value: (tCal / rServS) * d100 },
+                            { nutrientId: 1003, value: (tPro / rServS) * d100 },
+                            { nutrientId: 1004, value: (tFat / rServS) * d100 },
+                            { nutrientId: 1005, value: (tCarb / rServS) * d100 },
+                            { nutrientId: 1079, value: (tFib / rServS) * d100 }
+                        ]
+                    };
+                }
+
+                const nut = getAllNutrients(effectiveFood);
+                const servingSize = parseFloat(effectiveFood.servingSize) || 100;
                 const conv = computeUnitConversion(amtVal, selUnit, servingSize, servingSize);
                 const multiplier = conv.grams / 100; // nutrients stored per 100g
 
                 const item = {
-                    name: food.description,
-                    upc: food.upc || null,
-                    source: food.source || 'My Foods',
+                    name: effectiveFood.description,
+                    upc: effectiveFood.upc || null,
+                    source: effectiveFood.source || 'My Foods',
                     amount: amtVal,
                     unit: conv.unit,
                     category: category,
@@ -11676,7 +12188,7 @@
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.8',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.9',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -13502,6 +14014,7 @@
         function showRecipeModal() {
             document.getElementById('recipeModal').style.display = 'flex';
             currentRecipeIngredients = [];
+            window._editingRecipeRichMeta = null;
             document.getElementById('recipeName').value = '';
             document.getElementById('recipeServings').value = '4';
             document.getElementById('recipeSearchInput').value = '';
@@ -13522,6 +14035,7 @@
             document.getElementById('recipeModal').style.display = 'none';
             currentRecipeIngredients = [];
             currentRecipeSearchResults = [];
+            window._editingRecipeRichMeta = null;
         }
 
         async function searchRecipeIngredients() {
@@ -13885,6 +14399,25 @@
         function recallRecipe(index) {
             const recipe = appData.myRecipes[index];
             if (!recipe) return;
+
+            // Preserve rich AI Meal metadata (steps, appliance notes, dietary restrictions, chef tips) across edits
+            window._editingRecipeRichMeta = {
+                source: recipe.source || null,
+                slot: recipe.slot || null,
+                planTitle: recipe.planTitle || null,
+                savedAt: recipe.savedAt || null,
+                prepMinutes: recipe.prepMinutes,
+                cookMinutes: recipe.cookMinutes,
+                cleanupNote: recipe.cleanupNote || '',
+                applianceUsed: recipe.applianceUsed || '',
+                applianceSettings: recipe.applianceSettings || '',
+                applianceNotes: recipe.applianceNotes || '',
+                steps: Array.isArray(recipe.steps) ? recipe.steps.slice() : [],
+                chefTip: recipe.chefTip || '',
+                whyItWorks: recipe.whyItWorks || '',
+                substitutionTip: recipe.substitutionTip || '',
+                dietaryMeta: recipe.dietaryMeta ? JSON.parse(JSON.stringify(recipe.dietaryMeta)) : null
+            };
 
             // Load into builder
             document.getElementById('recipeName').value = recipe.name;
@@ -15374,6 +15907,12 @@
             if (mpPlanCntEl) {
                 mpPlanCntEl.textContent = String((appData.mealPlanner && Array.isArray(appData.mealPlanner.savedPlans)) ? appData.mealPlanner.savedPlans.length : 0);
             }
+            const mpMaxSel = document.getElementById('mpMaxSavedPlansSelect');
+            if (mpMaxSel) {
+                if (typeof ensureV12DataDefaults === 'function') ensureV12DataDefaults();
+                var curMax = (appData.mealPlanner && appData.mealPlanner.maxSavedPlans !== undefined) ? parseInt(appData.mealPlanner.maxSavedPlans, 10) : 10;
+                mpMaxSel.value = isNaN(curMax) ? '10' : String(curMax);
+            }
             document.getElementById('manageStorageModal').style.display = 'flex';
         }
 
@@ -16459,6 +16998,7 @@
 
             renderV10Header();
             syncV10HeaderDate();
+            if (typeof mpUpdateSaveMealsBulkBar === 'function') mpUpdateSaveMealsBulkBar();
             window.scrollTo(0, 0);
         }
 
@@ -17305,7 +17845,9 @@
             appData.myFoods.forEach(function(food, index) {
                 if (food.foodCategory === 'Restaurant') return;
                 if (v10State.libCategory !== 'All') {
-                    if (v10State.libCategory === 'Recipe') {
+                    if (v10State.libCategory === 'Meals') {
+                        if (food.foodCategory !== 'Meals' && food.brandOwner !== 'AI Meal') return;
+                    } else if (v10State.libCategory === 'Recipe') {
                         if (food.brandOwner !== 'Recipe') return;
                     } else if ((food.foodCategory || 'Other') !== v10State.libCategory) {
                         return;
@@ -17331,7 +17873,7 @@
                     ? ''
                     : '<button type="button" class="lib-quick-add" title="Log to Day" onclick="event.stopPropagation(); copyMyFoodToDay(' + index + ')">+</button>';
 
-                html += '<div class="lib-row" onclick="' + (v10State.libSelectMode ? 'var c=this.querySelector(\'.lib-check\'); if(c){c.checked=!c.checked; toggleV10LibItemCheck(' + index + ', c.checked);}' : 'showCustomFoodModal(' + index + ')') + '">' +
+                html += '<div class="lib-row" onclick="' + (v10State.libSelectMode ? 'var c=this.querySelector(\'.lib-check\'); if(c){c.checked=!c.checked; toggleV10LibItemCheck(' + index + ', c.checked);}' : 'mpHandleMyFoodRowTap(' + index + ')') + '">' +
                     leftCtrl +
                     '<div class="log-main">' +
                         '<div class="log-name">' + escapeHtml(food.description) + (food.brandOwner ? ' <span style="font-weight:500; color:var(--text-muted); font-size:13px;">(' + escapeHtml(food.brandOwner) + ')</span>' : '') + '</div>' +
@@ -17368,12 +17910,29 @@
                 });
                 var pCal = Math.round(tCal / serv);
                 var pPts = calculateEmpPoints(tCal / serv, tFat / serv, tFib / serv);
-                html += '<div class="lib-row" onclick="openV10StoredRecipe(' + index + ')">' +
+                var badgesHtml = '';
+                if (recipe.source === 'AI Meal') {
+                    badgesHtml += ' <span class="mp-saved-badge" style="font-size:10px; padding:2px 6px;">' + escapeHtml(recipe.slot === 'Discretionary' ? 'Snack' : (recipe.slot || 'AI Meal')) + '</span>';
+                }
+                if (typeof mpMatchRecipeAgainstInventory === 'function' && appData.mealPlanner && Array.isArray(appData.mealPlanner.currentInventory) && appData.mealPlanner.currentInventory.length > 0) {
+                    var invStat = mpMatchRecipeAgainstInventory(recipe);
+                    if (invStat.totalNonPantry > 0) {
+                        var invCls = invStat.missing.length === 0 ? 'mp-inv-pill-ok' : 'mp-inv-pill-miss';
+                        var invTxt = invStat.missing.length === 0
+                            ? ('&#10003; ' + invStat.onHand.length + '/' + invStat.totalNonPantry + ' on hand')
+                            : (invStat.onHand.length + '/' + invStat.totalNonPantry + ' on hand');
+                        badgesHtml += ' <span class="' + invCls + '" style="font-size:10px; padding:2px 6px;">' + invTxt + '</span>';
+                    }
+                }
+                html += '<div class="lib-row" onclick="mpOpenMealRecallSheet(' + index + ')">' +
                     '<div class="log-main">' +
-                        '<div class="log-name">' + escapeHtml(recipe.name) + '</div>' +
+                        '<div class="log-name">' + escapeHtml(recipe.name) + badgesHtml + '</div>' +
                         '<div class="log-meta">' + (recipe.ingredients ? recipe.ingredients.length : 0) + ' ingredients &middot; Serves ' + serv + ' &middot; ' + pCal + ' cal &middot; ' + pPts.toFixed(1) + ' pts/serv</div>' +
                     '</div>' +
-                    '<button type="button" class="icon-pill-btn danger" style="height:30px; font-size:12px;" onclick="event.stopPropagation(); deleteStoredRecipe(' + index + '); renderLibraryRecipesList();">Delete</button>' +
+                    '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                        '<button type="button" class="lib-quick-add" title="Log Meal" onclick="event.stopPropagation(); mpOpenLogForRecipe(' + index + ')">+</button>' +
+                        '<button type="button" class="icon-pill-btn danger" style="height:30px; font-size:12px;" onclick="event.stopPropagation(); deleteStoredRecipe(' + index + '); renderLibraryRecipesList();">Delete</button>' +
+                    '</div>' +
                 '</div>';
             });
             listDiv.innerHTML = html;
@@ -17423,14 +17982,28 @@
             if (!numServings || numServings <= 0) return alert('Please enter a valid number of servings (> 0).');
             if (!currentRecipeIngredients || currentRecipeIngredients.length === 0) return alert('Please add at least one ingredient.');
 
+            var richMeta = window._editingRecipeRichMeta || null;
             var storedRecipe = {
                 name: name,
                 servings: numServings,
                 ingredients: JSON.parse(JSON.stringify(currentRecipeIngredients))
             };
+            if (richMeta) {
+                Object.keys(richMeta).forEach(function (k) {
+                    if (richMeta[k] !== undefined && richMeta[k] !== null) {
+                        storedRecipe[k] = richMeta[k];
+                    }
+                });
+            }
             if (!appData.myRecipes) appData.myRecipes = [];
             var existingIdx = appData.myRecipes.findIndex(function(r) { return String(r.name || '').toLowerCase() === name.toLowerCase(); });
             if (existingIdx >= 0) {
+                if (!richMeta) {
+                    var prevRec = appData.myRecipes[existingIdx];
+                    ['source', 'slot', 'planTitle', 'savedAt', 'prepMinutes', 'cookMinutes', 'cleanupNote', 'applianceUsed', 'applianceSettings', 'applianceNotes', 'steps', 'chefTip', 'whyItWorks', 'substitutionTip', 'dietaryMeta'].forEach(function (k) {
+                        if (prevRec && prevRec[k] !== undefined) storedRecipe[k] = prevRec[k];
+                    });
+                }
                 appData.myRecipes[existingIdx] = storedRecipe;
             } else {
                 appData.myRecipes.push(storedRecipe);
@@ -17451,10 +18024,12 @@
                 });
                 var perServGrams = totalGrams / numServings;
                 var density = perServGrams > 0 ? (100 / perServGrams) : 1;
+                var isAiMeal = storedRecipe.source === 'AI Meal';
                 var newRecipeFood = {
                     description: name,
-                    brandOwner: 'Recipe',
-                    foodCategory: 'Other',
+                    brandOwner: isAiMeal ? 'AI Meal' : 'Recipe',
+                    foodCategory: isAiMeal ? 'Meals' : 'Other',
+                    linkedRecipeName: name,
                     servingSize: Math.max(perServGrams, 1),
                     householdServingFullText: '1 serving (~' + perServGrams.toFixed(0) + 'g)',
                     upc: '',
@@ -18871,6 +19446,14 @@
             if (!mp.aiTier) mp.aiTier = 'fast';
             if (!Array.isArray(mp.savedPlans)) mp.savedPlans = [];
             if (mp.activePlanId === undefined) mp.activePlanId = null;
+            if (mp.maxSavedPlans === undefined || mp.maxSavedPlans === null || isNaN(parseInt(mp.maxSavedPlans, 10))) {
+                mp.maxSavedPlans = 10;
+            } else {
+                mp.maxSavedPlans = Math.max(0, parseInt(mp.maxSavedPlans, 10));
+            }
+            if (!Array.isArray(mp.currentInventory)) mp.currentInventory = [];
+            if (mp.currentInventoryUpdatedAt === undefined) mp.currentInventoryUpdatedAt = null;
+            if (!mp.preferredMealLogMode) mp.preferredMealLogMode = 'single';
         }
 
         // ---- Live Gemini Model Discovery & Semantic Auto-Ranking ----
@@ -19448,13 +20031,19 @@
         var mpRuntime = {
             foodPhotos: [],        // [{ id, dataUrl, base64, mimeType, tag }]
             appliancePhotos: [],   // [{ id, dataUrl, base64, mimeType }]
-            scannedInventory: [],  // [{ name, qty, useFirst, source }]
+            scannedInventory: [],  // Legacy mirror; persisted source of truth is appData.mealPlanner.currentInventory
             selectedDayIdx: 0,
             activeDropdown: null,  // 'diet' | 'priority' | null
             logModalRef: null,     // { dayIdx, mealIdx }
             isGenerating: false,
             activeTipTrigger: null,
-            activeTipPinned: false
+            activeTipPinned: false,
+            resultOpenSections: { detected: false, prep: false, scorecard: false, grocery: false, refine: false },
+            openMealCards: {},     // keyed by planId + '_' + dayIdx + '_' + mealIdx -> boolean
+            saveSelectMode: false,
+            selectedMealsToSave: {}, // keyed by dayIdx + '_' + mealIdx -> boolean
+            recallRef: null,       // { recipeIdx, myFoodIdx }
+            recallOpenSections: { inventory: false, ingredients: false, steps: false, diet: false }
         };
 
         var MP_PHOTO_TAGS = ['Fridge', 'Crisper', 'Freezer', 'Pantry', 'Counter'];
@@ -19604,6 +20193,7 @@
                     mpUpdateResumeBanner();
                 }
             }
+            if (typeof mpUpdateSaveMealsBulkBar === 'function') mpUpdateSaveMealsBulkBar();
             window.scrollTo(0, 0);
         }
 
@@ -19677,20 +20267,27 @@
         function mpShowSetupView() {
             var keyBanner = document.getElementById('mpApiKeyBanner');
             if (keyBanner) keyBanner.style.display = appData.geminiApiKey ? 'none' : 'flex';
+            mpRuntime.saveSelectMode = false;
+            mpRuntime.selectedMealsToSave = {};
             document.getElementById('mpResultPane').style.display = 'none';
             document.getElementById('mpLoadingPane').style.display = 'none';
             document.getElementById('mpSetupPane').style.display = 'block';
+            mpRenderAllSetupUi();
             mpUpdateResumeBanner();
+            if (typeof mpUpdateSaveMealsBulkBar === 'function') mpUpdateSaveMealsBulkBar();
             window.scrollTo(0, 0);
         }
 
-        function mpShowResultView() {
+        function mpShowResultView(preserveCollapseState) {
             var keyBanner = document.getElementById('mpApiKeyBanner');
             if (keyBanner) keyBanner.style.display = appData.geminiApiKey ? 'none' : 'flex';
             var plan = mpGetActivePlan();
             if (!plan) {
                 mpShowSetupView();
                 return;
+            }
+            if (!preserveCollapseState && typeof mpResetResultCollapseState === 'function') {
+                mpResetResultCollapseState();
             }
             document.getElementById('mpSetupPane').style.display = 'none';
             document.getElementById('mpLoadingPane').style.display = 'none';
@@ -19836,6 +20433,11 @@
                     '</div>';
                 }).join('');
             }
+            var appendPhotoRow = document.getElementById('mpInvPhotoAppendRow');
+            if (appendPhotoRow) {
+                appendPhotoRow.style.display = (mpRuntime.foodPhotos.length > 0 || mpRuntime.appliancePhotos.length > 0) ? 'block' : 'none';
+            }
+            if (typeof mpUpdateGenerateButtonLabel === 'function') mpUpdateGenerateButtonLabel();
             if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
@@ -19956,20 +20558,24 @@
 
         // ==================== DIETARY & PRIORITY CHECKBOX DROPDOWNS ====================
 
-        // ==================== v12.3 COLLAPSIBLE MEAL PLANNER SECTIONS & LIVE SUMMARIES ====================
-        var MP_SECTION_KEYS = ['foods', 'appliances', 'scope', 'diet', 'priorities', 'finetune'];
+        // ==================== v12.3/v12.9 COLLAPSIBLE MEAL PLANNER SECTIONS & LIVE SUMMARIES ====================
+        var MP_SECTION_KEYS = ['foods', 'inventory', 'appliances', 'scope', 'diet', 'priorities', 'finetune'];
 
         function mpEnsureSectionState() {
             if (!mpRuntime.openSections || typeof mpRuntime.openSections !== 'object') {
-                // Smart iPhone 14+ default: Section 1 open (changes each run); saved Sections 2–6 tucked cleanly
+                // Smart iPhone 15+ default: Section 1 open (changes each run); Current Inventory & saved Sections 2–6 tucked cleanly
                 mpRuntime.openSections = {
                     foods: true,
+                    inventory: false,
                     appliances: false,
                     scope: false,
                     diet: false,
                     priorities: false,
                     finetune: false
                 };
+            }
+            if (mpRuntime.openSections.inventory === undefined) {
+                mpRuntime.openSections.inventory = false;
             }
         }
 
@@ -20020,6 +20626,7 @@
             var mp = appData.mealPlanner;
 
             // 1. Foods summary
+            var curInv = Array.isArray(mp.currentInventory) ? mp.currentInventory : [];
             var sumFoods = document.getElementById('mpSecSum_foods');
             if (sumFoods) {
                 var fCount = mpRuntime.foodPhotos.length;
@@ -20027,9 +20634,33 @@
                 var manCount = manVal ? manVal.split(/[,;\n]+/).filter(function (s) { return s.trim(); }).length : 0;
                 var bits = [];
                 if (fCount > 0) bits.push(fCount + ' photo' + (fCount > 1 ? 's' : ''));
-                if (manCount > 0) bits.push(manCount + ' manual item' + (manCount > 1 ? 's' : ''));
-                if (mpRuntime.scannedInventory.length > 0) bits.push(mpRuntime.scannedInventory.length + ' verified');
+                if (manCount > 0) bits.push(manCount + ' new item' + (manCount > 1 ? 's' : ''));
+                if (curInv.length > 0) bits.push(curInv.length + ' in inventory');
                 sumFoods.textContent = bits.length ? bits.join(' · ') : 'Snap fridge/pantry photos or type items';
+            }
+
+            // 1B. Current Inventory summary
+            var sumInv = document.getElementById('mpSecSum_inventory');
+            var badgeInv = document.getElementById('mpInvCountBadge');
+            if (badgeInv) {
+                badgeInv.textContent = curInv.length + ' item' + (curInv.length === 1 ? '' : 's');
+            }
+            if (sumInv) {
+                if (curInv.length === 0) {
+                    sumInv.textContent = 'Empty — snap photos or append items';
+                } else {
+                    var useFirstCnt = curInv.filter(function (x) { return x && x.useFirst; }).length;
+                    var invBits = [curInv.length + ' saved item' + (curInv.length === 1 ? '' : 's')];
+                    if (useFirstCnt > 0) invBits.push('⚡ ' + useFirstCnt + ' Use First');
+                    if (mp.currentInventoryUpdatedAt) {
+                        var updD = new Date(mp.currentInventoryUpdatedAt);
+                        if (!isNaN(updD.getTime())) {
+                            var isToday = updD.toDateString() === new Date().toDateString();
+                            invBits.push('Updated ' + (isToday ? 'Today' : updD.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })));
+                        }
+                    }
+                    sumInv.textContent = invBits.join(' · ');
+                }
             }
 
             // 2. Appliances summary
@@ -20489,10 +21120,18 @@
             var btnText = document.getElementById('mpGenerateBtnText');
             if (!btnText) return;
             var mp = appData.mealPlanner;
-            if (mp.scanInventoryFirst && mpRuntime.scannedInventory.length === 0 && mpRuntime.foodPhotos.length > 0) {
-                btnText.textContent = 'Scan Photos & Review Inventory';
-            } else if (mpRuntime.scannedInventory.length > 0) {
-                btnText.textContent = 'Build Plan from Verified Inventory';
+            var invLen = (mp.currentInventory || []).length;
+            if (mp.scanInventoryFirst && mpRuntime.foodPhotos.length > 0) {
+                btnText.textContent = invLen > 0 ? 'Scan Photos & Append Inventory' : 'Scan Photos & Review Inventory';
+            } else if (invLen > 0 && mpRuntime.foodPhotos.length === 0) {
+                var hLbls = {
+                    rest_today: 'Build Rest-of-Today Plan from Inventory',
+                    '1d': 'Build 1-Day Plan from Inventory',
+                    '3d': 'Build 3-Day Plan from Inventory',
+                    '5d': 'Build 5-Day Plan from Inventory',
+                    '7d': 'Build 7-Day Plan from Inventory'
+                };
+                btnText.textContent = hLbls[mp.horizon] || 'Build Plan from Inventory';
             } else {
                 var labels = {
                     rest_today: 'Generate Rest-of-Today Plan',
@@ -20531,58 +21170,190 @@
             mpUpdateSectionSummaries();
         }
 
-        // ==================== TWO-STEP INVENTORY SCANNER ====================
-        function mpRenderScannedInventory() {
-            var card = document.getElementById('mpInventoryReviewCard');
-            var wrap = document.getElementById('mpInventoryChips');
-            if (!card || !wrap) return;
-            if (!mpRuntime.scannedInventory.length) {
-                card.style.display = 'none';
-                mpUpdateGenerateButtonLabel();
-                if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
+        // ==================== v12.9 PERSISTENT CURRENT INVENTORY & APPEND SCANNER ====================
+        function mpGetCurrentInventory() {
+            ensureV12DataDefaults();
+            return appData.mealPlanner.currentInventory;
+        }
+
+        function mpParseManualFoodEntry(rawStr) {
+            var s = String(rawStr || '').trim();
+            if (!s) return null;
+            var useFirst = /\((use\s*soon|use\s*first|perishable|expiring|opened)\)/i.test(s) || /\buse\s*(soon|first)\b/i.test(s);
+            s = s.replace(/\((use\s*soon|use\s*first|perishable|expiring|opened)\)/gi, '').replace(/\buse\s*(soon|first)\b/gi, '').trim();
+            var qty = '';
+            var qtyMatch = s.match(/\(([^)]+)\)$/);
+            if (qtyMatch) {
+                qty = qtyMatch[1].trim();
+                s = s.slice(0, qtyMatch.index).trim();
+            }
+            if (!s) return null;
+            return { name: s, qty: qty, useFirst: useFirst };
+        }
+
+        function mpMergeIntoCurrentInventory(rawItems, defaultSource) {
+            ensureV12DataDefaults();
+            var inv = appData.mealPlanner.currentInventory;
+            var added = 0, updated = 0;
+            var nowIso = new Date().toISOString();
+
+            (rawItems || []).forEach(function (entry) {
+                var parsed = null;
+                if (typeof entry === 'string') {
+                    parsed = mpParseManualFoodEntry(entry);
+                    if (parsed) parsed.source = defaultSource || 'Manual';
+                } else if (entry && entry.name) {
+                    parsed = mpParseManualFoodEntry(entry.name);
+                    if (parsed) {
+                        if (entry.qty) parsed.qty = String(entry.qty).trim();
+                        if (entry.useFirst) parsed.useFirst = true;
+                        parsed.source = entry.source || entry.location || defaultSource || 'Photo';
+                    }
+                }
+                if (!parsed || !parsed.name) return;
+
+                var key = parsed.name.toLowerCase().replace(/\s+/g, ' ').trim();
+                var existing = inv.find(function (it) {
+                    return String(it.name || '').toLowerCase().replace(/\s+/g, ' ').trim() === key;
+                });
+                if (existing) {
+                    var changed = false;
+                    if (parsed.qty && parsed.qty !== existing.qty) { existing.qty = parsed.qty; changed = true; }
+                    if (parsed.useFirst && !existing.useFirst) { existing.useFirst = true; changed = true; }
+                    if (changed) { existing.addedAt = nowIso; updated++; }
+                } else {
+                    inv.push({
+                        id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        name: parsed.name,
+                        qty: parsed.qty || '',
+                        useFirst: !!parsed.useFirst,
+                        source: parsed.source || defaultSource || 'Manual',
+                        addedAt: nowIso
+                    });
+                    added++;
+                }
+            });
+
+            if (added > 0 || updated > 0) {
+                appData.mealPlanner.currentInventoryUpdatedAt = nowIso;
+                mpRuntime.scannedInventory = inv;
+                saveData();
+                mpRenderScannedInventory();
+                if (typeof renderLibraryRecipesList === 'function') renderLibraryRecipesList();
+            }
+            return { added: added, updated: updated };
+        }
+
+        function mpAddManualFoodsToInventory() {
+            var ta = document.getElementById('mpManualFoodsInput');
+            if (!ta || !ta.value.trim()) {
+                showToast('Type items in Manual List first');
                 return;
             }
-            card.style.display = 'block';
-            wrap.innerHTML = mpRuntime.scannedInventory.map(function (it, idx) {
-                var label = it.name + (it.qty ? (' (' + it.qty + ')') : '');
-                return '<button type="button" class="mp-chip ' + (it.useFirst ? 'minimize' : 'diet') + '" onclick="mpToggleInvUseFirst(' + idx + ')" title="Tap to toggle Use First priority">' +
-                    (it.useFirst ? '⚡ ' : '') + escapeHtml(label) +
-                    ' <span class="mp-chip-x" onclick="event.stopPropagation(); mpRemoveInvChip(' + idx + ')">&times;</span>' +
-                '</button>';
-            }).join('');
+            var parts = ta.value.split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+            var res = mpMergeIntoCurrentInventory(parts, 'Manual');
+            ta.value = '';
+            mpEnsureSectionState();
+            mpRuntime.openSections.inventory = true;
+            mpApplySectionVisibility();
+            mpUpdateSectionSummaries();
+            if (res.added > 0 || res.updated > 0) {
+                showToast('Saved ' + res.added + ' new item' + (res.added === 1 ? '' : 's') + (res.updated ? (' · updated ' + res.updated) : '') + ' in Current Inventory');
+            } else {
+                showToast('All typed items are already in Current Inventory');
+            }
+        }
+
+        function mpRenderScannedInventory() {
+            ensureV12DataDefaults();
+            var inv = appData.mealPlanner.currentInventory;
+            mpRuntime.scannedInventory = inv;
+            var wrap = document.getElementById('mpInventoryChips');
+            var clearBtn = document.getElementById('mpClearInvBtn');
+            var appendPhotoRow = document.getElementById('mpInvPhotoAppendRow');
+            var updLbl = document.getElementById('mpInvUpdatedLabel');
+
+            if (clearBtn) clearBtn.style.display = inv.length > 0 ? 'inline-flex' : 'none';
+            if (appendPhotoRow) {
+                appendPhotoRow.style.display = (mpRuntime.foodPhotos.length > 0 || mpRuntime.appliancePhotos.length > 0) ? 'block' : 'none';
+            }
+            if (updLbl) {
+                if (inv.length === 0) {
+                    updLbl.innerHTML = 'No saved items yet. Snap fridge/pantry photos, save from Manual List, or append below.';
+                } else {
+                    updLbl.innerHTML = 'Tap an item to flag <strong>&#9889; Use First</strong>, or &times; to remove when used up.';
+                }
+            }
+            if (wrap) {
+                if (!inv.length) {
+                    wrap.innerHTML = '<span style="font-size:12.5px; color:var(--text-muted);">Your kitchen inventory is currently empty.</span>';
+                } else {
+                    wrap.innerHTML = inv.map(function (it, idx) {
+                        var label = it.name + (it.qty ? (' (' + it.qty + ')') : '');
+                        return '<button type="button" class="mp-chip ' + (it.useFirst ? 'minimize' : 'diet') + '" onclick="mpToggleInvUseFirst(' + idx + ')" title="Tap to toggle Use First priority">' +
+                            (it.useFirst ? '&#9889; ' : '') + escapeHtml(label) +
+                            ' <span class="mp-chip-x" onclick="event.stopPropagation(); mpRemoveInvChip(' + idx + ')">&times;</span>' +
+                        '</button>';
+                    }).join('');
+                }
+            }
             mpUpdateGenerateButtonLabel();
             if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
         }
 
         function mpToggleInvUseFirst(idx) {
-            if (mpRuntime.scannedInventory[idx]) {
-                mpRuntime.scannedInventory[idx].useFirst = !mpRuntime.scannedInventory[idx].useFirst;
+            var inv = mpGetCurrentInventory();
+            if (inv[idx]) {
+                inv[idx].useFirst = !inv[idx].useFirst;
+                appData.mealPlanner.currentInventoryUpdatedAt = new Date().toISOString();
+                saveData();
                 mpRenderScannedInventory();
             }
         }
 
         function mpRemoveInvChip(idx) {
-            mpRuntime.scannedInventory.splice(idx, 1);
+            var inv = mpGetCurrentInventory();
+            inv.splice(idx, 1);
+            appData.mealPlanner.currentInventoryUpdatedAt = new Date().toISOString();
+            saveData();
             mpRenderScannedInventory();
+            if (typeof renderLibraryRecipesList === 'function') renderLibraryRecipesList();
         }
 
         function mpAddInventoryChip() {
             var input = document.getElementById('mpAddInvItemInput');
             if (!input || !input.value.trim()) return;
-            input.value.split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (name) {
-                mpRuntime.scannedInventory.push({ name: name, qty: '', useFirst: false, source: 'Manual' });
-            });
+            var parts = input.value.split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+            var res = mpMergeIntoCurrentInventory(parts, 'Manual');
             input.value = '';
-            mpRenderScannedInventory();
+            if (res.added > 0 || res.updated > 0) {
+                showToast('Appended ' + res.added + ' item' + (res.added === 1 ? '' : 's') + ' to Current Inventory');
+            } else {
+                showToast('Item already in Current Inventory');
+            }
         }
 
         function mpClearScannedInventory() {
+            var inv = mpGetCurrentInventory();
+            if (!inv.length) return;
+            if (!confirm('Clear all ' + inv.length + ' item(s) from Current Inventory?')) return;
+            appData.mealPlanner.currentInventory = [];
+            appData.mealPlanner.currentInventoryUpdatedAt = null;
             mpRuntime.scannedInventory = [];
+            saveData();
             mpRenderScannedInventory();
+            if (typeof renderLibraryRecipesList === 'function') renderLibraryRecipesList();
+            showToast('Current Inventory cleared');
         }
 
-        async function mpRunInventoryScan() {
+        async function mpRunInventoryScan(appendMode) {
+            ensureV12DataDefaults();
+            if (!appData.geminiApiKey) { showAiKeySetupModal(); return; }
             var manualText = (document.getElementById('mpManualFoodsInput') && document.getElementById('mpManualFoodsInput').value.trim()) || '';
+            if (mpRuntime.foodPhotos.length === 0 && mpRuntime.appliancePhotos.length === 0 && !manualText) {
+                showToast('Add a photo or manual items to scan first');
+                return;
+            }
             var inputParts = [{
                 type: 'text',
                 text: 'Inspect the attached food and appliance photos' + (manualText ? (' plus manual food list: "' + manualText + '"') : '') +
@@ -20637,7 +21408,7 @@
                     expectJson: true
                 });
                 var obj = res.json || {};
-                mpRuntime.scannedInventory = (obj.items || []).map(function (x) {
+                var scanned = (obj.items || []).map(function (x) {
                     return {
                         name: x.name || 'Item',
                         qty: x.qty || '',
@@ -20645,14 +21416,31 @@
                         source: x.location || 'Photo'
                     };
                 });
+                var hadExisting = appData.mealPlanner.currentInventory.length > 0;
+                var mergeRes = mpMergeIntoCurrentInventory(scanned, 'Photo');
+                if (manualText) {
+                    var ta = document.getElementById('mpManualFoodsInput');
+                    if (ta) ta.value = '';
+                }
                 if (Array.isArray(obj.appliances)) {
                     obj.appliances.forEach(function (ap) {
                         if (ap && ap.name) mpSaveDetectedAppliance(ap.name, ap.capabilities || '');
                     });
                 }
+                // Clear staged photos once merged into Current Inventory so user can immediately click Build Plan or add more photos
+                mpRuntime.foodPhotos = [];
+                mpRuntime.appliancePhotos = [];
                 mpSetLoading(false);
+                mpRenderPhotoStrips();
                 mpRenderScannedInventory();
-                showToast('Found ' + mpRuntime.scannedInventory.length + ' items — review & generate!');
+                mpEnsureSectionState();
+                mpRuntime.openSections.inventory = true;
+                mpApplySectionVisibility();
+                if (hadExisting || appendMode) {
+                    showToast('Appended ' + mergeRes.added + ' new item' + (mergeRes.added === 1 ? '' : 's') + ' to Current Inventory (' + appData.mealPlanner.currentInventory.length + ' total)');
+                } else {
+                    showToast('Saved ' + mergeRes.added + ' item' + (mergeRes.added === 1 ? '' : 's') + ' to Current Inventory — review & build plan!');
+                }
             } catch (err) {
                 mpSetLoading(false);
                 alert('Inventory Scan Error: ' + err.message);
@@ -20817,13 +21605,14 @@
             lines.push('- Household servings to scale recipes for: ' + mp.servings + ' (IMPORTANT: Report ingredient amounts AND nutrition per 1 SINGLE SERVING so user can log directly into EatMyPyramid, and mention batch scale in steps if servings > 1.)');
             lines.push('- Preferred measurement unit: ' + (appData.preferredUnit || 'oz'));
 
-            if (mpRuntime.scannedInventory.length > 0) {
-                lines.push('- VERIFIED AVAILABLE INVENTORY: ' + mpRuntime.scannedInventory.map(function (it) {
+            var savedInv = Array.isArray(mp.currentInventory) ? mp.currentInventory : [];
+            if (savedInv.length > 0) {
+                lines.push('- CURRENT SAVED KITCHEN INVENTORY: ' + savedInv.map(function (it) {
                     return it.name + (it.qty ? (' ' + it.qty) : '') + (it.useFirst ? ' [USE FIRST - PERISHABLE]' : '');
                 }).join(', '));
             }
             if (manualFoods) {
-                lines.push('- Manually entered available foods: ' + manualFoods);
+                lines.push('- Additional manually entered available foods: ' + manualFoods);
             }
             if (mpRuntime.foodPhotos.length > 0) {
                 lines.push('- Attached ' + mpRuntime.foodPhotos.length + ' food photo(s). Identify visible items and mention concise location hints (e.g., "middle-left shelf", "crisper drawer") in ingredient locationHint where visible.');
@@ -20888,22 +21677,92 @@
                 return;
             }
             var manualFoods = (document.getElementById('mpManualFoodsInput') && document.getElementById('mpManualFoodsInput').value.trim()) || '';
-            if (mpRuntime.foodPhotos.length === 0 && !manualFoods && mpRuntime.scannedInventory.length === 0) {
-                alert('Please take/add at least one photo of your foods OR type available foods in the manual list.');
+            var invLen = (appData.mealPlanner.currentInventory || []).length;
+            if (mpRuntime.foodPhotos.length === 0 && !manualFoods && invLen === 0) {
+                alert('Please take/add at least one photo of your foods, type items in the manual list, or add items to Current Inventory.');
                 return;
             }
 
-            if (appData.mealPlanner.scanInventoryFirst && mpRuntime.scannedInventory.length === 0 && mpRuntime.foodPhotos.length > 0) {
-                await mpRunInventoryScan();
+            if (appData.mealPlanner.scanInventoryFirst && mpRuntime.foodPhotos.length > 0) {
+                await mpRunInventoryScan(invLen > 0);
                 return;
             }
 
             await mpGenerateMealPlan();
         }
 
+        function mpCaptureDesignMetaSnapshot() {
+            ensureV12DataDefaults();
+            var mp = appData.mealPlanner;
+            var dPlans = (mp.dietaryPlans || []).map(function (id) {
+                var o = MP_DIETARY_PLANS.find(function (x) { return x.id === id; });
+                return o ? o.label : id;
+            });
+            var dAllergies = (mp.allergies || []).map(function (id) {
+                var o = MP_ALLERGIES.find(function (x) { return x.id === id; });
+                return o ? o.label : id;
+            });
+            var dPriorities = [];
+            MP_PRIORITY_GROUPS.forEach(function (grp) {
+                grp.items.forEach(function (it) {
+                    if ((mp.priorities || []).indexOf(it.id) !== -1) {
+                        dPriorities.push(it.label);
+                    }
+                });
+            });
+            return {
+                dietaryPlans: dPlans,
+                allergies: dAllergies,
+                priorities: dPriorities,
+                dislikes: mp.dislikes || '',
+                flavorVibe: mp.flavorVibe || 'any',
+                repeatStyle: mp.repeatStyle || 'smart_leftovers',
+                skillLevel: mp.skillLevel || 'everyday',
+                assumePantryStaples: mp.assumePantryStaples !== false
+            };
+        }
+
+        function mpPruneSavedPlans() {
+            ensureV12DataDefaults();
+            var mp = appData.mealPlanner;
+            var maxCap = parseInt(mp.maxSavedPlans, 10);
+            if (isNaN(maxCap) || maxCap <= 0) return 0; // 0 = Unlimited
+            var unpinnedSeen = 0;
+            var removed = 0;
+            var kept = [];
+            (mp.savedPlans || []).forEach(function (p) {
+                if (p && p.pinned) {
+                    kept.push(p);
+                } else {
+                    unpinnedSeen++;
+                    if (unpinnedSeen <= maxCap) {
+                        kept.push(p);
+                    } else {
+                        removed++;
+                    }
+                }
+            });
+            if (removed > 0) {
+                mp.savedPlans = kept;
+                if (mp.activePlanId && !kept.some(function (x) { return x.id === mp.activePlanId; })) {
+                    mp.activePlanId = kept[0] ? kept[0].id : null;
+                }
+            }
+            return removed;
+        }
+
         async function mpGenerateMealPlan() {
             ensureV12DataDefaults();
             var mp = appData.mealPlanner;
+            // Preserve any newly typed manual items into persistent Current Inventory automatically
+            var manualEl = document.getElementById('mpManualFoodsInput');
+            var manualRaw = (manualEl && manualEl.value.trim()) || '';
+            if (manualRaw) {
+                var manualParts = manualRaw.split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+                mpMergeIntoCurrentInventory(manualParts, 'Manual');
+                if (manualEl) manualEl.value = '';
+            }
+
             var modelPreview = getResolvedGeminiModel(mp.aiTier);
             mpSetLoading(true, 'Crafting your meal plan...', 'Using ' + modelPreview + ' as your Nutritionist, Chef & Assistant');
 
@@ -20938,6 +21797,16 @@
                     throw new Error('Gemini returned an empty meal plan. Please try again.');
                 }
 
+                // Auto-merge newly recognized foods from photos into persistent Current Inventory
+                var photoMergeAdded = 0;
+                if (Array.isArray(rawPlan.detectedFoods) && rawPlan.detectedFoods.length > 0 && mpRuntime.foodPhotos.length > 0) {
+                    var mRes = mpMergeIntoCurrentInventory(rawPlan.detectedFoods, 'Photo');
+                    photoMergeAdded = mRes.added;
+                    mpRuntime.foodPhotos = [];
+                    mpRuntime.appliancePhotos = [];
+                    mpRenderPhotoStrips();
+                }
+
                 var planRecord = {
                     id: 'plan_' + Date.now(),
                     title: rawPlan.planTitle || 'AI Meal Plan',
@@ -20945,8 +21814,10 @@
                     createdAt: new Date().toISOString(),
                     horizon: mp.horizon,
                     servings: mp.servings || 1,
+                    pinned: false,
                     modelUsed: res.modelUsed || modelPreview,
                     interactionId: res.interactionId || null,
+                    designMeta: mpCaptureDesignMetaSnapshot(),
                     detectedFoods: Array.isArray(rawPlan.detectedFoods) ? rawPlan.detectedFoods : [],
                     detectedAppliances: Array.isArray(rawPlan.detectedAppliances) ? rawPlan.detectedAppliances : [],
                     prepRoadmap: Array.isArray(rawPlan.prepRoadmap) ? rawPlan.prepRoadmap : [],
@@ -20966,17 +21837,19 @@
                     })
                 };
 
-                // Save text-only plan (cap at 5 recent plans)
+                // Save text-only plan & enforce user-configured maxSavedPlans cap (pinned plans protected)
                 mp.savedPlans.unshift(planRecord);
-                if (mp.savedPlans.length > 5) mp.savedPlans = mp.savedPlans.slice(0, 5);
+                mpPruneSavedPlans();
                 mp.activePlanId = planRecord.id;
                 saveData();
 
                 mpRuntime.selectedDayIdx = 0;
                 mpSetLoading(false);
                 mpUpdateLaunchTileStatus();
-                mpShowResultView();
-                showToast('Meal plan ready (' + planRecord.modelUsed + ')');
+                mpShowResultView(false);
+                var toastMsg = 'Meal plan ready (' + planRecord.modelUsed + ')';
+                if (photoMergeAdded > 0) toastMsg += ' · +' + photoMergeAdded + ' saved to Inventory';
+                showToast(toastMsg);
             } catch (err) {
                 console.error('Meal Planner Error:', err);
                 mpSetLoading(false);
@@ -21009,6 +21882,129 @@
             };
         }
 
+        var MP_CHEVRON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+
+        function mpResetResultCollapseState() {
+            mpRuntime.resultOpenSections = { detected: false, prep: false, scorecard: false, grocery: false, refine: false };
+            mpRuntime.openMealCards = {};
+            mpRuntime.saveSelectMode = false;
+            mpRuntime.selectedMealsToSave = {};
+        }
+
+        function mpEnsureResultCollapseState() {
+            if (!mpRuntime.resultOpenSections || typeof mpRuntime.resultOpenSections !== 'object') {
+                mpRuntime.resultOpenSections = { detected: false, prep: false, scorecard: false, grocery: false, refine: false };
+            }
+            if (!mpRuntime.openMealCards || typeof mpRuntime.openMealCards !== 'object') {
+                mpRuntime.openMealCards = {};
+            }
+        }
+
+        function mpGetMealCardKey(plan, dayIdx, mealIdx) {
+            return (plan && plan.id ? plan.id : 'plan') + '_' + dayIdx + '_' + mealIdx;
+        }
+
+        function mpApplyRefineCardState() {
+            mpEnsureResultCollapseState();
+            var isOpen = !!mpRuntime.resultOpenSections.refine;
+            var head = document.getElementById('mpResHead_refine');
+            var body = document.getElementById('mpResBody_refine');
+            var chev = document.getElementById('mpResChev_refine');
+            if (head) head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (body) body.classList.toggle('collapsed', !isOpen);
+            if (chev) chev.classList.toggle('collapsed', !isOpen);
+        }
+
+        function mpToggleResultSection(key) {
+            mpEnsureResultCollapseState();
+            mpRuntime.resultOpenSections[key] = !mpRuntime.resultOpenSections[key];
+            if (key === 'refine') {
+                mpApplyRefineCardState();
+                mpUpdateResultExpandAllBtn(mpGetActivePlan());
+                return;
+            }
+            var plan = mpGetActivePlan();
+            if (plan) mpRenderPlanViewer(plan);
+        }
+
+        function mpToggleMealCard(dayIdx, mealIdx) {
+            mpEnsureResultCollapseState();
+            var plan = mpGetActivePlan();
+            if (!plan) return;
+            var key = mpGetMealCardKey(plan, dayIdx, mealIdx);
+            mpRuntime.openMealCards[key] = !mpRuntime.openMealCards[key];
+            mpRenderActiveDay(plan, mpRuntime.selectedDayIdx);
+            mpUpdateResultExpandAllBtn(plan);
+        }
+
+        function mpCollectVisibleResultItems(plan) {
+            var secKeys = ['scorecard', 'refine'];
+            if (plan && ((plan.detectedFoods && plan.detectedFoods.length) || (plan.detectedAppliances && plan.detectedAppliances.length))) {
+                secKeys.push('detected');
+            }
+            if (plan && plan.prepRoadmap && plan.prepRoadmap.length > 0) {
+                secKeys.push('prep');
+            }
+            if (plan && plan.groceryTopUps && plan.groceryTopUps.length > 0) {
+                secKeys.push('grocery');
+            }
+            var mealKeys = [];
+            var day = plan && plan.days && plan.days[mpRuntime.selectedDayIdx];
+            if (day && Array.isArray(day.meals)) {
+                day.meals.forEach(function (_, mIdx) {
+                    mealKeys.push(mpGetMealCardKey(plan, mpRuntime.selectedDayIdx, mIdx));
+                });
+            }
+            return { secKeys: secKeys, mealKeys: mealKeys };
+        }
+
+        function mpUpdateResultExpandAllBtn(plan) {
+            var btn = document.getElementById('mpResultExpandAllBtn');
+            if (!btn || !plan) return;
+            mpEnsureResultCollapseState();
+            var vis = mpCollectVisibleResultItems(plan);
+            var allSecsOpen = vis.secKeys.every(function (k) { return !!mpRuntime.resultOpenSections[k]; });
+            var allMealsOpen = vis.mealKeys.every(function (k) { return !!mpRuntime.openMealCards[k]; });
+            btn.textContent = (allSecsOpen && allMealsOpen && (vis.secKeys.length + vis.mealKeys.length) > 0) ? 'Collapse All' : 'Expand All';
+        }
+
+        function mpToggleAllResultSections() {
+            var plan = mpGetActivePlan();
+            if (!plan) return;
+            mpEnsureResultCollapseState();
+            var vis = mpCollectVisibleResultItems(plan);
+            var allOpen = vis.secKeys.every(function (k) { return !!mpRuntime.resultOpenSections[k]; }) &&
+                vis.mealKeys.every(function (k) { return !!mpRuntime.openMealCards[k]; });
+            var target = !allOpen;
+            vis.secKeys.forEach(function (k) { mpRuntime.resultOpenSections[k] = target; });
+            vis.mealKeys.forEach(function (k) { mpRuntime.openMealCards[k] = target; });
+            mpRenderPlanViewer(plan);
+        }
+
+        function mpIsMealSavedInLibrary(mealTitle) {
+            var clean = String(mealTitle || '').trim().toLowerCase();
+            if (!clean) return false;
+            var inRec = Array.isArray(appData.myRecipes) && appData.myRecipes.some(function (r) {
+                return String(r && r.name || '').trim().toLowerCase() === clean;
+            });
+            if (inRec) return true;
+            return Array.isArray(appData.myFoods) && appData.myFoods.some(function (f) {
+                return String(f && f.description || '').trim().toLowerCase() === clean &&
+                    (f.foodCategory === 'Meals' || f.brandOwner === 'AI Meal' || f.brandOwner === 'Recipe');
+            });
+        }
+
+        function mpSaveDetectedFoodsToInventory() {
+            var plan = mpGetActivePlan();
+            if (!plan || !Array.isArray(plan.detectedFoods) || !plan.detectedFoods.length) return;
+            var res = mpMergeIntoCurrentInventory(plan.detectedFoods, 'Plan');
+            if (res.added > 0 || res.updated > 0) {
+                showToast('Added ' + res.added + ' item' + (res.added === 1 ? '' : 's') + ' to Current Inventory');
+            } else {
+                showToast('All recognized items are already in Current Inventory');
+            }
+        }
+
         function mpRenderDetectedSummary(plan) {
             var card = document.getElementById('mpDetectedSummaryCard');
             if (!card) return;
@@ -21018,15 +22014,27 @@
                 card.style.display = 'none';
                 return;
             }
+            mpEnsureResultCollapseState();
+            var isOpen = !!mpRuntime.resultOpenSections.detected;
             var savedNames = {};
             appData.mealPlanner.savedAppliances.forEach(function (a) { savedNames[a.name.toLowerCase()] = true; });
 
-            var html = '<div style="font-size:12.5px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Recognized from Your Inputs</div>';
+            var unsavedApps = 0;
             if (hasApps) {
-                html += '<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:' + (hasFoods ? '8px' : '0') + ';">';
+                plan.detectedAppliances.forEach(function (ap) {
+                    if (!savedNames[(ap.name || '').toLowerCase()]) unsavedApps++;
+                });
+            }
+            var sumBits = [];
+            if (hasApps) sumBits.push(plan.detectedAppliances.length + ' appliance' + (plan.detectedAppliances.length === 1 ? '' : 's'));
+            if (hasFoods) sumBits.push(plan.detectedFoods.length + ' food item' + (plan.detectedFoods.length === 1 ? '' : 's'));
+
+            var bodyHtml = '';
+            if (hasApps) {
+                bodyHtml += '<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:' + (hasFoods ? '10px' : '0') + ';">';
                 plan.detectedAppliances.forEach(function (ap) {
                     var isSaved = !!savedNames[(ap.name || '').toLowerCase()];
-                    html += '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-subtle); padding:8px 10px; border-radius:10px;">' +
+                    bodyHtml += '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-subtle); padding:8px 10px; border-radius:10px;">' +
                         '<div style="min-width:0; font-size:12.5px;"><strong>' + escapeHtml(ap.name) + '</strong>' +
                         (ap.capabilities ? ('<div style="font-size:11.5px; color:var(--text-muted);">' + escapeHtml(ap.capabilities) + '</div>') : '') + '</div>' +
                         (isSaved
@@ -21034,17 +22042,31 @@
                             : '<button type="button" class="icon-pill-btn" style="height:28px; font-size:11.5px; flex-shrink:0;" onclick="mpSaveDetectedAppliance(\'' + escapeHtml(ap.name).replace(/'/g, '&#39;') + '\', \'' + escapeHtml(ap.capabilities || '').replace(/'/g, '&#39;') + '\')">+ Save</button>') +
                     '</div>';
                 });
-                html += '</div>';
+                bodyHtml += '</div>';
             }
             if (hasFoods) {
-                html += '<div style="font-size:12px; color:var(--text-secondary); line-height:1.45;"><strong>Items Used:</strong> ' + escapeHtml(plan.detectedFoods.join(', ')) + '</div>';
+                bodyHtml += '<div style="font-size:12px; color:var(--text-secondary); line-height:1.45;"><strong>Items Used:</strong> ' + escapeHtml(plan.detectedFoods.join(', ')) + '</div>' +
+                    '<div style="margin-top:8px;"><button type="button" class="icon-pill-btn neutral" style="height:28px; font-size:11.5px;" onclick="mpSaveDetectedFoodsToInventory()">+ Sync Items to Current Inventory</button></div>';
             }
-            card.innerHTML = html;
+
+            card.innerHTML =
+                '<button type="button" class="mp-sec-head-btn" onclick="mpToggleResultSection(\'detected\')" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+                    '<div class="mp-sec-head-left">' +
+                        '<div class="mp-sec-title-row"><h4 class="mp-card-title" style="font-size:13.5px;">Recognized from Your Inputs</h4></div>' +
+                        '<div class="mp-sec-summary">' + escapeHtml(sumBits.join(' · ')) + '</div>' +
+                    '</div>' +
+                    '<div class="mp-sec-head-right">' +
+                        (unsavedApps > 0 ? ('<span class="mp-new-badge">' + unsavedApps + ' new</span>') : '') +
+                        '<span class="v10-collapse-chevron' + (isOpen ? '' : ' collapsed') + '" aria-hidden="true">' + MP_CHEVRON_SVG + '</span>' +
+                    '</div>' +
+                '</button>' +
+                '<div class="mp-sec-body' + (isOpen ? '' : ' collapsed') + '">' + bodyHtml + '</div>';
             card.style.display = 'block';
         }
 
         function mpRenderPlanViewer(plan) {
             if (!plan) return;
+            mpEnsureResultCollapseState();
             var prog = mpCountPlanProgress(plan);
             document.getElementById('mpPlanTitle').textContent = plan.title || 'AI Meal Plan';
             var metaParts = [plan.days.length + ' day' + (plan.days.length > 1 ? 's' : '')];
@@ -21053,15 +22075,33 @@
             document.getElementById('mpPlanMeta').textContent = metaParts.join(' · ');
             document.getElementById('mpLoggedProgressBadge').textContent = prog.logged + '/' + prog.total + ' logged';
 
+            var selBtn = document.getElementById('mpToggleSaveSelectBtn');
+            if (selBtn) {
+                selBtn.textContent = mpRuntime.saveSelectMode ? 'Done Selecting' : 'Save Meals';
+                selBtn.className = mpRuntime.saveSelectMode ? 'icon-pill-btn neutral' : 'icon-pill-btn';
+            }
+
             mpRenderDetectedSummary(plan);
 
             var prepCard = document.getElementById('mpPrepRoadmapCard');
             if (prepCard) {
                 if (plan.prepRoadmap && plan.prepRoadmap.length > 0) {
-                    prepCard.innerHTML = '<div style="font-size:13.5px; font-weight:800; color:var(--teal); margin-bottom:6px;">Chef\'s Batch-Prep Game Plan</div>' +
-                        '<ul style="margin:0; padding-left:18px; font-size:13px; line-height:1.48; color:var(--text-primary);">' +
-                        plan.prepRoadmap.map(function (s) { return '<li style="margin-bottom:4px;">' + escapeHtml(s) + '</li>'; }).join('') +
-                        '</ul>';
+                    var prepOpen = !!mpRuntime.resultOpenSections.prep;
+                    prepCard.innerHTML =
+                        '<button type="button" class="mp-sec-head-btn" onclick="mpToggleResultSection(\'prep\')" aria-expanded="' + (prepOpen ? 'true' : 'false') + '">' +
+                            '<div class="mp-sec-head-left">' +
+                                '<div class="mp-sec-title-row"><h4 class="mp-card-title" style="font-size:13.5px; color:var(--teal);">Chef\'s Batch-Prep Game Plan</h4></div>' +
+                                '<div class="mp-sec-summary">' + plan.prepRoadmap.length + ' batch-prep step' + (plan.prepRoadmap.length === 1 ? '' : 's') + '</div>' +
+                            '</div>' +
+                            '<div class="mp-sec-head-right">' +
+                                '<span class="v10-collapse-chevron' + (prepOpen ? '' : ' collapsed') + '" aria-hidden="true">' + MP_CHEVRON_SVG + '</span>' +
+                            '</div>' +
+                        '</button>' +
+                        '<div class="mp-sec-body' + (prepOpen ? '' : ' collapsed') + '">' +
+                            '<ul style="margin:0; padding-left:18px; font-size:13px; line-height:1.48; color:var(--text-primary);">' +
+                            plan.prepRoadmap.map(function (s) { return '<li style="margin-bottom:4px;">' + escapeHtml(s) + '</li>'; }).join('') +
+                            '</ul>' +
+                        '</div>';
                     prepCard.style.display = 'block';
                 } else {
                     prepCard.style.display = 'none';
@@ -21079,9 +22119,16 @@
                     tabsEl.innerHTML = plan.days.map(function (d, idx) {
                         var dayLogged = (d.meals || []).filter(function (m) { return m.logged; }).length;
                         var dayTotal = (d.meals || []).length;
-                        return '<button type="button" class="mp-day-tab ' + (idx === mpRuntime.selectedDayIdx ? 'active' : '') + '" onclick="mpSelectPlanDay(' + idx + ')">' +
+                        var daySelCount = 0;
+                        if (mpRuntime.saveSelectMode) {
+                            (d.meals || []).forEach(function (_, mi) {
+                                if (mpRuntime.selectedMealsToSave[idx + '_' + mi]) daySelCount++;
+                            });
+                        }
+                        var subTxt = mpRuntime.saveSelectMode ? (daySelCount + '/' + dayTotal + ' sel') : (dayLogged + '/' + dayTotal);
+                        return '<button type="button" class="mp-day-tab ' + (idx === mpRuntime.selectedDayIdx ? 'active' : '') + (daySelCount > 0 ? ' has-sel' : '') + '" onclick="mpSelectPlanDay(' + idx + ')">' +
                             escapeHtml(d.weekdayName ? d.weekdayName.slice(0, 3) : d.dayLabel) +
-                            '<small>' + dayLogged + '/' + dayTotal + '</small>' +
+                            '<small>' + subTxt + '</small>' +
                         '</button>';
                     }).join('');
                 }
@@ -21089,6 +22136,9 @@
 
             mpRenderActiveDay(plan, mpRuntime.selectedDayIdx);
             mpRenderGroceryList(plan);
+            mpApplyRefineCardState();
+            mpUpdateResultExpandAllBtn(plan);
+            mpUpdateSaveMealsBulkBar();
         }
 
         function mpSelectPlanDay(idx) {
@@ -21100,6 +22150,7 @@
         function mpRenderActiveDay(plan, dayIdx) {
             var day = plan.days[dayIdx];
             if (!day) return;
+            mpEnsureResultCollapseState();
 
             var dCal = 0, dPro = 0, dCarb = 0, dFat = 0, dFib = 0, dEmp = 0;
             var dayGroups = {};
@@ -21123,25 +22174,35 @@
 
             var scoreEl = document.getElementById('mpDayScorecard');
             if (scoreEl) {
+                var scoreOpen = !!mpRuntime.resultOpenSections.scorecard;
+                var scoreTitle = day.dayLabel + (day.weekdayName && day.dayLabel.indexOf(day.weekdayName) === -1 ? (' · ' + day.weekdayName) : '') + ' Scorecard';
                 var groupBadges = Object.keys(dayGroups).map(function (g) {
                     return '<span class="mp-meta-pill">' + escapeHtml(g) + ' (' + dayGroups[g] + ')</span>';
                 }).join('');
-                scoreEl.innerHTML = '<div class="mp-section-card">' +
-                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
-                        '<strong style="font-size:14.5px;">' + escapeHtml(day.dayLabel + (day.weekdayName && day.dayLabel.indexOf(day.weekdayName) === -1 ? (' · ' + day.weekdayName) : '')) + ' Scorecard</strong>' +
-                        '<span style="font-size:11.5px; color:var(--text-muted);">Per 1 serving</span>' +
+                scoreEl.innerHTML = '<div class="mp-section-card mp-collapsible">' +
+                    '<button type="button" class="mp-sec-head-btn" onclick="mpToggleResultSection(\'scorecard\')" aria-expanded="' + (scoreOpen ? 'true' : 'false') + '">' +
+                        '<div class="mp-sec-head-left">' +
+                            '<div class="mp-sec-title-row"><strong class="mp-card-title" style="font-size:14px;">' + escapeHtml(scoreTitle) + '</strong></div>' +
+                            '<div class="mp-sec-summary">' + dCal + ' cal · ' + dPro + 'g P · ' + dEmp.toFixed(1) + ' EMP pts (per 1 serv)</div>' +
+                        '</div>' +
+                        '<div class="mp-sec-head-right">' +
+                            '<span class="v10-collapse-chevron' + (scoreOpen ? '' : ' collapsed') + '" aria-hidden="true">' + MP_CHEVRON_SVG + '</span>' +
+                        '</div>' +
+                    '</button>' +
+                    '<div class="mp-sec-body' + (scoreOpen ? '' : ' collapsed') + '">' +
+                        '<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">Daily totals per 1 serving</div>' +
+                        '<div class="mp-scorecard-grid" style="margin-top:0;">' +
+                            '<div class="mp-stat-box"><div class="mp-stat-val">' + dCal + '</div><div class="mp-stat-lbl">Calories' + (calGoal > 0 ? (' / ' + calGoal) : '') + '</div></div>' +
+                            '<div class="mp-stat-box"><div class="mp-stat-val" style="color:var(--protein-color);">' + dPro + 'g</div><div class="mp-stat-lbl">Protein' + (proGoal > 0 ? (' / ' + proGoal + 'g') : '') + '</div></div>' +
+                            '<div class="mp-stat-box"><div class="mp-stat-val" style="color:var(--emp-color);">' + dEmp.toFixed(1) + '</div><div class="mp-stat-lbl">EMP Pts' + (empGoal > 0 ? (' / ' + empGoal) : '') + '</div></div>' +
+                            '<div class="mp-stat-box"><div class="mp-stat-val">' + dCarb + 'g</div><div class="mp-stat-lbl">Carbs</div></div>' +
+                            '<div class="mp-stat-box"><div class="mp-stat-val">' + dFat + 'g</div><div class="mp-stat-lbl">Fat</div></div>' +
+                            '<div class="mp-stat-box"><div class="mp-stat-val" style="color:var(--success);">' + (Math.round(dFib * 10) / 10) + 'g</div><div class="mp-stat-lbl">Fiber</div></div>' +
+                        '</div>' +
+                        (groupBadges ? ('<div class="mp-meta-pills" style="margin-bottom:6px;">' + groupBadges + '</div>') : '') +
+                        (day.nutritionistNote ? ('<div class="mp-callout-note" style="margin-bottom:' + (day.hydrationTip ? '6px' : '0') + ';"><strong>Dietitian Note:</strong> ' + escapeHtml(day.nutritionistNote) + '</div>') : '') +
+                        (day.hydrationTip ? ('<div style="font-size:12px; color:var(--water-color); font-weight:600;">&#128167; ' + escapeHtml(day.hydrationTip) + '</div>') : '') +
                     '</div>' +
-                    '<div class="mp-scorecard-grid">' +
-                        '<div class="mp-stat-box"><div class="mp-stat-val">' + dCal + '</div><div class="mp-stat-lbl">Calories' + (calGoal > 0 ? (' / ' + calGoal) : '') + '</div></div>' +
-                        '<div class="mp-stat-box"><div class="mp-stat-val" style="color:var(--protein-color);">' + dPro + 'g</div><div class="mp-stat-lbl">Protein' + (proGoal > 0 ? (' / ' + proGoal + 'g') : '') + '</div></div>' +
-                        '<div class="mp-stat-box"><div class="mp-stat-val" style="color:var(--emp-color);">' + dEmp.toFixed(1) + '</div><div class="mp-stat-lbl">EMP Pts' + (empGoal > 0 ? (' / ' + empGoal) : '') + '</div></div>' +
-                        '<div class="mp-stat-box"><div class="mp-stat-val">' + dCarb + 'g</div><div class="mp-stat-lbl">Carbs</div></div>' +
-                        '<div class="mp-stat-box"><div class="mp-stat-val">' + dFat + 'g</div><div class="mp-stat-lbl">Fat</div></div>' +
-                        '<div class="mp-stat-box"><div class="mp-stat-val" style="color:var(--success);">' + (Math.round(dFib * 10) / 10) + 'g</div><div class="mp-stat-lbl">Fiber</div></div>' +
-                    '</div>' +
-                    (groupBadges ? ('<div class="mp-meta-pills" style="margin-bottom:6px;">' + groupBadges + '</div>') : '') +
-                    (day.nutritionistNote ? ('<div class="mp-callout-note" style="margin-bottom:' + (day.hydrationTip ? '6px' : '0') + ';"><strong>Dietitian Note:</strong> ' + escapeHtml(day.nutritionistNote) + '</div>') : '') +
-                    (day.hydrationTip ? ('<div style="font-size:12px; color:var(--water-color); font-weight:600;">&#128167; ' + escapeHtml(day.hydrationTip) + '</div>') : '') +
                 '</div>';
             }
 
@@ -21150,6 +22211,14 @@
                 mealsEl.innerHTML = (day.meals || []).map(function (meal, mIdx) {
                     var tot = mpComputeMealTotals(meal);
                     var slotDisplay = meal.slot === 'Discretionary' ? 'Snack' : (meal.slot || 'Meal');
+                    var mKey = mpGetMealCardKey(plan, dayIdx, mIdx);
+                    var isOpen = !!mpRuntime.openMealCards[mKey];
+                    var isSavedLib = mpIsMealSavedInLibrary(meal.title);
+                    var selKey = dayIdx + '_' + mIdx;
+                    var isChecked = !!mpRuntime.selectedMealsToSave[selKey];
+
+                    var totalMins = (parseFloat(meal.prepMinutes) || 0) + (parseFloat(meal.cookMinutes) || 0);
+                    var sumLine = tot.calories + ' cal · ' + tot.protein + 'g P · ' + tot.emp.toFixed(1) + ' pts' + (totalMins > 0 ? (' · ' + Math.round(totalMins) + 'm') : '');
 
                     var ingHtml = (meal.ingredients || []).map(function (ing) {
                         return '<li>' +
@@ -21167,43 +22236,78 @@
                         return '<li>' + escapeHtml(st) + '</li>';
                     }).join('');
 
-                    return '<div class="mp-meal-card ' + (meal.logged ? 'logged' : '') + '">' +
-                        '<div class="mp-meal-top">' +
-                            '<span class="mp-meal-slot-badge">' + escapeHtml(slotDisplay) + '</span>' +
-                            (meal.logged ? ('<span class="mp-logged-badge">&#10003; Logged' + (meal.loggedToDay ? (' (' + escapeHtml(meal.loggedToDay.slice(0, 3)) + ')') : '') + '</span>') : '') +
+                    var cbHtml = mpRuntime.saveSelectMode
+                        ? ('<label class="mp-meal-select-cb-wrap" onclick="event.stopPropagation()">' +
+                            '<input type="checkbox" class="mp-meal-select-cb" ' + (isChecked ? 'checked' : '') + ' onchange="mpToggleMealSaveCheck(' + dayIdx + ', ' + mIdx + ', this.checked)" aria-label="Select meal to save">' +
+                          '</label>')
+                        : '';
+
+                    return '<div class="mp-meal-card mp-collapsible ' + (meal.logged ? 'logged' : '') + '">' +
+                        '<div class="mp-meal-head-row">' +
+                            cbHtml +
+                            '<button type="button" class="mp-sec-head-btn" onclick="mpToggleMealCard(' + dayIdx + ', ' + mIdx + ')" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+                                '<div class="mp-sec-head-left">' +
+                                    '<div class="mp-meal-head-badges">' +
+                                        '<span class="mp-meal-slot-badge">' + escapeHtml(slotDisplay) + '</span>' +
+                                        (meal.logged ? ('<span class="mp-logged-badge">&#10003; Logged' + (meal.loggedToDay ? (' (' + escapeHtml(meal.loggedToDay.slice(0, 3)) + ')') : '') + '</span>') : '') +
+                                        (isSavedLib ? '<span class="mp-saved-badge">&#10003; Saved</span>' : '') +
+                                    '</div>' +
+                                    '<div class="mp-meal-head-title">' + escapeHtml(meal.title || 'Planned Meal') + '</div>' +
+                                    '<div class="mp-sec-summary">' + escapeHtml(sumLine) + '</div>' +
+                                '</div>' +
+                                '<div class="mp-sec-head-right">' +
+                                    '<span class="v10-collapse-chevron' + (isOpen ? '' : ' collapsed') + '" aria-hidden="true">' + MP_CHEVRON_SVG + '</span>' +
+                                '</div>' +
+                            '</button>' +
                         '</div>' +
-                        '<div class="mp-meal-title">' + escapeHtml(meal.title || 'Planned Meal') + '</div>' +
-                        '<div class="mp-meta-pills">' +
-                            (meal.prepMinutes !== undefined ? ('<span class="mp-meta-pill">&#9201; ' + Math.round(meal.prepMinutes) + 'm prep</span>') : '') +
-                            (meal.cookMinutes !== undefined ? ('<span class="mp-meta-pill">&#128293; ' + Math.round(meal.cookMinutes) + 'm cook</span>') : '') +
-                            (meal.cleanupNote ? ('<span class="mp-meta-pill">&#129532; ' + escapeHtml(meal.cleanupNote) + '</span>') : '') +
-                        '</div>' +
-                        '<div class="mp-macro-strip">' +
-                            '<span>' + tot.calories + ' cal</span>' +
-                            '<span style="color:var(--protein-color);">' + tot.protein + 'g P</span>' +
-                            '<span>' + tot.carbs + 'g C</span>' +
-                            '<span>' + tot.fat + 'g F</span>' +
-                            '<span style="color:var(--success);">' + tot.fiber + 'g Fib</span>' +
-                            '<span style="color:var(--emp-color);">' + tot.emp.toFixed(1) + ' pts</span>' +
-                        '</div>' +
-                        ((meal.applianceUsed || meal.applianceSettings)
-                            ? ('<div class="mp-appliance-callout"><strong>' + escapeHtml(meal.applianceUsed || 'Appliance') + ':</strong> ' + escapeHtml(meal.applianceSettings || '') + '</div>')
-                            : '') +
-                        '<div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Ingredients (Per 1 Serving)</div>' +
-                        '<ul class="mp-ing-list">' + ingHtml + '</ul>' +
-                        (stepsHtml ? ('<div style="font-size:12px; font-weight:700; color:var(--text-secondary);">Quick Steps</div><ol class="mp-steps-list">' + stepsHtml + '</ol>') : '') +
-                        (meal.chefTip ? ('<div class="mp-callout-note"><strong>Chef Tip:</strong> ' + escapeHtml(meal.chefTip) + '</div>') : '') +
-                        (meal.whyItWorks ? ('<div class="mp-callout-note"><strong>Why It Works:</strong> ' + escapeHtml(meal.whyItWorks) + '</div>') : '') +
-                        (meal.substitutionTip ? ('<div class="mp-callout-note" style="margin-bottom:0;"><strong>Easy Swap:</strong> ' + escapeHtml(meal.substitutionTip) + '</div>') : '') +
-                        '<div class="mp-meal-actions">' +
-                            '<button type="button" class="mp-action-btn primary" onclick="mpOpenLogTargetModal(' + dayIdx + ', ' + mIdx + ')">+ Log Meal</button>' +
-                            '<button type="button" class="mp-action-btn accent" onclick="mpSendMealToBuilder(' + dayIdx + ', ' + mIdx + ')">Meal Builder</button>' +
-                            '<button type="button" class="mp-action-btn" onclick="mpSaveMealAsRecipe(' + dayIdx + ', ' + mIdx + ')">Save Recipe</button>' +
-                            '<button type="button" class="mp-action-btn" onclick="mpSwapSingleMeal(' + dayIdx + ', ' + mIdx + ')">&#8635; Swap Meal</button>' +
+                        '<div class="mp-sec-body' + (isOpen ? '' : ' collapsed') + '">' +
+                            '<div class="mp-meta-pills">' +
+                                (meal.prepMinutes !== undefined ? ('<span class="mp-meta-pill">&#9201; ' + Math.round(meal.prepMinutes) + 'm prep</span>') : '') +
+                                (meal.cookMinutes !== undefined ? ('<span class="mp-meta-pill">&#128293; ' + Math.round(meal.cookMinutes) + 'm cook</span>') : '') +
+                                (meal.cleanupNote ? ('<span class="mp-meta-pill">&#129532; ' + escapeHtml(meal.cleanupNote) + '</span>') : '') +
+                            '</div>' +
+                            '<div class="mp-macro-strip">' +
+                                '<span>' + tot.calories + ' cal</span>' +
+                                '<span style="color:var(--protein-color);">' + tot.protein + 'g P</span>' +
+                                '<span>' + tot.carbs + 'g C</span>' +
+                                '<span>' + tot.fat + 'g F</span>' +
+                                '<span style="color:var(--success);">' + tot.fiber + 'g Fib</span>' +
+                                '<span style="color:var(--emp-color);">' + tot.emp.toFixed(1) + ' pts</span>' +
+                            '</div>' +
+                            ((meal.applianceUsed || meal.applianceSettings)
+                                ? ('<div class="mp-appliance-callout"><strong>' + escapeHtml(meal.applianceUsed || 'Appliance') + ':</strong> ' + escapeHtml(meal.applianceSettings || '') + '</div>')
+                                : '') +
+                            '<div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Ingredients (Per 1 Serving)</div>' +
+                            '<ul class="mp-ing-list">' + ingHtml + '</ul>' +
+                            (stepsHtml ? ('<div style="font-size:12px; font-weight:700; color:var(--text-secondary);">Quick Steps</div><ol class="mp-steps-list">' + stepsHtml + '</ol>') : '') +
+                            (meal.chefTip ? ('<div class="mp-callout-note"><strong>Chef Tip:</strong> ' + escapeHtml(meal.chefTip) + '</div>') : '') +
+                            (meal.whyItWorks ? ('<div class="mp-callout-note"><strong>Why It Works:</strong> ' + escapeHtml(meal.whyItWorks) + '</div>') : '') +
+                            (meal.substitutionTip ? ('<div class="mp-callout-note" style="margin-bottom:0;"><strong>Easy Swap:</strong> ' + escapeHtml(meal.substitutionTip) + '</div>') : '') +
+                            '<div class="mp-meal-actions">' +
+                                '<button type="button" class="mp-action-btn primary" onclick="mpOpenLogTargetModal(' + dayIdx + ', ' + mIdx + ')">+ Log Meal</button>' +
+                                '<button type="button" class="mp-action-btn accent" onclick="mpSendMealToBuilder(' + dayIdx + ', ' + mIdx + ')">Meal Builder</button>' +
+                                '<button type="button" class="mp-action-btn" onclick="mpSaveMealAsRecipe(' + dayIdx + ', ' + mIdx + ')">' + (isSavedLib ? '&#10003; Update Saved' : 'Save Meal') + '</button>' +
+                                '<button type="button" class="mp-action-btn" onclick="mpSwapSingleMeal(' + dayIdx + ', ' + mIdx + ')">&#8635; Swap Meal</button>' +
+                            '</div>' +
                         '</div>' +
                     '</div>';
                 }).join('');
             }
+        }
+
+        function mpAddCheckedGroceriesToInventory() {
+            var plan = mpGetActivePlan();
+            if (!plan || !Array.isArray(plan.groceryTopUps)) return;
+            var checked = plan.groceryTopUps.filter(function (g) { return g && g.checked && g.item; });
+            if (!checked.length) {
+                showToast('Check off bought grocery items first');
+                return;
+            }
+            var items = checked.map(function (g) {
+                return { name: g.item, qty: g.qty || '', useFirst: false, source: 'Grocery' };
+            });
+            var res = mpMergeIntoCurrentInventory(items, 'Grocery');
+            showToast('Added ' + res.added + ' bought item' + (res.added === 1 ? '' : 's') + ' to Current Inventory');
         }
 
         function mpRenderGroceryList(plan) {
@@ -21213,12 +22317,17 @@
                 card.style.display = 'none';
                 return;
             }
-            var html = '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">' +
-                '<h4 class="mp-card-title" style="font-size:14.5px;">Optional Grocery Top-Ups</h4>' +
-                '<button type="button" class="icon-pill-btn neutral" style="height:30px; font-size:12px;" onclick="mpCopyGroceryList()">Copy List</button>' +
+            mpEnsureResultCollapseState();
+            var isOpen = !!mpRuntime.resultOpenSections.grocery;
+            var total = plan.groceryTopUps.length;
+            var checkedCnt = plan.groceryTopUps.filter(function (g) { return g && g.checked; }).length;
+
+            var bodyHtml = '<div style="display:flex; align-items:center; justify-content:flex-end; gap:7px; flex-wrap:wrap; margin-bottom:8px;">' +
+                (checkedCnt > 0 ? ('<button type="button" class="icon-pill-btn" style="height:28px; font-size:11.5px;" onclick="mpAddCheckedGroceriesToInventory()">+ Add Checked (' + checkedCnt + ') to Inventory</button>') : '') +
+                '<button type="button" class="icon-pill-btn neutral" style="height:28px; font-size:11.5px;" onclick="mpCopyGroceryList()">Copy List</button>' +
             '</div>';
             plan.groceryTopUps.forEach(function (g, idx) {
-                html += '<label class="mp-grocery-row ' + (g.checked ? 'checked' : '') + '">' +
+                bodyHtml += '<label class="mp-grocery-row ' + (g.checked ? 'checked' : '') + '">' +
                     '<input type="checkbox" ' + (g.checked ? 'checked' : '') + ' onchange="mpToggleGroceryItem(' + idx + ', this.checked)">' +
                     '<div class="mp-grocery-text" style="flex:1; min-width:0;">' +
                         '<strong>' + escapeHtml(g.item) + '</strong>' +
@@ -21227,7 +22336,18 @@
                     '</div>' +
                 '</label>';
             });
-            card.innerHTML = html;
+
+            card.innerHTML =
+                '<button type="button" class="mp-sec-head-btn" onclick="mpToggleResultSection(\'grocery\')" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+                    '<div class="mp-sec-head-left">' +
+                        '<div class="mp-sec-title-row"><h4 class="mp-card-title" style="font-size:13.5px;">Optional Grocery Top-Ups</h4></div>' +
+                        '<div class="mp-sec-summary">' + total + ' item' + (total === 1 ? '' : 's') + ' · ' + checkedCnt + ' checked</div>' +
+                    '</div>' +
+                    '<div class="mp-sec-head-right">' +
+                        '<span class="v10-collapse-chevron' + (isOpen ? '' : ' collapsed') + '" aria-hidden="true">' + MP_CHEVRON_SVG + '</span>' +
+                    '</div>' +
+                '</button>' +
+                '<div class="mp-sec-body' + (isOpen ? '' : ' collapsed') + '">' + bodyHtml + '</div>';
             card.style.display = 'block';
         }
 
@@ -21456,11 +22576,10 @@
             showToast('Loaded into Meal Builder — tap any item to verify');
         }
 
-        function mpSaveMealAsRecipe(dayIdx, mealIdx) {
-            var plan = mpGetActivePlan();
-            if (!plan || !plan.days[dayIdx] || !plan.days[dayIdx].meals[mealIdx]) return;
+        function mpSaveMealToLibraryInternal(plan, dayIdx, mealIdx) {
+            if (!plan || !plan.days[dayIdx] || !plan.days[dayIdx].meals[mealIdx]) return null;
             var meal = plan.days[dayIdx].meals[mealIdx];
-            var recipeName = String(meal.title || 'AI Planned Recipe').trim();
+            var recipeName = String(meal.title || 'AI Planned Meal').trim();
 
             var recipeIngredients = (meal.ingredients || []).map(function (ing) {
                 var amt = parseFloat(ing.amount) || 1;
@@ -21482,6 +22601,8 @@
                             { nutrientId: 1079, value: (parseFloat(ing.fiber) || 0) * scale100 }
                         ]
                     },
+                    name: ing.name || 'Ingredient',
+                    category: ing.category || 'Other',
                     amount: amt,
                     unit: ing.unit || 'serving',
                     grams: grams,
@@ -21495,12 +22616,29 @@
                 };
             });
 
+            var designMeta = (plan.designMeta && typeof plan.designMeta === 'object')
+                ? JSON.parse(JSON.stringify(plan.designMeta))
+                : mpCaptureDesignMetaSnapshot();
+
             var storedRecipe = {
                 name: recipeName,
                 servings: 1,
-                ingredients: recipeIngredients,
-                applianceNotes: (meal.applianceUsed ? (meal.applianceUsed + ': ') : '') + (meal.applianceSettings || ''),
-                steps: Array.isArray(meal.steps) ? meal.steps.slice() : []
+                source: 'AI Meal',
+                slot: meal.slot || 'Lunch',
+                planTitle: plan.title || 'AI Meal Plan',
+                savedAt: new Date().toISOString(),
+                prepMinutes: meal.prepMinutes,
+                cookMinutes: meal.cookMinutes,
+                cleanupNote: meal.cleanupNote || '',
+                applianceUsed: meal.applianceUsed || '',
+                applianceSettings: meal.applianceSettings || '',
+                applianceNotes: (meal.applianceUsed ? (meal.applianceUsed + (meal.applianceSettings ? ': ' : '')) : '') + (meal.applianceSettings || ''),
+                steps: Array.isArray(meal.steps) ? meal.steps.slice() : [],
+                chefTip: meal.chefTip || '',
+                whyItWorks: meal.whyItWorks || '',
+                substitutionTip: meal.substitutionTip || '',
+                dietaryMeta: designMeta,
+                ingredients: recipeIngredients
             };
 
             if (!Array.isArray(appData.myRecipes)) appData.myRecipes = [];
@@ -21511,14 +22649,15 @@
                 appData.myRecipes.push(storedRecipe);
             }
 
-            // Also add 1-serving item to My Foods so user can search & re-log effortlessly
+            // Option A: Sync 1-serving item to My Foods under dedicated 'Meals' category linked back to the recipe blueprint
             var tot = mpComputeMealTotals(meal);
             var totalGrams = recipeIngredients.reduce(function (acc, it) { return acc + (it.grams || 0); }, 0) || 250;
             var dens = 100 / totalGrams;
             var foodItem = {
                 description: recipeName,
-                brandOwner: 'Recipe',
-                foodCategory: 'Other',
+                brandOwner: 'AI Meal',
+                foodCategory: 'Meals',
+                linkedRecipeName: recipeName,
                 servingSize: Math.max(totalGrams, 1),
                 householdServingFullText: '1 serving (~' + Math.round(totalGrams) + 'g)',
                 upc: '',
@@ -21532,11 +22671,678 @@
             };
             appData.myFoods = (appData.myFoods || []).filter(function (f) { return (f.description || '').toLowerCase() !== recipeName.toLowerCase(); });
             appData.myFoods.push(foodItem);
+            return recipeName;
+        }
 
+        function mpSaveMealAsRecipe(dayIdx, mealIdx) {
+            var plan = mpGetActivePlan();
+            var savedName = mpSaveMealToLibraryInternal(plan, dayIdx, mealIdx);
+            if (!savedName) return;
             saveData();
             if (typeof renderLibraryRecipesList === 'function') renderLibraryRecipesList();
+            if (typeof renderMyFoodsList === 'function') renderMyFoodsList();
             if (typeof renderRecentFoodsQuickList === 'function') renderRecentFoodsQuickList();
-            showToast('Saved "' + recipeName + '" to Recipes & My Foods!');
+            if (plan) mpRenderPlanViewer(plan);
+            showToast('Saved "' + savedName + '" to My Foods (Meals) & Recipes!');
+        }
+
+        // ==================== v12.9 SELECTIVE SAVE MEALS MODE (INLINE CHECKBOXES + SELECT ALL) ====================
+        function mpToggleSaveSelectMode(forceVal) {
+            var next = (typeof forceVal === 'boolean') ? forceVal : !mpRuntime.saveSelectMode;
+            mpRuntime.saveSelectMode = next;
+            if (!next) {
+                mpRuntime.selectedMealsToSave = {};
+            }
+            var plan = mpGetActivePlan();
+            if (plan) mpRenderPlanViewer(plan);
+            else mpUpdateSaveMealsBulkBar();
+        }
+
+        function mpToggleMealSaveCheck(dayIdx, mealIdx, isChecked) {
+            var key = dayIdx + '_' + mealIdx;
+            if (isChecked) mpRuntime.selectedMealsToSave[key] = true;
+            else delete mpRuntime.selectedMealsToSave[key];
+            var plan = mpGetActivePlan();
+            if (plan) {
+                // Refresh Day Tab selection badge + floating bar without collapsing anything
+                var tabsEl = document.getElementById('mpDayTabs');
+                if (tabsEl && plan.days.length > 1) {
+                    tabsEl.innerHTML = plan.days.map(function (d, idx) {
+                        var dayTotal = (d.meals || []).length;
+                        var daySelCount = 0;
+                        (d.meals || []).forEach(function (_, mi) {
+                            if (mpRuntime.selectedMealsToSave[idx + '_' + mi]) daySelCount++;
+                        });
+                        return '<button type="button" class="mp-day-tab ' + (idx === mpRuntime.selectedDayIdx ? 'active' : '') + (daySelCount > 0 ? ' has-sel' : '') + '" onclick="mpSelectPlanDay(' + idx + ')">' +
+                            escapeHtml(d.weekdayName ? d.weekdayName.slice(0, 3) : d.dayLabel) +
+                            '<small>' + daySelCount + '/' + dayTotal + ' sel</small>' +
+                        '</button>';
+                    }).join('');
+                }
+            }
+            mpUpdateSaveMealsBulkBar();
+        }
+
+        function mpUpdateSaveMealsBulkBar() {
+            var bar = document.getElementById('mpSaveMealsBulkBar');
+            if (!bar) return;
+            var resPane = document.getElementById('mpResultPane');
+            var show = Boolean(
+                mpRuntime.saveSelectMode &&
+                v10State.activeTab === 'search' &&
+                v10State.addSub === 'planner' &&
+                resPane && resPane.style.display === 'block'
+            );
+            bar.classList.toggle('visible', show);
+            if (!show) return;
+
+            var plan = mpGetActivePlan();
+            var totalMeals = 0;
+            if (plan && Array.isArray(plan.days)) {
+                plan.days.forEach(function (d) { totalMeals += (d.meals || []).length; });
+            }
+            var selCount = Object.keys(mpRuntime.selectedMealsToSave || {}).length;
+            var lbl = document.getElementById('mpSaveMealsCountLabel');
+            if (lbl) lbl.textContent = selCount + '/' + totalMeals + ' selected';
+            var allBtn = document.getElementById('mpSaveSelectAllBtn');
+            if (allBtn) allBtn.textContent = (totalMeals > 0 && selCount >= totalMeals) ? 'Clear All' : 'Select All';
+        }
+
+        function mpSaveSelectAllToggle() {
+            var plan = mpGetActivePlan();
+            if (!plan || !Array.isArray(plan.days)) return;
+            var allKeys = [];
+            plan.days.forEach(function (d, dIdx) {
+                (d.meals || []).forEach(function (_, mIdx) {
+                    allKeys.push(dIdx + '_' + mIdx);
+                });
+            });
+            var allSelected = allKeys.length > 0 && allKeys.every(function (k) { return !!mpRuntime.selectedMealsToSave[k]; });
+            mpRuntime.selectedMealsToSave = {};
+            if (!allSelected) {
+                allKeys.forEach(function (k) { mpRuntime.selectedMealsToSave[k] = true; });
+            }
+            mpRenderPlanViewer(plan);
+        }
+
+        function mpConfirmSaveSelectedMeals() {
+            var plan = mpGetActivePlan();
+            if (!plan) return;
+            var keys = Object.keys(mpRuntime.selectedMealsToSave || {});
+            if (keys.length === 0) {
+                showToast('Check at least 1 meal to save (or tap Select All)');
+                return;
+            }
+            var savedCount = 0;
+            keys.forEach(function (k) {
+                var parts = k.split('_');
+                var dIdx = parseInt(parts[0], 10);
+                var mIdx = parseInt(parts[1], 10);
+                if (!isNaN(dIdx) && !isNaN(mIdx)) {
+                    if (mpSaveMealToLibraryInternal(plan, dIdx, mIdx)) savedCount++;
+                }
+            });
+            saveData();
+            mpRuntime.saveSelectMode = false;
+            mpRuntime.selectedMealsToSave = {};
+            if (typeof renderLibraryRecipesList === 'function') renderLibraryRecipesList();
+            if (typeof renderMyFoodsList === 'function') renderMyFoodsList();
+            if (typeof renderRecentFoodsQuickList === 'function') renderRecentFoodsQuickList();
+            mpRenderPlanViewer(plan);
+            showToast('Saved ' + savedCount + ' meal' + (savedCount === 1 ? '' : 's') + ' to My Foods (Meals) & Recipes!');
+        }
+
+        // ==================== v12.9 LIVE INVENTORY MATCHER & SAVED MEAL RECALL SHEET ====================
+        var MP_PREP_STOPWORDS = {
+            fresh: 1, frozen: 1, raw: 1, cooked: 1, diced: 1, chopped: 1, sliced: 1, minced: 1,
+            shredded: 1, grated: 1, crushed: 1, cubed: 1, boneless: 1, skinless: 1, lean: 1,
+            extra: 1, organic: 1, large: 1, medium: 1, small: 1, whole: 1, baby: 1, ripe: 1,
+            canned: 1, dried: 1, plain: 1, unsweetened: 1, lowfat: 1, nonfat: 1, reduced: 1,
+            fat: 1, free: 1, virgin: 1, light: 1, thinly: 1, finely: 1, lightly: 1, toasted: 1,
+            roasted: 1, steamed: 1, grilled: 1, baked: 1, peeled: 1, pitted: 1, halved: 1,
+            quartered: 1, optional: 1, for: 1, serving: 1, to: 1, taste: 1, and: 1, or: 1, with: 1,
+            of: 1, in: 1, the: 1, a: 1, an: 1, no: 1, added: 1, unsalted: 1, salted: 1
+        };
+
+        var MP_PANTRY_STAPLES = [
+            'salt', 'sea salt', 'kosher salt', 'black pepper', 'pepper', 'peppercorn',
+            'olive oil', 'avocado oil', 'vegetable oil', 'canola oil', 'cooking spray', 'spray oil', 'oil spray',
+            'garlic', 'garlic powder', 'onion powder', 'paprika', 'smoked paprika', 'cumin',
+            'oregano', 'basil', 'thyme', 'rosemary', 'italian seasoning', 'cinnamon', 'chili powder',
+            'red pepper flake', 'cayenne', 'dried herb', 'spice', 'seasoning', 'curry powder', 'turmeric',
+            'ginger powder', 'water', 'ice', 'vinegar', 'apple cider vinegar', 'balsamic vinegar',
+            'lemon juice', 'lime juice', 'soy sauce', 'tamari', 'mustard', 'dijon mustard',
+            'hot sauce', 'worcestershire', 'baking powder', 'baking soda', 'cornstarch', 'honey', 'maple syrup'
+        ];
+
+        function mpStemWord(w) {
+            if (!w || w.length <= 3) return w;
+            if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
+            if (w.endsWith('oes') && w.length > 4) return w.slice(0, -2);
+            if (w.endsWith('es') && /(s|x|z|ch|sh)es$/.test(w)) return w.slice(0, -2);
+            if (w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('us')) return w.slice(0, -1);
+            return w;
+        }
+
+        function mpNormalizeFoodTokens(rawName) {
+            var cleaned = String(rawName || '')
+                .toLowerCase()
+                .replace(/\([^)]*\)/g, ' ')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\b\d+(\.\d+)?\s*(oz|g|lb|lbs|cup|cups|tbsp|tsp|ml|kg|pk|pack|can|bag|bunch|clove|cloves|slice|slices)?\b/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if (!cleaned) return [];
+            var rawTokens = cleaned.split(' ');
+            var tokens = [];
+            rawTokens.forEach(function (t) {
+                if (!t || MP_PREP_STOPWORDS[t]) return;
+                var st = mpStemWord(t);
+                if (st && !MP_PREP_STOPWORDS[st] && tokens.indexOf(st) === -1) {
+                    tokens.push(st);
+                }
+            });
+            if (!tokens.length) {
+                rawTokens.forEach(function (t) {
+                    var st = mpStemWord(t);
+                    if (st && tokens.indexOf(st) === -1) tokens.push(st);
+                });
+            }
+            return tokens;
+        }
+
+        function mpIsPantryStaple(ingName) {
+            var norm = String(ingName || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!norm) return false;
+            var normTokens = mpNormalizeFoodTokens(norm);
+            var joined = normTokens.join(' ');
+            for (var i = 0; i < MP_PANTRY_STAPLES.length; i++) {
+                var sp = MP_PANTRY_STAPLES[i];
+                if (norm === sp || joined === sp) return true;
+                var spTokens = mpNormalizeFoodTokens(sp);
+                if (spTokens.length > 0 && normTokens.length > 0 && normTokens.length <= spTokens.length + 1) {
+                    if (spTokens.every(function (t) { return normTokens.indexOf(t) !== -1; })) return true;
+                }
+            }
+            return false;
+        }
+
+        function mpTokensMatchInventory(ingTokens, invTokens) {
+            if (!ingTokens.length || !invTokens.length) return false;
+            var ingAllInInv = ingTokens.every(function (t) { return invTokens.indexOf(t) !== -1; });
+            var invAllInIng = invTokens.every(function (t) { return ingTokens.indexOf(t) !== -1; });
+            if (ingAllInInv || invAllInIng) return true;
+            // Handle compound matches where 2+ meaningful tokens match (e.g., "greek yogurt plain" vs "plain greek yogurt 2%")
+            var overlap = 0;
+            ingTokens.forEach(function (t) { if (invTokens.indexOf(t) !== -1) overlap++; });
+            if (overlap >= 2) return true;
+            return false;
+        }
+
+        function mpMatchRecipeAgainstInventory(recipe) {
+            ensureV12DataDefaults();
+            var inv = appData.mealPlanner.currentInventory || [];
+            var assumeStaples = appData.mealPlanner.assumePantryStaples !== false;
+            var invIndexed = inv.map(function (it) {
+                return { item: it, tokens: mpNormalizeFoodTokens(it.name) };
+            });
+
+            var onHand = [];
+            var pantry = [];
+            var missing = [];
+
+            (recipe && recipe.ingredients ? recipe.ingredients : []).forEach(function (ing) {
+                var ingName = (ing && ing.food && ing.food.description) || (ing && ing.name) || 'Ingredient';
+                var ingTokens = mpNormalizeFoodTokens(ingName);
+                var matchedInv = null;
+                for (var i = 0; i < invIndexed.length; i++) {
+                    if (mpTokensMatchInventory(ingTokens, invIndexed[i].tokens)) {
+                        matchedInv = invIndexed[i].item;
+                        break;
+                    }
+                }
+                if (matchedInv) {
+                    onHand.push({ ing: ing, name: ingName, invItem: matchedInv });
+                } else if (assumeStaples && mpIsPantryStaple(ingName)) {
+                    pantry.push({ ing: ing, name: ingName });
+                } else {
+                    missing.push({ ing: ing, name: ingName });
+                }
+            });
+
+            return {
+                onHand: onHand,
+                pantry: pantry,
+                missing: missing,
+                totalNonPantry: onHand.length + missing.length,
+                inventoryEmpty: inv.length === 0
+            };
+        }
+
+        function mpFindLinkedRecipeForFood(food) {
+            if (!food || !Array.isArray(appData.myRecipes) || !appData.myRecipes.length) return null;
+            var targetName = String(food.linkedRecipeName || food.description || '').trim().toLowerCase();
+            if (!targetName) return null;
+            var found = appData.myRecipes.find(function (r) {
+                return String(r && r.name || '').trim().toLowerCase() === targetName;
+            });
+            return found || null;
+        }
+
+        function mpFindLinkedRecipeIndexForFood(food) {
+            if (!food || !Array.isArray(appData.myRecipes) || !appData.myRecipes.length) return -1;
+            var targetName = String(food.linkedRecipeName || food.description || '').trim().toLowerCase();
+            if (!targetName) return -1;
+            return appData.myRecipes.findIndex(function (r) {
+                return String(r && r.name || '').trim().toLowerCase() === targetName;
+            });
+        }
+
+        function mpHandleMyFoodRowTap(foodIndex) {
+            var food = appData.myFoods && appData.myFoods[foodIndex];
+            if (!food) return;
+            var recIdx = mpFindLinkedRecipeIndexForFood(food);
+            if (recIdx >= 0) {
+                mpOpenMealRecallSheet(recIdx, foodIndex);
+            } else {
+                showCustomFoodModal(foodIndex);
+            }
+        }
+
+        function mpOpenMealRecallSheet(recipeIdx, myFoodIdx) {
+            if (!Array.isArray(appData.myRecipes) || !appData.myRecipes[recipeIdx]) return;
+            var recipe = appData.myRecipes[recipeIdx];
+            var resolvedFoodIdx = (typeof myFoodIdx === 'number' && myFoodIdx >= 0) ? myFoodIdx : -1;
+            if (resolvedFoodIdx < 0 && Array.isArray(appData.myFoods)) {
+                resolvedFoodIdx = appData.myFoods.findIndex(function (f) {
+                    return String(f && f.description || '').trim().toLowerCase() === String(recipe.name || '').trim().toLowerCase();
+                });
+            }
+            mpRuntime.recallRef = { recipeIdx: recipeIdx, myFoodIdx: resolvedFoodIdx };
+            // Default all detail sections to collapsed so user taps only what they want
+            mpRuntime.recallOpenSections = { inventory: false, ingredients: false, steps: false, diet: false };
+            mpRenderMealRecallSheet();
+            document.getElementById('mpMealRecallModal').style.display = 'flex';
+        }
+
+        function mpCloseMealRecallSheet() {
+            document.getElementById('mpMealRecallModal').style.display = 'none';
+            mpRuntime.recallRef = null;
+        }
+
+        function mpToggleRecallSection(key) {
+            if (!mpRuntime.recallOpenSections) mpRuntime.recallOpenSections = { inventory: false, ingredients: false, steps: false, diet: false };
+            mpRuntime.recallOpenSections[key] = !mpRuntime.recallOpenSections[key];
+            mpRenderMealRecallSheet();
+        }
+
+        function mpToggleAllRecallSections() {
+            var keys = ['inventory', 'ingredients', 'steps', 'diet'];
+            var secs = mpRuntime.recallOpenSections || {};
+            var allOpen = keys.every(function (k) { return !!secs[k]; });
+            keys.forEach(function (k) { secs[k] = !allOpen; });
+            mpRuntime.recallOpenSections = secs;
+            mpRenderMealRecallSheet();
+        }
+
+        function mpCopyMissingRecallIngredients() {
+            var ref = mpRuntime.recallRef;
+            if (!ref || !appData.myRecipes || !appData.myRecipes[ref.recipeIdx]) return;
+            var recipe = appData.myRecipes[ref.recipeIdx];
+            var match = mpMatchRecipeAgainstInventory(recipe);
+            if (!match.missing.length) {
+                showToast('No missing ingredients!');
+                return;
+            }
+            var lines = ['Needed for ' + (recipe.name || 'Saved Meal') + ':'];
+            match.missing.forEach(function (m) {
+                var amtStr = (m.ing && m.ing.amount) ? (m.ing.amount + ' ' + (m.ing.unit || 'serv') + ' ') : '';
+                lines.push('- ' + amtStr + m.name);
+            });
+            var text = lines.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () { showToast('Missing ingredients copied!'); }).catch(function () { prompt('Copy missing ingredients:', text); });
+            } else {
+                prompt('Copy missing ingredients:', text);
+            }
+        }
+
+        function mpOpenLogForRecipe(recipeIdx) {
+            if (!Array.isArray(appData.myRecipes) || !appData.myRecipes[recipeIdx]) return;
+            var recipe = appData.myRecipes[recipeIdx];
+            var foodIdx = Array.isArray(appData.myFoods)
+                ? appData.myFoods.findIndex(function (f) {
+                    return String(f && f.description || '').trim().toLowerCase() === String(recipe.name || '').trim().toLowerCase();
+                })
+                : -1;
+            mpCloseMealRecallSheet();
+            if (foodIdx >= 0) {
+                copyMyFoodToDay(foodIdx);
+                return;
+            }
+            // Fallback when recipe is not synced into My Foods: open copyToDayModal directly using recipe blueprint
+            currentMyFoodCopyIndex = -1;
+            currentCopyIndex = -1;
+            window.isCopyingMultipleSelectedItems = false;
+            window.currentCopyLinkedRecipe = recipe;
+
+            var activeDayEl = document.getElementById('daySelect');
+            if (activeDayEl && activeDayEl.value) document.getElementById('copyToDaySelect').value = activeDayEl.value;
+            var mealEl = document.getElementById('copyMealSelect');
+            if (mealEl && recipe.slot && ['Breakfast', 'Lunch', 'Dinner', 'Discretionary', 'Other'].indexOf(recipe.slot) !== -1) {
+                mealEl.value = recipe.slot;
+            }
+            var amtEl = document.getElementById('copyAmountInput');
+            var unitEl = document.getElementById('copyUnitSelect');
+            var grpEl = document.getElementById('copyFoodGroupSelect');
+            if (amtEl) amtEl.value = 1;
+            if (unitEl) populateUnitDropdown(unitEl, 'servings');
+            if (grpEl) grpEl.value = 'Other';
+
+            document.getElementById('copyMealGroup').style.display = 'block';
+            document.getElementById('copyAmountGroup').style.display = 'block';
+            var modeWrap = document.getElementById('copyLogModeGroup');
+            if (modeWrap) modeWrap.style.display = (recipe.ingredients && recipe.ingredients.length) ? 'block' : 'none';
+            var prefMode = (appData.mealPlanner && appData.mealPlanner.preferredMealLogMode) || 'single';
+            setCopyMealLogMode(prefMode);
+            document.getElementById('copyToDayTitle').textContent = 'Log Saved Meal';
+            document.getElementById('copyToDayDesc').textContent = recipe.name || 'Saved Recipe';
+            updateCopyToDayPreview();
+            document.getElementById('copyToDayModal').style.display = 'flex';
+        }
+
+        function mpRenderMealRecallSheet() {
+            var ref = mpRuntime.recallRef;
+            if (!ref || !appData.myRecipes || !appData.myRecipes[ref.recipeIdx]) return;
+            var recipe = appData.myRecipes[ref.recipeIdx];
+            var secs = mpRuntime.recallOpenSections || { inventory: false, ingredients: false, steps: false, diet: false };
+
+            // Header badges + title
+            var badgesEl = document.getElementById('mpRecallBadges');
+            if (badgesEl) {
+                var bHtml = '';
+                if (recipe.slot) {
+                    bHtml += '<span class="mp-meal-slot-badge">' + escapeHtml(recipe.slot === 'Discretionary' ? 'Snack' : recipe.slot) + '</span>';
+                }
+                bHtml += '<span class="mp-saved-badge">' + escapeHtml(recipe.source === 'AI Meal' ? 'AI Meal' : 'Recipe') + '</span>';
+                if (recipe.servings && recipe.servings !== 1) {
+                    bHtml += '<span class="mp-meta-pill" style="padding:2px 7px;">Serves ' + escapeHtml(String(recipe.servings)) + '</span>';
+                }
+                badgesEl.innerHTML = bHtml;
+            }
+            var titleEl = document.getElementById('mpRecallTitle');
+            if (titleEl) titleEl.textContent = recipe.name || 'Saved Meal';
+
+            // Meta pills & Per-Serving Macro strip
+            var serv = parseFloat(recipe.servings) || 1;
+            var tCal = 0, tPro = 0, tCarb = 0, tFat = 0, tFib = 0, tGrams = 0;
+            (recipe.ingredients || []).forEach(function (ing) {
+                var n = (ing && ing.nutrients) || {};
+                tCal += parseFloat(n.calories) || 0;
+                tPro += parseFloat(n.protein) || 0;
+                tCarb += parseFloat(n.carbs) || 0;
+                tFat += parseFloat(n.fat) || 0;
+                tFib += parseFloat(n.fiber) || 0;
+                tGrams += parseFloat(ing.grams) || 0;
+            });
+            var pCal = Math.round(tCal / serv);
+            var pPro = Math.round(tPro / serv);
+            var pCarb = Math.round(tCarb / serv);
+            var pFat = Math.round(tFat / serv);
+            var pFib = Math.round((tFib / serv) * 10) / 10;
+            var pEmp = calculateEmpPoints(tCal / serv, tFat / serv, tFib / serv);
+            var pGrams = Math.round(tGrams / serv);
+
+            var pillsEl = document.getElementById('mpRecallMetaPills');
+            if (pillsEl) {
+                var pHtml = '';
+                if (recipe.prepMinutes !== undefined && recipe.prepMinutes !== null) pHtml += '<span class="mp-meta-pill">&#9201; ' + Math.round(recipe.prepMinutes) + 'm prep</span>';
+                if (recipe.cookMinutes !== undefined && recipe.cookMinutes !== null) pHtml += '<span class="mp-meta-pill">&#128293; ' + Math.round(recipe.cookMinutes) + 'm cook</span>';
+                if (recipe.cleanupNote) pHtml += '<span class="mp-meta-pill">&#129532; ' + escapeHtml(recipe.cleanupNote) + '</span>';
+                pillsEl.innerHTML = pHtml;
+                pillsEl.style.display = pHtml ? 'flex' : 'none';
+            }
+            var macroEl = document.getElementById('mpRecallMacroStrip');
+            if (macroEl) {
+                macroEl.innerHTML =
+                    '<span>' + pCal + ' cal</span>' +
+                    '<span style="color:var(--protein-color);">' + pPro + 'g P</span>' +
+                    '<span>' + pCarb + 'g C</span>' +
+                    '<span>' + pFat + 'g F</span>' +
+                    '<span style="color:var(--success);">' + pFib + 'g Fib</span>' +
+                    '<span style="color:var(--emp-color);">' + pEmp.toFixed(1) + ' pts</span>';
+            }
+
+            // Expand All button state
+            var allExpBtn = document.getElementById('mpRecallExpandAllBtn');
+            if (allExpBtn) {
+                var allOpen = ['inventory', 'ingredients', 'steps', 'diet'].every(function (k) { return !!secs[k]; });
+                allExpBtn.textContent = allOpen ? 'Collapse All' : 'Expand All';
+            }
+
+            // ---- Section 1: Live Kitchen Inventory Check (On Hand vs. Missing) ----
+            var invBox = document.getElementById('mpRecallSec_inventory');
+            if (invBox) {
+                var invOpen = !!secs.inventory;
+                var match = mpMatchRecipeAgainstInventory(recipe);
+                var invSumText = '';
+                var invBadgeHtml = '';
+                if (match.inventoryEmpty) {
+                    invSumText = 'Current Inventory is empty — add items in Meal Planner';
+                } else if (match.totalNonPantry === 0 && match.pantry.length > 0) {
+                    invSumText = 'All items covered by Pantry Staples';
+                    invBadgeHtml = '<span class="mp-inv-pill-ok">Ready</span>';
+                } else if (match.missing.length === 0) {
+                    invSumText = 'Ready to cook — all ' + match.onHand.length + ' items on hand!' + (match.pantry.length ? (' (+' + match.pantry.length + ' pantry)') : '');
+                    invBadgeHtml = '<span class="mp-inv-pill-ok">&#10003; Ready</span>';
+                } else {
+                    invSumText = match.onHand.length + '/' + match.totalNonPantry + ' on hand · ' + match.missing.length + ' needed' + (match.pantry.length ? (' · ' + match.pantry.length + ' pantry') : '');
+                    invBadgeHtml = '<span class="mp-inv-pill-miss">' + match.missing.length + ' needed</span>';
+                }
+
+                var invBody = '';
+                if (match.inventoryEmpty) {
+                    invBody += '<div class="mp-callout-note" style="margin-bottom:8px;">Your <strong>Current Inventory</strong> is currently empty. Scan fridge photos or add foods inside <strong>Add &rarr; AI Meal Planner</strong> to see live on-hand vs. missing checks here!</div>';
+                }
+                if (match.onHand.length > 0) {
+                    invBody += '<div class="mp-recall-subhead"><span style="color:var(--success);">On Hand in Current Inventory (' + match.onHand.length + ')</span></div>' +
+                        '<ul class="mp-recall-list">' +
+                        match.onHand.map(function (m) {
+                            var extra = [];
+                            if (m.invItem && m.invItem.qty) extra.push(m.invItem.qty);
+                            if (m.invItem && m.invItem.useFirst) extra.push('⚡ Use First');
+                            return '<li>' +
+                                '<div><strong>' + escapeHtml(m.name) + '</strong>' + (extra.length ? ('<div style="font-size:11px; color:var(--text-muted);">Matched: ' + escapeHtml(m.invItem.name) + ' (' + escapeHtml(extra.join(' · ')) + ')</div>') : '') + '</div>' +
+                                '<span class="mp-inv-pill-ok">&#10003; On Hand</span>' +
+                            '</li>';
+                        }).join('') +
+                        '</ul>';
+                }
+                if (match.missing.length > 0) {
+                    invBody += '<div class="mp-recall-subhead">' +
+                            '<span style="color:#b45309;">Not in Current Inventory (' + match.missing.length + ')</span>' +
+                            '<button type="button" class="icon-pill-btn neutral" style="height:24px; font-size:11px; padding:0 8px; text-transform:none; letter-spacing:0;" onclick="mpCopyMissingRecallIngredients()">Copy Missing</button>' +
+                        '</div>' +
+                        '<ul class="mp-recall-list">' +
+                        match.missing.map(function (m) {
+                            var qtyTxt = (m.ing && m.ing.amount) ? (m.ing.amount + ' ' + (m.ing.unit || 'serv')) : '';
+                            return '<li>' +
+                                '<div><strong>' + escapeHtml(m.name) + '</strong>' + (qtyTxt ? ('<div style="font-size:11px; color:var(--text-muted);">Needed: ' + escapeHtml(qtyTxt) + '</div>') : '') + '</div>' +
+                                '<span class="mp-inv-pill-miss">Missing</span>' +
+                            '</li>';
+                        }).join('') +
+                        '</ul>';
+                }
+                if (match.pantry.length > 0) {
+                    invBody += '<div class="mp-recall-subhead"><span>Assumed Pantry Staples (' + match.pantry.length + ')</span></div>' +
+                        '<div class="mp-chip-group" style="margin-top:0;">' +
+                        match.pantry.map(function (m) {
+                            return '<span class="mp-inv-pill-pantry">' + escapeHtml(m.name) + '</span>';
+                        }).join('') +
+                        '</div>';
+                }
+
+                invBox.innerHTML =
+                    '<button type="button" class="mp-sec-head-btn" onclick="mpToggleRecallSection(\'inventory\')" aria-expanded="' + (invOpen ? 'true' : 'false') + '">' +
+                        '<div class="mp-sec-head-left">' +
+                            '<div class="mp-sec-title-row"><h4 class="mp-card-title" style="font-size:13.5px;">Kitchen Inventory Check</h4></div>' +
+                            '<div class="mp-sec-summary">' + escapeHtml(invSumText) + '</div>' +
+                        '</div>' +
+                        '<div class="mp-sec-head-right">' +
+                            invBadgeHtml +
+                            '<span class="v10-collapse-chevron' + (invOpen ? '' : ' collapsed') + '" aria-hidden="true">' + MP_CHEVRON_SVG + '</span>' +
+                        '</div>' +
+                    '</button>' +
+                    '<div class="mp-sec-body' + (invOpen ? '' : ' collapsed') + '">' + invBody + '</div>';
+            }
+
+            // ---- Section 2: Ingredients ----
+            var ingBox = document.getElementById('mpRecallSec_ingredients');
+            if (ingBox) {
+                var ingOpen = !!secs.ingredients;
+                var ings = recipe.ingredients || [];
+                var ingListHtml = ings.length
+                    ? ('<ul class="mp-ing-list" style="margin-bottom:0;">' + ings.map(function (ing) {
+                        var nm = (ing.food && ing.food.description) || ing.name || 'Ingredient';
+                        var cat = ing.category || (ing.food && ing.food.foodCategory) || '';
+                        var pr = (ing.nutrients && ing.nutrients.protein !== undefined) ? (' · ' + Math.round(ing.nutrients.protein) + 'g P') : '';
+                        return '<li>' +
+                            '<div><strong>' + escapeHtml(nm) + '</strong>' + (cat && cat !== 'Other' ? (' <span class="mp-ing-loc">[' + escapeHtml(cat) + ']</span>') : '') + '</div>' +
+                            '<div style="white-space:nowrap; font-size:12px; color:var(--text-secondary);">' + escapeHtml(String(ing.amount || 1) + ' ' + (ing.unit || 'serv')) + pr + '</div>' +
+                        '</li>';
+                    }).join('') + '</ul>')
+                    : '<div style="font-size:12.5px; color:var(--text-muted);">No ingredients recorded.</div>';
+
+                ingBox.innerHTML =
+                    '<button type="button" class="mp-sec-head-btn" onclick="mpToggleRecallSection(\'ingredients\')" aria-expanded="' + (ingOpen ? 'true' : 'false') + '">' +
+                        '<div class="mp-sec-head-left">' +
+                            '<div class="mp-sec-title-row"><h4 class="mp-card-title" style="font-size:13.5px;">Ingredients</h4></div>' +
+                            '<div class="mp-sec-summary">' + ings.length + ' ingredient' + (ings.length === 1 ? '' : 's') + (pGrams > 0 ? (' · ~' + pGrams + 'g per serving') : '') + '</div>' +
+                        '</div>' +
+                        '<div class="mp-sec-head-right">' +
+                            '<span class="v10-collapse-chevron' + (ingOpen ? '' : ' collapsed') + '" aria-hidden="true">' + MP_CHEVRON_SVG + '</span>' +
+                        '</div>' +
+                    '</button>' +
+                    '<div class="mp-sec-body' + (ingOpen ? '' : ' collapsed') + '">' + ingListHtml + '</div>';
+            }
+
+            // ---- Section 3: Recipe Instructions & Appliance Settings ----
+            var stepsBox = document.getElementById('mpRecallSec_steps');
+            if (stepsBox) {
+                var stepsOpen = !!secs.steps;
+                var stepsArr = Array.isArray(recipe.steps) ? recipe.steps : [];
+                var appLine = recipe.applianceUsed || recipe.applianceSettings || recipe.applianceNotes || '';
+                var stepsSum = [];
+                if (recipe.applianceUsed) stepsSum.push(recipe.applianceUsed);
+                if (stepsArr.length > 0) stepsSum.push(stepsArr.length + ' step' + (stepsArr.length === 1 ? '' : 's'));
+                var stepsBody = '';
+                if (appLine) {
+                    stepsBody += '<div class="mp-appliance-callout"><strong>' + escapeHtml(recipe.applianceUsed || 'Appliance') + ':</strong> ' +
+                        escapeHtml(recipe.applianceSettings || recipe.applianceNotes || '') + '</div>';
+                }
+                if (stepsArr.length > 0) {
+                    stepsBody += '<ol class="mp-steps-list" style="margin-bottom:0;">' + stepsArr.map(function (st) {
+                        return '<li>' + escapeHtml(st) + '</li>';
+                    }).join('') + '</ol>';
+                }
+                if (!stepsBody) {
+                    stepsBody = '<div style="font-size:12.5px; color:var(--text-muted);">No cooking instructions or appliance settings saved for this recipe.</div>';
+                }
+
+                stepsBox.innerHTML =
+                    '<button type="button" class="mp-sec-head-btn" onclick="mpToggleRecallSection(\'steps\')" aria-expanded="' + (stepsOpen ? 'true' : 'false') + '">' +
+                        '<div class="mp-sec-head-left">' +
+                            '<div class="mp-sec-title-row"><h4 class="mp-card-title" style="font-size:13.5px;">Recipe Instructions &amp; Appliance</h4></div>' +
+                            '<div class="mp-sec-summary">' + escapeHtml(stepsSum.length ? stepsSum.join(' · ') : 'No instructions recorded') + '</div>' +
+                        '</div>' +
+                        '<div class="mp-sec-head-right">' +
+                            '<span class="v10-collapse-chevron' + (stepsOpen ? '' : ' collapsed') + '" aria-hidden="true">' + MP_CHEVRON_SVG + '</span>' +
+                        '</div>' +
+                    '</button>' +
+                    '<div class="mp-sec-body' + (stepsOpen ? '' : ' collapsed') + '">' + stepsBody + '</div>';
+            }
+
+            // ---- Section 4: Dietary Plan, Restrictions & Chef Notes ----
+            var dietBox = document.getElementById('mpRecallSec_diet');
+            if (dietBox) {
+                var dietOpen = !!secs.diet;
+                var dm = recipe.dietaryMeta || {};
+                var dPlans = Array.isArray(dm.dietaryPlans) ? dm.dietaryPlans : [];
+                var dAllergies = Array.isArray(dm.allergies) ? dm.allergies : [];
+                var dPriors = Array.isArray(dm.priorities) ? dm.priorities : [];
+                var sumParts = [];
+                dPlans.slice(0, 2).forEach(function (x) { sumParts.push(x.split('(')[0].trim()); });
+                dAllergies.slice(0, 2).forEach(function (x) { sumParts.push(x.split('/')[0].trim()); });
+                var tipCnt = (recipe.chefTip ? 1 : 0) + (recipe.whyItWorks ? 1 : 0) + (recipe.substitutionTip ? 1 : 0);
+                if (tipCnt > 0) sumParts.push(tipCnt + ' chef note' + (tipCnt === 1 ? '' : 's'));
+
+                var dietBody = '';
+                if (dPlans.length > 0 || dAllergies.length > 0) {
+                    dietBody += '<div class="mp-recall-subhead"><span>Dietary Plan &amp; Restrictions</span></div><div class="mp-chip-group" style="margin-top:0; margin-bottom:8px;">';
+                    dPlans.forEach(function (p) { dietBody += '<span class="mp-chip diet" style="cursor:default;">' + escapeHtml(p) + '</span>'; });
+                    dAllergies.forEach(function (a) { dietBody += '<span class="mp-chip allergy" style="cursor:default;">' + escapeHtml(a) + '</span>'; });
+                    dietBody += '</div>';
+                }
+                if (dPriors.length > 0) {
+                    dietBody += '<div class="mp-recall-subhead"><span>Meal Guidelines</span></div><div class="mp-chip-group" style="margin-top:0; margin-bottom:8px;">' +
+                        dPriors.map(function (pr) { return '<span class="mp-chip prioritize" style="cursor:default;">' + escapeHtml(pr) + '</span>'; }).join('') +
+                    '</div>';
+                }
+                if (recipe.chefTip) dietBody += '<div class="mp-callout-note"><strong>Chef Tip:</strong> ' + escapeHtml(recipe.chefTip) + '</div>';
+                if (recipe.whyItWorks) dietBody += '<div class="mp-callout-note"><strong>Why It Works:</strong> ' + escapeHtml(recipe.whyItWorks) + '</div>';
+                if (recipe.substitutionTip) dietBody += '<div class="mp-callout-note"><strong>Easy Swap:</strong> ' + escapeHtml(recipe.substitutionTip) + '</div>';
+                if (recipe.planTitle || recipe.savedAt) {
+                    var dtStr = recipe.savedAt ? (' · Saved ' + new Date(recipe.savedAt).toLocaleDateString()) : '';
+                    dietBody += '<div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">' + escapeHtml((recipe.planTitle || 'Saved Meal') + dtStr) + '</div>';
+                }
+                if (!dietBody) {
+                    dietBody = '<div style="font-size:12.5px; color:var(--text-muted);">No dietary plan restrictions or notes recorded for this recipe.</div>';
+                }
+
+                dietBox.innerHTML =
+                    '<button type="button" class="mp-sec-head-btn" onclick="mpToggleRecallSection(\'diet\')" aria-expanded="' + (dietOpen ? 'true' : 'false') + '">' +
+                        '<div class="mp-sec-head-left">' +
+                            '<div class="mp-sec-title-row"><h4 class="mp-card-title" style="font-size:13.5px;">Dietary Plan, Restrictions &amp; Notes</h4></div>' +
+                            '<div class="mp-sec-summary">' + escapeHtml(sumParts.length ? sumParts.join(' · ') : 'View dietary tags & chef notes') + '</div>' +
+                        '</div>' +
+                        '<div class="mp-sec-head-right">' +
+                            '<span class="v10-collapse-chevron' + (dietOpen ? '' : ' collapsed') + '" aria-hidden="true">' + MP_CHEVRON_SVG + '</span>' +
+                        '</div>' +
+                    '</button>' +
+                    '<div class="mp-sec-body' + (dietOpen ? '' : ' collapsed') + '">' + dietBody + '</div>';
+            }
+
+            // ---- Footer Actions ----
+            var foot = document.getElementById('mpRecallFooter');
+            if (foot) {
+                var rIdx = ref.recipeIdx;
+                var fIdx = ref.myFoodIdx;
+                foot.innerHTML =
+                    '<button type="button" class="v10-btn" style="flex:1.4; height:44px; font-size:14px;" onclick="mpOpenLogForRecipe(' + rIdx + ')">+ Log Meal</button>' +
+                    '<button type="button" class="v10-btn secondary" style="flex:1; height:44px; font-size:13.5px;" onclick="mpCloseMealRecallSheet(); openV10StoredRecipe(' + rIdx + ');">Edit Recipe</button>' +
+                    (fIdx >= 0 ? ('<button type="button" class="icon-pill-btn neutral" style="height:44px; font-size:12.5px;" onclick="mpCloseMealRecallSheet(); showCustomFoodModal(' + fIdx + ');">Edit Food</button>') : '') +
+                    '<button type="button" class="icon-pill-btn danger" style="height:44px; font-size:12.5px;" onclick="mpDeleteRecalledMeal()">Delete</button>';
+            }
+        }
+
+        function mpDeleteRecalledMeal() {
+            var ref = mpRuntime.recallRef;
+            if (!ref || !appData.myRecipes || !appData.myRecipes[ref.recipeIdx]) return;
+            var rec = appData.myRecipes[ref.recipeIdx];
+            var nm = rec.name || 'this meal';
+            if (!confirm('Delete "' + nm + '" from Recipes & My Foods?')) return;
+            appData.myRecipes.splice(ref.recipeIdx, 1);
+            if (Array.isArray(appData.myFoods)) {
+                appData.myFoods = appData.myFoods.filter(function (f) {
+                    return String(f && f.description || '').trim().toLowerCase() !== String(nm).trim().toLowerCase();
+                });
+            }
+            saveData();
+            mpCloseMealRecallSheet();
+            if (typeof renderLibraryRecipesList === 'function') renderLibraryRecipesList();
+            if (typeof renderMyFoodsList === 'function') renderMyFoodsList();
+            if (typeof renderRecentFoodsQuickList === 'function') renderRecentFoodsQuickList();
+            showToast('Deleted "' + nm + '"');
         }
 
         async function mpSwapSingleMeal(dayIdx, mealIdx) {
@@ -21549,7 +23355,11 @@
             showToast('Swapping ' + oldMeal.title + '...');
 
             var singleMealSchema = mpBuildPlanJsonSchema().properties.days.items.properties.meals.items;
-            var swapPrompt = 'Replace ONLY this single meal (' + day.dayLabel + ' — ' + oldMeal.slot + ': "' + oldMeal.title + '") with a fresh, distinct alternative that still honors all dietary restrictions, priorities, appliances, and available items (' + (plan.detectedFoods.join(', ') || 'previously provided ingredients') + '). Keep slot strictly "' + oldMeal.slot + '".';
+            var curInvNames = (appData.mealPlanner && Array.isArray(appData.mealPlanner.currentInventory))
+                ? appData.mealPlanner.currentInventory.map(function (it) { return it.name; }).filter(Boolean)
+                : [];
+            var availList = (plan.detectedFoods && plan.detectedFoods.length ? plan.detectedFoods : curInvNames).join(', ') || 'previously provided ingredients';
+            var swapPrompt = 'Replace ONLY this single meal (' + day.dayLabel + ' — ' + oldMeal.slot + ': "' + oldMeal.title + '") with a fresh, distinct alternative that still honors all dietary restrictions, priorities, appliances, and available items (' + availList + '). Keep slot strictly "' + oldMeal.slot + '".';
 
             try {
                 var res = await callGeminiInteraction({
@@ -21597,6 +23407,7 @@
                     plan.title = updated.planTitle || plan.title;
                     plan.summaryNote = updated.summaryNote || plan.summaryNote;
                     if (Array.isArray(updated.prepRoadmap)) plan.prepRoadmap = updated.prepRoadmap;
+                    if (Array.isArray(updated.detectedFoods) && updated.detectedFoods.length > 0) plan.detectedFoods = updated.detectedFoods;
                     if (Array.isArray(updated.groceryTopUps)) {
                         plan.groceryTopUps = updated.groceryTopUps.map(function (g) { return Object.assign({}, g, { checked: false }); });
                     }
@@ -21623,11 +23434,56 @@
             }
         }
 
-        // ==================== SAVED PLANS MODAL & STORAGE CLEANUP ====================
+        // ==================== SAVED PLANS MODAL, PINNING & STORAGE CLEANUP ====================
+        function mpTogglePinSavedPlan(idx) {
+            ensureV12DataDefaults();
+            var p = appData.mealPlanner.savedPlans[idx];
+            if (!p) return;
+            p.pinned = !p.pinned;
+            saveData();
+            mpOpenSavedPlansModal();
+            showToast(p.pinned ? 'Pinned "' + (p.title || 'Plan') + '"' : 'Unpinned "' + (p.title || 'Plan') + '"');
+        }
+
+        function mpUpdateMaxSavedPlans(rawVal) {
+            ensureV12DataDefaults();
+            var prevCap = parseInt(appData.mealPlanner.maxSavedPlans, 10);
+            if (isNaN(prevCap)) prevCap = 10;
+            var nextCap = parseInt(rawVal, 10);
+            if (isNaN(nextCap) || nextCap < 0) nextCap = 10;
+
+            var unpinned = (appData.mealPlanner.savedPlans || []).filter(function (p) { return p && !p.pinned; });
+            if (nextCap > 0 && unpinned.length > nextCap) {
+                var excess = unpinned.length - nextCap;
+                if (!confirm('You currently have ' + unpinned.length + ' unpinned saved plan(s). Lowering the limit to ' + nextCap + ' will remove the ' + excess + ' oldest unpinned plan(s). Continue?')) {
+                    var sel = document.getElementById('mpMaxSavedPlansSelect');
+                    if (sel) sel.value = String(prevCap);
+                    return;
+                }
+            }
+            appData.mealPlanner.maxSavedPlans = nextCap;
+            var trimmed = mpPruneSavedPlans();
+            saveData();
+            mpUpdateLaunchTileStatus();
+            showManageStorageModal();
+            showToast(nextCap === 0
+                ? 'Saved Meal Plans set to Unlimited'
+                : ('Max auto-saved plans set to ' + nextCap + (trimmed > 0 ? (' · removed ' + trimmed + ' oldest') : '')));
+        }
+
         function mpOpenSavedPlansModal() {
             ensureV12DataDefaults();
             var list = document.getElementById('mpSavedPlansList');
+            var hintEl = document.getElementById('mpSavedPlansHint');
             var plans = appData.mealPlanner.savedPlans || [];
+            var maxCap = parseInt(appData.mealPlanner.maxSavedPlans, 10);
+            if (hintEl) {
+                if (maxCap === 0) {
+                    hintEl.textContent = 'Unlimited auto-saved plans enabled (text-only; photos are never stored). Adjust anytime in Profile → Manage Storage.';
+                } else {
+                    hintEl.textContent = 'Keeping up to ' + (isNaN(maxCap) ? 10 : maxCap) + ' recent unpinned plans (text-only). Tap ★ to pin favorites or adjust the limit in Profile → Manage Storage.';
+                }
+            }
             if (list) {
                 if (!plans.length) {
                     list.innerHTML = '<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:13.5px;">No saved meal plans yet.</div>';
@@ -21638,9 +23494,10 @@
                         return '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px; border:1px solid ' + (isActive ? 'var(--accent)' : 'var(--border)') + '; border-radius:12px; margin-bottom:8px; background:var(--surface-subtle);">' +
                             '<div style="min-width:0; flex:1; cursor:pointer;" onclick="mpLoadSavedPlan(\'' + p.id + '\')">' +
                                 '<div style="font-size:14px; font-weight:700; color:var(--text-primary);">' + escapeHtml(p.title || 'Meal Plan') + '</div>' +
-                                '<div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">' + (p.days ? p.days.length : 0) + 'd · ' + prog.logged + '/' + prog.total + ' logged · ' + new Date(p.createdAt).toLocaleDateString() + '</div>' +
+                                '<div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">' + (p.days ? p.days.length : 0) + 'd · ' + prog.logged + '/' + prog.total + ' logged · ' + new Date(p.createdAt).toLocaleDateString() + (p.pinned ? ' · Pinned' : '') + '</div>' +
                             '</div>' +
-                            '<div style="display:flex; gap:6px; flex-shrink:0;">' +
+                            '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                                '<button type="button" class="mp-pin-btn ' + (p.pinned ? 'pinned' : '') + '" onclick="mpTogglePinSavedPlan(' + idx + ')" title="' + (p.pinned ? 'Unpin plan' : 'Pin plan to protect from auto-trim') + '" aria-label="Pin plan">' + (p.pinned ? '&#9733;' : '&#9734;') + '</button>' +
                                 '<button type="button" class="icon-pill-btn" style="height:30px; font-size:12px;" onclick="mpLoadSavedPlan(\'' + p.id + '\')">Open</button>' +
                                 '<button type="button" class="icon-pill-btn danger" style="height:30px; font-size:12px;" onclick="mpDeleteSavedPlan(' + idx + ')">&times;</button>' +
                             '</div>' +
@@ -21661,7 +23518,7 @@
             mpRuntime.selectedDayIdx = 0;
             saveData();
             mpCloseSavedPlansModal();
-            mpShowResultView();
+            mpShowResultView(false);
             mpUpdateLaunchTileStatus();
         }
 
