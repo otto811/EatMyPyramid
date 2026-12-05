@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v12.4</title>
+    <title>EatMyPyramid v12.5</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "12.4";
+        const APP_VERSION = "12.5";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -144,10 +144,8 @@
             color: var(--text-primary);
             margin: 0;
             padding: 0;
-            min-height: 100dvh;
+            min-height: 100%;
             width: 100%;
-            max-width: 100vw;
-            overflow-x: clip;
             line-height: 1.45;
             font-variant-numeric: tabular-nums;
             -webkit-font-smoothing: antialiased;
@@ -385,6 +383,7 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
+            overflow-x: clip;
         }
 
         .desktop-columns, .left-column, .right-column {
@@ -3638,6 +3637,64 @@
             min-height: 42px;
         }
 
+
+        /* ==================== v12.5 iOS / iPHONE KEYBOARD VIEWPORT & SCROLL GUARD ==================== */
+        /* Prevent iOS Safari / standalone PWA from zooming or miscalculating scroll rects on inputs */
+        input, select, textarea {
+            scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 84px);
+            scroll-margin-bottom: 120px;
+        }
+
+        @media (pointer: coarse), (max-width: 768px) {
+            input[type="text"],
+            input[type="number"],
+            input[type="search"],
+            input[type="tel"],
+            input[type="email"],
+            input[type="url"],
+            input[type="password"],
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* When the mobile virtual keyboard is open:
+           1. Hide fixed bottom bars so iOS WebKit cannot float them into the top/middle of the viewport.
+           2. Un-stick the frosted header so it releases vertical space and avoids WebKit sticky+blur desync.
+           3. Add temporary scroll headroom at the bottom of body so inputs near the bottom stay reachable.
+           4. Reposition bottom-sheet modals (.v10-modal) to fit inside the live visualViewport above the keyboard. */
+        html.emp-kb-open .bottom-nav,
+        html.emp-kb-open .bulk-bar {
+            display: none !important;
+        }
+
+        html.emp-kb-open .ios-app-header {
+            position: relative !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            background: var(--surface) !important;
+        }
+
+        html.emp-kb-open body {
+            padding-bottom: calc(var(--emp-kb-height, 340px) + 72px) !important;
+        }
+
+        html.emp-kb-open .v10-modal {
+            top: var(--emp-vv-top, 0px) !important;
+            bottom: auto !important;
+            height: var(--emp-vv-height, 100%) !important;
+            align-items: flex-start !important;
+            padding: calc(env(safe-area-inset-top, 0px) + 10px) 0 8px 0 !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        html.emp-kb-open .v10-modal > div {
+            max-height: calc(var(--emp-vv-height, 100%) - env(safe-area-inset-top, 0px) - 20px) !important;
+            border-radius: 22px !important;
+            padding-bottom: 18px !important;
+        }
+
     </style>
 </head>
 
@@ -3667,7 +3724,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v12.4</span>
+                <span class="v10-splash-pill">v12.5</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -3994,7 +4051,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.4)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.5)</div>
             </div>
         </div>
 
@@ -11613,7 +11670,7 @@
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.4',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.5',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -21643,6 +21700,365 @@
             mpUpdateLaunchTileStatus();
             mpRefreshModelUi();
         })();
+
+        // ==================== v12.5 iOS / MOBILE KEYBOARD VIEWPORT & FOCUS GUARD ====================
+        (function initIosKeyboardViewportGuard() {
+            var docEl = document.documentElement;
+            var vv = window.visualViewport || null;
+            var isTouchOrIOS = (
+                /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+                (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1) ||
+                Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+                ('ontouchstart' in window && (window.innerWidth || 0) <= 1024)
+            );
+
+            var baseHeight = Math.max(
+                window.innerHeight || 0,
+                (vv && vv.height) ? vv.height : 0
+            );
+            var activeInput = null;
+            var userDraggedDuringFocus = false;
+            var touchStartY = null;
+            var blurCloseTimer = null;
+            var resizeSettleTimer = null;
+            var settleTimers = [];
+            var rafPending = false;
+            var correctionAttempts = 0;
+            var lastSettledVvH = 0;
+            var cachedSafeAreaTop = null;
+
+            function isKeyboardInput(el) {
+                if (!el || el.nodeType !== 1) return false;
+                if (el.disabled || el.readOnly) return false;
+                var tag = el.tagName;
+                if (tag === 'TEXTAREA') return true;
+                if (el.isContentEditable) return true;
+                if (tag === 'INPUT') {
+                    var t = String(el.type || 'text').toLowerCase();
+                    if (
+                        t === 'checkbox' || t === 'radio' || t === 'button' ||
+                        t === 'submit' || t === 'reset' || t === 'file' ||
+                        t === 'image' || t === 'range' || t === 'color' ||
+                        t === 'hidden' || t === 'date' || t === 'time' ||
+                        t === 'month' || t === 'week'
+                    ) {
+                        return false;
+                    }
+                    return true;
+                }
+                return false;
+            }
+
+            function getSafeAreaTopPx() {
+                if (cachedSafeAreaTop !== null) return cachedSafeAreaTop;
+                try {
+                    var hdr = document.querySelector('.ios-app-header');
+                    if (hdr) {
+                        var pt = parseFloat(window.getComputedStyle(hdr).paddingTop);
+                        if (!isNaN(pt) && pt >= 16) {
+                            cachedSafeAreaTop = Math.round(pt - 16);
+                            return cachedSafeAreaTop;
+                        }
+                    }
+                } catch (e) {}
+                return 0;
+            }
+
+            function clearSettleTimers() {
+                for (var i = 0; i < settleTimers.length; i++) {
+                    clearTimeout(settleTimers[i]);
+                }
+                settleTimers = [];
+                if (resizeSettleTimer) {
+                    clearTimeout(resizeSettleTimer);
+                    resizeSettleTimer = null;
+                }
+            }
+
+            function isElementVisible(el) {
+                if (!el || !el.isConnected) return false;
+                var rect = el.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0;
+            }
+
+            function findModalScroller(el, modal) {
+                var cur = el.parentElement;
+                while (cur && cur !== modal) {
+                    var cs = window.getComputedStyle(cur);
+                    var oy = cs.overflowY;
+                    if ((oy === 'auto' || oy === 'scroll') && cur.scrollHeight > cur.clientHeight + 2) {
+                        return cur;
+                    }
+                    cur = cur.parentElement;
+                }
+                var sheet = modal.firstElementChild;
+                if (sheet && sheet.scrollHeight > sheet.clientHeight + 2) {
+                    return sheet;
+                }
+                return sheet || modal;
+            }
+
+            function syncViewportVars(forceOpen) {
+                var layoutH = window.innerHeight || baseHeight || 844;
+                var vvH = vv ? vv.height : layoutH;
+                var vvTop = vv ? vv.offsetTop : 0;
+                var active = document.activeElement;
+                var hasKbFocus = isKeyboardInput(active) && isElementVisible(active);
+
+                if (!hasKbFocus && !docEl.classList.contains('emp-kb-open')) {
+                    baseHeight = Math.max(baseHeight, layoutH, vvH);
+                }
+
+                var refH = Math.max(baseHeight, layoutH);
+                var shrunkBy = Math.max(0, refH - vvH);
+                var kbByViewport = shrunkBy > 110;
+                var holdingForBlur = Boolean(blurCloseTimer && docEl.classList.contains('emp-kb-open'));
+                var shouldOpen = Boolean(forceOpen) || holdingForBlur || kbByViewport || (isTouchOrIOS && hasKbFocus);
+
+                if (shouldOpen) {
+                    docEl.style.setProperty('--emp-vv-height', Math.round(vvH) + 'px');
+                    docEl.style.setProperty('--emp-vv-top', Math.round(Math.max(0, vvTop)) + 'px');
+                    docEl.style.setProperty('--emp-kb-height', Math.round(Math.max(shrunkBy, 320)) + 'px');
+                    docEl.classList.add('emp-kb-open');
+                } else {
+                    docEl.classList.remove('emp-kb-open');
+                    docEl.style.removeProperty('--emp-vv-height');
+                    docEl.style.removeProperty('--emp-vv-top');
+                    docEl.style.removeProperty('--emp-kb-height');
+                }
+
+                return {
+                    open: shouldOpen,
+                    vvH: vvH,
+                    vvTop: vvTop,
+                    shrunkBy: shrunkBy
+                };
+            }
+
+            function ensureFocusedInputVisible(el) {
+                if (!el || !isKeyboardInput(el) || !isElementVisible(el)) return;
+                if (document.activeElement !== el) return;
+                if (userDraggedDuringFocus) return;
+
+                var state = syncViewportVars(false);
+                if (!state.open) return;
+
+                var vvH = state.vvH;
+                var vvTop = state.vvTop;
+                if (Math.abs(vvH - lastSettledVvH) > 12) {
+                    lastSettledVvH = vvH;
+                    correctionAttempts = 0;
+                }
+
+                var sat = getSafeAreaTopPx();
+                var rect = el.getBoundingClientRect();
+
+                // Actual physical screen coordinates of the focused field
+                var visTop = rect.top - vvTop;
+                var visBottom = rect.bottom - vvTop;
+
+                var modal = el.closest ? el.closest('.v10-modal') : null;
+                if (modal && window.getComputedStyle(modal).display !== 'none') {
+                    var scroller = findModalScroller(el, modal);
+                    if (!scroller) return;
+                    var scRect = scroller.getBoundingClientRect();
+                    var scVisTop = Math.max(scRect.top - vvTop, sat + 10);
+                    var scVisBottom = Math.min(scRect.bottom - vvTop, vvH - 12);
+                    var scAvail = Math.max(44, scVisBottom - scVisTop);
+                    var isTallM = rect.height > (scAvail * 0.65);
+                    var outM = isTallM
+                        ? (visTop < scVisTop + 8 || visTop > scVisBottom - 56)
+                        : (visTop < scVisTop + 10 || visBottom > scVisBottom - 14);
+                    if (outM) {
+                        var targetM = isTallM
+                            ? (scVisTop + 10)
+                            : (scVisTop + Math.min(84, Math.max(12, (scAvail - rect.height) * 0.35)));
+                        var deltaM = visTop - targetM;
+                        scroller.scrollTop = Math.max(0, Math.round(scroller.scrollTop + deltaM));
+                    }
+                    return;
+                }
+
+                // Main page field (outside modals)
+                var archiveBanner = document.getElementById('archiveModeBanner');
+                var bannerH = (archiveBanner && window.getComputedStyle(archiveBanner).display !== 'none')
+                    ? (archiveBanner.getBoundingClientRect().height || 0)
+                    : 0;
+                var safeTop = Math.max(sat + 16, bannerH + 14, 24);
+                var safeBottom = Math.max(safeTop + 56, vvH - 24);
+                var availH = Math.max(44, safeBottom - safeTop);
+                var isTall = rect.height > (availH * 0.65);
+
+                var outOfView = isTall
+                    ? (visTop < safeTop || visTop > safeBottom - 60)
+                    : (visTop < safeTop || visBottom > safeBottom);
+
+                if (!outOfView) return;
+                if (correctionAttempts >= 4) return;
+                correctionAttempts += 1;
+
+                var targetVisTop = isTall
+                    ? (safeTop + 12)
+                    : (safeTop + Math.min(110, Math.max(12, (availH - rect.height) * 0.36)));
+
+                var delta = visTop - targetVisTop;
+                var curScrollY = window.scrollY || docEl.scrollTop || 0;
+                var nextScrollY = Math.max(0, Math.round(curScrollY + delta));
+
+                var didAdjust = false;
+                if (nextScrollY === 0 && curScrollY === 0 && vvTop > 2) {
+                    // Break iOS WebKit's same-scrollY no-op when visualViewport.offsetTop is stuck > 0
+                    window.scrollTo(0, 1);
+                    window.scrollTo(0, 0);
+                    didAdjust = true;
+                } else if (Math.abs(nextScrollY - curScrollY) >= 2) {
+                    window.scrollTo(0, nextScrollY);
+                    didAdjust = true;
+                } else if (vvTop > 2 && visTop < safeTop) {
+                    // Fallback if layout scroll is pinned at bounds while visualViewport is shifted
+                    if (typeof el.scrollIntoView === 'function') {
+                        try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+                        catch (e) { el.scrollIntoView(true); }
+                        didAdjust = true;
+                    }
+                }
+
+                // Follow up on next frame in case WebKit reset visualViewport.offsetTop during window.scrollTo
+                if (didAdjust && correctionAttempts < 4) {
+                    window.requestAnimationFrame(function () {
+                        ensureFocusedInputVisible(el);
+                    });
+                }
+            }
+
+            function scheduleVisibilityCheck(el) {
+                if (rafPending) return;
+                rafPending = true;
+                window.requestAnimationFrame(function () {
+                    rafPending = false;
+                    ensureFocusedInputVisible(el || activeInput || document.activeElement);
+                });
+            }
+
+            function healAfterKeyboardClose() {
+                var active = document.activeElement;
+                if (isKeyboardInput(active) && isElementVisible(active)) return;
+
+                activeInput = null;
+                userDraggedDuringFocus = false;
+                touchStartY = null;
+                correctionAttempts = 0;
+                lastSettledVvH = 0;
+                clearSettleTimers();
+
+                var state = syncViewportVars(false);
+                if (state.open) return;
+
+                // Clamp scrollY if removing temporary keyboard padding left us past normal document bottom
+                var curY = window.scrollY || docEl.scrollTop || 0;
+                var maxY = Math.max(0, (docEl.scrollHeight || 0) - (window.innerHeight || baseHeight || 0));
+                if (curY > maxY) {
+                    window.scrollTo(0, maxY);
+                } else if (vv && vv.offsetTop > 1) {
+                    if (curY === 0) {
+                        window.scrollTo(0, 1);
+                        window.scrollTo(0, 0);
+                    } else {
+                        window.scrollTo(0, curY);
+                    }
+                }
+            }
+
+            document.addEventListener('focusin', function (e) {
+                var target = e.target;
+                if (!isKeyboardInput(target)) return;
+                if (!isTouchOrIOS && !(vv && (Math.max(baseHeight, window.innerHeight || 0) - vv.height) > 110)) {
+                    return;
+                }
+
+                if (blurCloseTimer) {
+                    clearTimeout(blurCloseTimer);
+                    blurCloseTimer = null;
+                }
+                clearSettleTimers();
+
+                activeInput = target;
+                userDraggedDuringFocus = false;
+                correctionAttempts = 0;
+                lastSettledVvH = 0;
+                syncViewportVars(true);
+
+                // Verify input stays in view as the iOS keyboard animation opens and settles
+                settleTimers.push(setTimeout(function () { scheduleVisibilityCheck(target); }, 90));
+                settleTimers.push(setTimeout(function () { scheduleVisibilityCheck(target); }, 240));
+                settleTimers.push(setTimeout(function () { scheduleVisibilityCheck(target); }, 450));
+            }, true);
+
+            document.addEventListener('focusout', function (e) {
+                if (!isKeyboardInput(e.target)) return;
+                if (blurCloseTimer) clearTimeout(blurCloseTimer);
+                // Short delay allows taps on adjacent buttons (e.g. Log Food / Save) and ^ v field arrows to complete cleanly
+                blurCloseTimer = setTimeout(function () {
+                    blurCloseTimer = null;
+                    healAfterKeyboardClose();
+                }, 170);
+            }, true);
+
+            document.addEventListener('touchstart', function (e) {
+                if (docEl.classList.contains('emp-kb-open') && e.touches && e.touches.length === 1) {
+                    touchStartY = e.touches[0].clientY;
+                } else {
+                    touchStartY = null;
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchmove', function (e) {
+                if (!docEl.classList.contains('emp-kb-open')) return;
+                if (touchStartY !== null && e.touches && e.touches.length === 1) {
+                    if (Math.abs(e.touches[0].clientY - touchStartY) > 12) {
+                        userDraggedDuringFocus = true;
+                    }
+                }
+            }, { passive: true });
+
+            if (vv) {
+                var onVisualViewportChange = function () {
+                    var state = syncViewportVars(false);
+                    if (state.open) {
+                        var el = (activeInput && document.activeElement === activeInput)
+                            ? activeInput
+                            : document.activeElement;
+                        if (isKeyboardInput(el)) {
+                            scheduleVisibilityCheck(el);
+                            if (resizeSettleTimer) clearTimeout(resizeSettleTimer);
+                            resizeSettleTimer = setTimeout(function () {
+                                resizeSettleTimer = null;
+                                scheduleVisibilityCheck(el);
+                            }, 130);
+                        }
+                    } else if (!blurCloseTimer) {
+                        healAfterKeyboardClose();
+                    }
+                };
+                vv.addEventListener('resize', onVisualViewportChange);
+                vv.addEventListener('scroll', onVisualViewportChange);
+            }
+
+            window.addEventListener('orientationchange', function () {
+                cachedSafeAreaTop = null;
+                setTimeout(function () {
+                    var layoutH = window.innerHeight || 0;
+                    var vvH = (vv && vv.height) ? vv.height : layoutH;
+                    baseHeight = Math.max(layoutH, vvH);
+                    if (docEl.classList.contains('emp-kb-open') && activeInput) {
+                        correctionAttempts = 0;
+                        lastSettledVvH = 0;
+                        scheduleVisibilityCheck(activeInput);
+                    }
+                }, 260);
+            });
+        })();
+
     </script>
 
 </body>
