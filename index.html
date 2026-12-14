@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v12.9</title>
+    <title>EatMyPyramid v13.0</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "12.9";
+        const APP_VERSION = "13.0";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -3871,6 +3871,478 @@
         [data-density="compact"] .mp-meal-head-title { font-size: 14px; }
         [data-density="large"] .mp-meal-head-title { font-size: 17.5px; }
 
+
+        /* ==================== v13.0 MY FOOD SAVE CHOICE, TIME-BASED MEAL PICKER, ACTIVE MONTH & AI EVALUATOR ==================== */
+        .v13-meal-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            border: 2px solid transparent;
+            border-radius: 14px;
+            padding: 13px 16px;
+            min-height: 48px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+        .v13-meal-btn:active {
+            transform: scale(0.985);
+        }
+        .v13-meal-btn.suggested {
+            border-color: rgba(255, 255, 255, 0.92);
+        }
+        .v13-meal-suggest-pill {
+            display: none;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .v13-meal-btn.suggested .v13-meal-suggest-pill {
+            display: inline-flex;
+        }
+
+        /* Past Week Look-Back / Unlock Edit Bar inside Sticky Header */
+        .v13-past-week-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 0 16px 10px;
+            padding: 7px 10px 7px 12px;
+            border-radius: 12px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .v13-past-week-bar.visible {
+            display: flex;
+        }
+        .v13-past-week-bar.unlocked {
+            background: var(--warning-soft);
+            border-color: var(--warning);
+            color: var(--text-primary);
+        }
+        .v13-past-week-meta {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            flex: 1;
+            line-height: 1.25;
+        }
+        .v13-past-week-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .v13-past-week-bar.unlocked .v13-past-week-dot {
+            background: var(--warning);
+        }
+        .v13-unlock-btn {
+            height: 30px;
+            padding: 0 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .v13-past-week-bar.unlocked .v13-unlock-btn {
+            background: var(--warning);
+            border-color: var(--warning);
+            color: #0f172a;
+        }
+
+        /* Active Month Mini-Calendar inside Day Picker Sheet */
+        .v13-cal-head-row {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 4px;
+            margin-bottom: 6px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .v13-cal-week-wrap {
+            margin-bottom: 8px;
+            padding: 6px;
+            border-radius: 14px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+        }
+        .v13-cal-week-wrap.current-week {
+            background: var(--accent-soft);
+            border-color: rgba(79, 70, 229, 0.25);
+        }
+        .v13-cal-week-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 0 4px 5px;
+        }
+        .v13-cal-week-wrap.current-week .v13-cal-week-label {
+            color: var(--accent-text);
+        }
+        .v13-cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 4px;
+        }
+        .v13-cal-day {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            min-height: 44px;
+            padding: 4px 2px;
+            border-radius: 10px;
+            border: 1.5px solid transparent;
+            background: var(--surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 700;
+            position: relative;
+        }
+        .v13-cal-day.is-today {
+            border-color: var(--accent);
+            color: var(--accent-text);
+        }
+        .v13-cal-day.is-active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+        .v13-cal-day.is-future {
+            opacity: 0.55;
+        }
+        .v13-cal-day-mon {
+            font-size: 9px;
+            font-weight: 700;
+            opacity: 0.72;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+        .v13-cal-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 999px;
+            background: transparent;
+        }
+        .v13-cal-day.has-log .v13-cal-dot {
+            background: var(--success);
+        }
+        .v13-cal-day.is-active.has-log .v13-cal-dot {
+            background: #ffffff;
+        }
+
+        /* Replace / Duplicate My Food Choice Sheet */
+        .v13-save-summary {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 11px 13px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--text-secondary);
+        }
+        .v13-save-summary strong {
+            color: var(--text-primary);
+        }
+
+        /* AI Health & Progress Evaluator Modal & Cards */
+        .v13-eval-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .v13-eval-card-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+            flex: 1;
+        }
+        .v13-eval-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .v13-eval-sheet {
+            background: var(--surface);
+            color: var(--text-primary);
+            padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+            border-radius: 20px;
+            width: 96%;
+            max-width: 620px;
+            max-height: 92dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .v13-eval-scroll {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            flex: 1;
+            min-height: 0;
+            padding-right: 2px;
+        }
+        .v13-coverage-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .v13-cov-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .v13-cov-pill.good {
+            background: var(--success-soft);
+            border-color: transparent;
+            color: var(--success);
+        }
+        .v13-eval-box {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .v13-eval-label {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .v13-tf-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+        }
+        .v13-tf-btn {
+            min-height: 38px;
+            padding: 6px 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .v13-tf-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+        .v10-modal label.v13-check-row {
+            display: flex !important;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 7px 2px;
+            margin-bottom: 2px;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-primary) !important;
+        }
+        .v10-modal label.v13-check-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            min-height: 20px;
+            margin: 1px 0 0 0;
+            accent-color: var(--accent);
+            flex-shrink: 0;
+        }
+        .v13-diet-picker-panel {
+            display: none;
+            margin-top: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 8px;
+        }
+        .v13-diet-picker-panel.open {
+            display: block;
+        }
+        .v10-modal label.v13-diet-opt {
+            display: flex !important;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 8px 6px;
+            margin-bottom: 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            color: var(--text-primary) !important;
+        }
+        .v10-modal label.v13-diet-opt:last-child {
+            border-bottom: none;
+        }
+        .v10-modal label.v13-diet-opt input[type="checkbox"] {
+            width: 19px;
+            height: 19px;
+            min-height: 19px;
+            margin-top: 2px;
+            accent-color: var(--accent);
+            flex-shrink: 0;
+        }
+        .v13-report-sec {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 11px;
+        }
+        .v13-report-sec-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .v13-status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .v13-status-pill.good { background: var(--success-soft); color: var(--success); }
+        .v13-status-pill.warn { background: var(--warning-soft); color: var(--warning); }
+        .v13-status-pill.alert { background: var(--danger-soft); color: var(--danger); }
+        .v13-status-pill.info { background: var(--accent-soft); color: var(--accent-text); }
+        .v13-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 7px;
+            margin-top: 10px;
+        }
+        .v13-kpi-tile {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+        .v13-kpi-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .v13-kpi-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+        .v13-bullet-card {
+            background: var(--surface);
+            border-left: 3px solid var(--accent);
+            border-radius: 10px;
+            padding: 9px 11px;
+            margin-bottom: 7px;
+            font-size: 13px;
+            line-height: 1.42;
+            color: var(--text-secondary);
+        }
+        .v13-bullet-card:last-child { margin-bottom: 0; }
+        .v13-bullet-card.win { border-left-color: var(--success); }
+        .v13-bullet-card.imp { border-left-color: var(--warning); }
+        .v13-bullet-card.swap { border-left-color: var(--teal); }
+        .v13-bullet-card strong { color: var(--text-primary); }
+        .v13-swap-arrow {
+            display: inline-block;
+            color: var(--teal);
+            font-weight: 800;
+            margin: 0 4px;
+        }
+        .v13-digest-pre {
+            margin: 8px 0 0;
+            padding: 10px;
+            border-radius: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+            max-height: 200px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .v13-eval-spinner {
+            width: 22px;
+            height: 22px;
+            border: 3px solid var(--border-strong);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: v13spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes v13spin {
+            to { transform: rotate(360deg); }
+        }
+        [data-density="compact"] .v13-cal-day { min-height: 38px; font-size: 12.5px; }
+        [data-density="large"] .v13-cal-day { min-height: 48px; font-size: 15px; }
+
     </style>
 </head>
 
@@ -3900,7 +4372,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v12.9</span>
+                <span class="v10-splash-pill">v13.0</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -3963,7 +4435,7 @@
                     <button type="button" class="date-arrow" onclick="shiftDayStep(-1)" aria-label="Previous day">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                     </button>
-                    <button type="button" class="date-center-btn" onclick="openV10DayPickerSheet()" title="Pick day of week">
+                    <button type="button" class="date-center-btn" onclick="openV10DayPickerSheet()" title="Browse active month">
                         <span id="v10DateMainLabel">Monday</span>
                         <span class="date-center-sub" id="v10DateSubLabel">--/--/--</span>
                     </button>
@@ -3973,6 +4445,15 @@
                 </div>
                 <button type="button" class="today-pill" id="v10JumpTodayBtn" onclick="jumpToTodayDay()">Today</button>
                 <button type="button" class="live-return-pill" id="v10HeaderReturnLiveBtn" onclick="returnToCurrentWeek()">&larr; Live</button>
+            </div>
+
+            <!-- Active Month Past-Week Look-Back / Unlock Edit Bar (v13.0) -->
+            <div class="v13-past-week-bar" id="v13PastWeekBar">
+                <div class="v13-past-week-meta">
+                    <span class="v13-past-week-dot" aria-hidden="true"></span>
+                    <span id="v13PastWeekBarText">Viewing Past Week &middot; View Only</span>
+                </div>
+                <button type="button" class="v13-unlock-btn" id="v13PastWeekUnlockBtn" onclick="togglePastWeekEditLock()">Unlock Edit</button>
             </div>
 
             <!-- Today Segmented Pill -->
@@ -4227,7 +4708,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v12.9)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v13.0)</div>
             </div>
         </div>
 
@@ -5007,11 +5488,14 @@
     <div id="v10DayPickerModal" class="v10-modal" onclick="if(event.target===this) this.style.display='none'"
         style="display:none; position:fixed; inset:0; z-index:10050;">
         <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                <h3 style="margin:0;">Select Day</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <div>
+                    <h3 style="margin:0;">Active Month Look-Back</h3>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Current week live &middot; Past weeks view-only until unlocked</div>
+                </div>
                 <button type="button" class="icon-circle-btn" onclick="document.getElementById('v10DayPickerModal').style.display='none'">&times;</button>
             </div>
-            <div id="v10DayPickerList" class="ios-card tight" style="margin-bottom:0;"></div>
+            <div id="v10DayPickerList" style="margin-bottom:0;"></div>
         </div>
     </div>
 
@@ -5079,7 +5563,7 @@
             </div>
             <div style="display:flex; flex-direction:column; gap:10px;">
                 <button type="button" class="v10-btn secondary full" onclick="document.getElementById('v10LogMoreModal').style.display='none'; toggleLogSharingMode();">Copy / Share Selected Items</button>
-                <button type="button" class="v10-btn secondary full" onclick="document.getElementById('v10LogMoreModal').style.display='none'; document.getElementById('importSharedLogInput').click();">Import Shared Log (.json)</button>
+                <button type="button" class="v10-btn secondary full" onclick="document.getElementById('v10LogMoreModal').style.display='none'; triggerImportSharedLogFile();">Import Shared Log (.json)</button>
                 <button type="button" class="v10-btn danger full" onclick="document.getElementById('v10LogMoreModal').style.display='none'; resetDay();">Reset Today's Data</button>
                 <button type="button" class="v10-btn danger full" onclick="document.getElementById('v10LogMoreModal').style.display='none'; resetWeek();">Clear Entire Week (All 7 Days)</button>
             </div>
@@ -5234,6 +5718,29 @@
                 <button type="button" class="v10-btn secondary" style="padding:0 12px; font-size:13px;" onclick="clearCustomFoodModalFields()">Clear</button>
                 <button type="button" class="v10-btn secondary" style="flex:1;" onclick="saveCustomFood()">Save Only</button>
                 <button type="button" class="v10-btn" style="flex:1.4;" onclick="saveCustomFood(true)">Save &amp; Log</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== v13.0 MY FOOD REPLACE / DUPLICATE SHEET ==================== -->
+    <div id="customFoodSaveModeModal" class="v10-modal"
+        onclick="if(event.target===this) cancelCustomFoodSaveChoice()"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.52); backdrop-filter:blur(5px); z-index:10040; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:var(--surface); color:var(--text-primary); padding:20px; border-radius:18px; width:100%; max-width:420px; border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; font-size:17px;">Save Modified Food</h3>
+                <button type="button" class="icon-circle-btn" onclick="cancelCustomFoodSaveChoice()">&times;</button>
+            </div>
+            <div id="cfSaveModeSummary" class="v13-save-summary"></div>
+            <div id="cfSaveDupNameWrap" class="form-group" style="display:none; margin-bottom:14px;">
+                <label for="cfSaveDupNameInput" style="font-size:12.5px; font-weight:700; color:var(--text-secondary);">Name if saving as Duplicate</label>
+                <input type="text" id="cfSaveDupNameInput" placeholder="e.g. Chicken Breast (Copy)" style="width:100%;">
+            </div>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+                <button type="button" class="v10-btn full" onclick="commitCustomFoodSaveChoice('replace')">Replace Existing Item</button>
+                <button type="button" class="v10-btn full" style="background:var(--teal); color:#ffffff;" onclick="commitCustomFoodSaveChoice('duplicate')">Save as Duplicate (New Item)</button>
+                <button type="button" class="v10-btn secondary full" onclick="cancelCustomFoodSaveChoice()">Cancel</button>
             </div>
         </div>
     </div>
@@ -5808,16 +6315,14 @@
             </div>
 
             <div style="margin-bottom:15px;">
-                <label>Select Meal Category:</label>
-                <select id="builderMealSelect"
-                    style="width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc; font-weight:bold;">
+                <select id="builderMealSelect" style="display:none;" aria-hidden="true">
                     <option value="Breakfast">Breakfast</option>
                     <option value="Lunch">Lunch</option>
                     <option value="Dinner">Dinner</option>
                     <option value="Discretionary">Snacks/Discretionary</option>
                 </select>
                 <div
-                    style="margin-top: 15px; padding: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;">
+                    style="margin-top: 2px; padding: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;">
                     <label
                         style="display:flex; align-items:center; gap:8px; font-weight:bold; font-size:0.9em; color:#92400e; cursor:pointer;">
                         <input type="checkbox" id="builderRestaurantMode"
@@ -6009,26 +6514,30 @@
 
     <!-- ==================== MEAL CLASSIFICATION MODAL ==================== -->
     <div id="logFoodModal" class="v10-modal"
-        style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(5px); z-index:10000; align-items:center; justify-content:center;">
+        onclick="if(event.target===this) closeLogFoodModal()"
+        style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.52); backdrop-filter:blur(5px); z-index:10045; align-items:center; justify-content:center;">
         <div
-            style="background:white; padding:25px; border-radius:16px; width:90%; max-width:400px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);">
+            style="background:white; padding:25px; border-radius:16px; width:90%; max-width:400px;">
             <div
                 style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:15px;">
                 <h3 style="margin:0; color:var(--primary);">Select Meal</h3>
                 <button onclick="closeLogFoodModal()"
                     style="background:none; border:none; font-size:1.5em; cursor:pointer; color:#6b7280; box-shadow:none !important;">&times;</button>
             </div>
-            <p style="color:var(--text-muted); font-size:0.95em; margin-bottom:20px;">Which meal is this food for?
-            </p>
+            <p id="logFoodModalPrompt" style="color:var(--text-muted); font-size:0.95em; margin-bottom:18px;">Which meal is this food for?</p>
             <div style="display:flex; flex-direction:column; gap:10px;">
-                <button type="button" onclick="logFood('Breakfast')"
-                    style="background:#d97706; color:#ffffff; border:none; border-radius:14px; padding:13px 16px; min-height:48px; font-size:15px; font-weight:700; cursor:pointer;">Breakfast</button>
-                <button type="button" onclick="logFood('Lunch')"
-                    style="background:#2563eb; color:#ffffff; border:none; border-radius:14px; padding:13px 16px; min-height:48px; font-size:15px; font-weight:700; cursor:pointer;">Lunch</button>
-                <button type="button" onclick="logFood('Dinner')"
-                    style="background:#7c3aed; color:#ffffff; border:none; border-radius:14px; padding:13px 16px; min-height:48px; font-size:15px; font-weight:700; cursor:pointer;">Dinner</button>
-                <button type="button" onclick="logFood('Discretionary')"
-                    style="background:#0d9488; color:#ffffff; border:none; border-radius:14px; padding:13px 16px; min-height:48px; font-size:15px; font-weight:700; cursor:pointer;">Snacks / Discretionary</button>
+                <button type="button" class="v13-meal-btn" data-meal="Breakfast" onclick="logFood('Breakfast')" style="background:#d97706;">
+                    <span>Breakfast</span><span class="v13-meal-suggest-pill">Suggested</span>
+                </button>
+                <button type="button" class="v13-meal-btn" data-meal="Lunch" onclick="logFood('Lunch')" style="background:#2563eb;">
+                    <span>Lunch</span><span class="v13-meal-suggest-pill">Suggested</span>
+                </button>
+                <button type="button" class="v13-meal-btn" data-meal="Dinner" onclick="logFood('Dinner')" style="background:#7c3aed;">
+                    <span>Dinner</span><span class="v13-meal-suggest-pill">Suggested</span>
+                </button>
+                <button type="button" class="v13-meal-btn" data-meal="Discretionary" onclick="logFood('Discretionary')" style="background:#0d9488;">
+                    <span>Snacks / Discretionary</span><span class="v13-meal-suggest-pill">Suggested</span>
+                </button>
             </div>
             <button type="button" class="v10-btn secondary full" onclick="closeLogFoodModal()" style="margin-top:14px;">Cancel</button>
         </div>
@@ -6964,6 +7473,136 @@
         <div id="mpGlobalTipBody"></div>
     </div>
 
+
+    <!-- ==================== v13.0 AI HEALTH & PROGRESS EVALUATOR MODAL ==================== -->
+    <div id="aiEvaluatorModal" class="v10-modal"
+        onclick="if(event.target===this) closeAiEvaluatorModal()"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.54); backdrop-filter:blur(6px); z-index:10035; align-items:center; justify-content:center; padding:10px;">
+        <div class="v13-eval-sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--border); flex-shrink:0;">
+                <div style="min-width:0;">
+                    <h3 style="margin:0; font-size:17.5px; font-weight:800; letter-spacing:-0.02em;">AI Health Evaluator</h3>
+                    <div id="aiEvalHeaderSub" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Personalized coaching from your logged history</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                    <button type="button" id="aiEvalHistoryBtn" class="icon-pill-btn neutral" style="height:32px; font-size:12px;" onclick="toggleAiEvalHistoryDrawer()">History (0)</button>
+                    <button type="button" class="icon-circle-btn" onclick="closeAiEvaluatorModal()" aria-label="Close">&times;</button>
+                </div>
+            </div>
+
+            <div class="v13-eval-scroll">
+                <!-- Missing Gemini Key Notice -->
+                <div id="aiEvalApiKeyBanner" class="mp-banner warn" style="display:none; margin-bottom:10px;">
+                    <div style="flex:1; min-width:0;">
+                        <strong>Gemini API Key Needed for In-App Run</strong><br>
+                        <span style="font-size:12px; color:var(--text-secondary);">Uses your existing free Gemini key — or tap <strong>Copy Digest</strong> below to paste into any AI chat.</span>
+                    </div>
+                    <button type="button" class="icon-pill-btn" onclick="closeAiEvaluatorModal(); showAiKeySetupModal();" style="flex-shrink:0;">Set Up</button>
+                </div>
+
+                <!-- Saved Evaluations History Drawer -->
+                <div id="aiEvalHistoryDrawer" class="v13-eval-box" style="display:none;">
+                    <div class="v13-eval-label">
+                        <span>Saved Evaluations (Last 5)</span>
+                        <button type="button" onclick="toggleAiEvalHistoryDrawer(false)" style="background:none; border:none; color:var(--accent-text); font-size:12px; font-weight:700; cursor:pointer; padding:0;">Hide</button>
+                    </div>
+                    <div id="aiEvalHistoryList"></div>
+                </div>
+
+                <!-- Live Data Coverage Pills -->
+                <div id="aiEvalCoverageStrip" class="v13-coverage-strip"></div>
+
+                <!-- Collapsible Configuration Panel -->
+                <div class="v13-eval-box" id="aiEvalConfigCard">
+                    <div class="v13-eval-label" style="cursor:pointer; margin-bottom:0;" onclick="toggleAiEvalConfigBody()">
+                        <span>Evaluation Settings</span>
+                        <span id="aiEvalConfigToggleTxt" style="color:var(--accent-text); font-size:11.5px; text-transform:none; letter-spacing:0;">Hide</span>
+                    </div>
+                    <div id="aiEvalConfigBody" style="margin-top:10px;">
+                        <!-- 1. Timeframe -->
+                        <div class="v13-eval-label" style="margin-bottom:6px;">
+                            <span>1. Look-Back Timeframe</span>
+                        </div>
+                        <div class="v13-tf-grid" id="aiEvalTfGrid" style="margin-bottom:12px;">
+                            <button type="button" class="v13-tf-btn" data-tf="weekly" onclick="setAiEvalTimeframe('weekly')">Weekly</button>
+                            <button type="button" class="v13-tf-btn" data-tf="monthly" onclick="setAiEvalTimeframe('monthly')">Monthly</button>
+                            <button type="button" class="v13-tf-btn" data-tf="ytd" onclick="setAiEvalTimeframe('ytd')">YTD</button>
+                            <button type="button" class="v13-tf-btn active" data-tf="all3" onclick="setAiEvalTimeframe('all3')">All 3</button>
+                        </div>
+
+                        <!-- 2. Profile Targets Baseline + Optional Dietary Plan Overlay -->
+                        <div class="v13-eval-label" style="margin-bottom:5px;">
+                            <span>2. Goals &amp; Optional Dietary Plan</span>
+                        </div>
+                        <div id="aiEvalProfileSummaryBox" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-size:12px; line-height:1.42; color:var(--text-secondary); margin-bottom:8px;"></div>
+
+                        <button type="button" id="aiEvalDietDropBtn" class="mp-dropdown-trigger" onclick="toggleAiEvalDietPanel()" style="width:100%;">
+                            <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Dietary Plan &amp; Restrictions (Optional)</span>
+                            <span id="aiEvalDietBadge" class="mp-dropdown-count">Goals Only</span>
+                        </button>
+                        <div id="aiEvalDietChips" class="mp-chip-group" style="margin-top:6px;"></div>
+                        <div id="aiEvalDietPanel" class="v13-diet-picker-panel"></div>
+
+                        <!-- 3. Scope Toggles -->
+                        <div class="v13-eval-label" style="margin-top:12px; margin-bottom:4px;">
+                            <span>3. Evaluation Scope</span>
+                        </div>
+                        <label class="v13-check-row">
+                            <input type="checkbox" id="aiEvalIncExercise" checked onchange="refreshAiEvalDigestPreview()">
+                            <span>Weekly Exercise Goals &amp; EMP Points Activity</span>
+                        </label>
+                        <label class="v13-check-row">
+                            <input type="checkbox" id="aiEvalIncWeight" checked onchange="refreshAiEvalDigestPreview()">
+                            <span>Weight Trajectory &amp; Goal Date Pace</span>
+                        </label>
+                        <label class="v13-check-row">
+                            <input type="checkbox" id="aiEvalIncVitamins" onchange="refreshAiEvalDigestPreview()">
+                            <span>Daily Vitamins &amp; Medicines Adherence <small style="display:block; color:var(--text-muted); font-weight:500;">Opt-in: sends adherence % &amp; supplement names only (never medical dosing advice)</small></span>
+                        </label>
+
+                        <!-- 4. Model Tier -->
+                        <div class="v13-eval-label" style="margin-top:10px; margin-bottom:6px;">
+                            <span>4. Gemini Model Tier</span>
+                            <span id="aiEvalModelReadout" style="font-size:11px; font-weight:600; text-transform:none; letter-spacing:0; color:var(--text-muted);"></span>
+                        </div>
+                        <div class="segmented" id="aiEvalTierSeg" style="margin-bottom:12px;">
+                            <button type="button" class="seg-btn" data-tier="fast" onclick="setAiEvalTier('fast')">Fast (Hydrogen)</button>
+                            <button type="button" class="seg-btn active" data-tier="deep" onclick="setAiEvalTier('deep')">Deep Coach (Neon)</button>
+                        </div>
+
+                        <!-- Actions -->
+                        <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:8px;">
+                            <button type="button" id="aiEvalRunBtn" class="v10-btn" onclick="runAiEvaluator()">Run Evaluation</button>
+                            <button type="button" class="v10-btn secondary" onclick="copyAiEvaluatorDigest()">Copy Digest</button>
+                        </div>
+
+                        <!-- Privacy / Preview Toggle -->
+                        <div style="margin-top:9px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:var(--text-muted);">
+                            <span>Compact summary (~4&ndash;6 KB) sent via your Gemini key.</span>
+                            <button type="button" onclick="toggleAiEvalDigestPreview()" id="aiEvalPreviewToggleBtn" style="background:none; border:none; color:var(--accent-text); font-size:11.5px; font-weight:700; cursor:pointer; padding:0; white-space:nowrap;">Preview Data</button>
+                        </div>
+                        <pre id="aiEvalDigestPre" class="v13-digest-pre" style="display:none;"></pre>
+                    </div>
+                </div>
+
+                <!-- Loading Indicator -->
+                <div id="aiEvalLoadingBox" class="v13-eval-box" style="display:none; align-items:center; gap:12px;">
+                    <div class="v13-eval-spinner" aria-hidden="true"></div>
+                    <div style="min-width:0;">
+                        <div style="font-size:13.5px; font-weight:800; color:var(--text-primary);" id="aiEvalLoadingTitle">Evaluating your history with Gemini...</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Keep this screen open until finished (usually 8&ndash;25s).</div>
+                    </div>
+                </div>
+
+                <!-- Error Box -->
+                <div id="aiEvalErrorBox" class="mp-banner warn" style="display:none; margin-bottom:12px;"></div>
+
+                <!-- Rendered Coaching Report -->
+                <div id="aiEvalReportContainer"></div>
+            </div>
+        </div>
+    </div>
+
     <div id="manageStorageModal" class="v10-modal"
         style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(5px); z-index:9000; align-items:center; justify-content:center; overflow-y: auto;">
         <div
@@ -7013,6 +7652,9 @@
                 <button onclick="mpClearSavedPlansStorage()"
                     style="background:#6366f1; color:white; padding:10px; border-radius:6px; border:none; cursor:pointer; font-weight:bold;">Clear
                     Saved AI Meal Plans (<span id="mpStoragePlanCount">0</span>)</button>
+                <button onclick="clearSavedAiEvaluationsStorage()"
+                    style="background:#0d9488; color:white; padding:10px; border-radius:6px; border:none; cursor:pointer; font-weight:bold;">Clear
+                    Saved AI Evaluations (<span id="aiEvalStorageCount">0</span>)</button>
             </div>
 
             <button onclick="document.getElementById('manageStorageModal').style.display='none'"
@@ -7076,8 +7718,183 @@
         let currentRecipeSearchResults = [];
         let currentRecipeIngredients = [];   // {food, amount, unit, grams, nutrients: {calories, protein, fat, carbs, fiber}}
 
-        let recalledWeekData = null;  // Recall a Week feature: holds {weekStart, history} copy when viewing a past/archived week; null = live current week
-        let isArchiveMode = false;    // Read-Only Archive mode flag
+        let recalledWeekData = null;       // Active Month / Recall a Week: {weekStart, history, isEmptyShell} when viewing a past week; null = live current week
+        let recalledWeekEditable = false;  // v13.0: Past weeks default to View-Only; user toggles Unlock Edit when backfilling/importing shared logs
+        let isArchiveMode = false;         // External Read-Only Archive JSON file mode flag (always strictly read-only)
+        let builderPreferredMealSlot = null; // v13.0: Optional Meal Planner slot override when opening Enter Meal Builder
+
+        function formatIsoLocalSafe(dateObj) {
+            const d = (dateObj instanceof Date) ? dateObj : new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        function parseIsoLocalDate(isoStr) {
+            if (!isoStr || typeof isoStr !== 'string') return new Date();
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return new Date(isoStr);
+            return new Date(parseInt(parts[0], 10), (parseInt(parts[1], 10) || 1) - 1, parseInt(parts[2], 10) || 1, 0, 0, 0, 0);
+        }
+
+        function addDaysIso(isoStr, deltaDays) {
+            const d = parseIsoLocalDate(isoStr);
+            d.setDate(d.getDate() + (parseInt(deltaDays, 10) || 0));
+            return formatIsoLocalSafe(d);
+        }
+
+        function isViewingLockedArchive() {
+            if (isArchiveMode) return true;
+            if (recalledWeekData && !recalledWeekEditable) return true;
+            return false;
+        }
+
+        function getLockedArchiveMessage(actionVerb) {
+            if (isArchiveMode) {
+                return `Cannot ${actionVerb || 'modify data'} while viewing an external Read-Only Archive file.`;
+            }
+            return `This past week is View-Only. Tap "Unlock Edit" in the top bar to ${actionVerb || 'make changes'}.`;
+        }
+
+        function getActiveHistoryMap() {
+            if (recalledWeekData && recalledWeekData.history) return recalledWeekData.history;
+            return appData.history;
+        }
+
+        function getActiveWeekStart() {
+            if (recalledWeekData && recalledWeekData.weekStart) return recalledWeekData.weekStart;
+            return appData.currentWeekStart || getWeekStartDate();
+        }
+
+        function getActiveDateIso() {
+            const daysArr = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const dayEl = document.getElementById('daySelect');
+            const dayName = dayEl ? dayEl.value : daysArr[new Date().getDay()];
+            const idx = daysArr.indexOf(dayName);
+            const ws = getActiveWeekStart();
+            if (idx >= 0 && ws) {
+                return addDaysIso(ws, idx);
+            }
+            return formatIsoLocalSafe(new Date());
+        }
+
+        function getActiveDateLabel() {
+            const iso = getActiveDateIso();
+            const d = parseIsoLocalDate(iso);
+            const daysArr = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const yy = String(d.getFullYear()).slice(-2);
+            return `${daysArr[d.getDay()]}, ${mm}/${dd}/${yy}`;
+        }
+
+        function createEmptyWeekHistory() {
+            return {
+                'Sunday': createEmptyDay(), 'Monday': createEmptyDay(), 'Tuesday': createEmptyDay(),
+                'Wednesday': createEmptyDay(), 'Thursday': createEmptyDay(), 'Friday': createEmptyDay(), 'Saturday': createEmptyDay()
+            };
+        }
+
+        function computeCompactDaySummary(dayObj, vmListRef) {
+            if (!dayObj || typeof dayObj !== 'object') return null;
+            const cur = dayObj.current || {};
+            const log = Array.isArray(dayObj.log) ? dayObj.log : [];
+            let cal = parseFloat(cur.Calories) || 0;
+            let pro = parseFloat(cur.Protein) || 0;
+            let fat = parseFloat(cur.Fat) || 0;
+            let carb = parseFloat(cur.Carbs) || 0;
+            let fib = 0;
+            let empFood = 0;
+            const meals = { B: 0, L: 0, D: 0, S: 0 };
+            log.forEach(it => {
+                if (!it) return;
+                fib += parseFloat(it.fiber) || 0;
+                empFood += parseFloat(it.empPoints) || 0;
+                const mc = parseFloat(it.calories) || 0;
+                const m = it.meal || 'Other';
+                if (m === 'Breakfast') meals.B += mc;
+                else if (m === 'Lunch') meals.L += mc;
+                else if (m === 'Dinner') meals.D += mc;
+                else meals.S += mc;
+            });
+            const exPts = parseFloat(cur.exercisePoints) || 0;
+            const empRes = parseFloat(cur.empReserve) || 0;
+            const fg = {
+                Fruit: Math.round((parseFloat(cur.Fruit) || 0) * 10) / 10,
+                Vegetable: Math.round((parseFloat(cur.Vegetable) || 0) * 10) / 10,
+                Proteins: Math.round((parseFloat(cur.Proteins) || 0) * 10) / 10,
+                Dairy: Math.round((parseFloat(cur.Dairy) || 0) * 10) / 10,
+                Grain: Math.round((parseFloat(cur.Grain) || 0) * 10) / 10,
+                Water: Math.round((parseFloat(cur.Water) || 0) * 10) / 10
+            };
+            let vitTaken = 0, vitTotal = 0;
+            const vmList = Array.isArray(vmListRef) ? vmListRef : (typeof loadVitaminsAndMedicinesDB === 'function' ? loadVitaminsAndMedicinesDB() : []);
+            if (vmList.length > 0 && cur.vitaminsTaken && typeof cur.vitaminsTaken === 'object') {
+                vmList.forEach(item => {
+                    const dCount = item.dosesPerDay || (typeof getDosesCountForFrequency === 'function' ? getDosesCountForFrequency(item.frequency) : 1);
+                    const arr = Array.isArray(cur.vitaminsTaken[item.id]) ? cur.vitaminsTaken[item.id] : [];
+                    vitTotal += dCount;
+                    for (let i = 0; i < dCount; i++) { if (arr[i]) vitTaken++; }
+                });
+            }
+            const hasActivity = log.length > 0 || cal > 0 || exPts > 0 || empRes > 0 || fg.Fruit > 0 || fg.Vegetable > 0 || fg.Proteins > 0 || fg.Dairy > 0 || fg.Grain > 0 || fg.Water > 0 || vitTaken > 0;
+            if (!hasActivity) return null;
+            return {
+                cal: Math.round(cal),
+                pro: Math.round(pro * 10) / 10,
+                fat: Math.round(fat * 10) / 10,
+                carb: Math.round(carb * 10) / 10,
+                fib: Math.round(fib * 10) / 10,
+                empFood: Math.round(empFood * 10) / 10,
+                exPts: Math.round(exPts * 10) / 10,
+                empRes: Math.round(empRes * 10) / 10,
+                fg: fg,
+                items: log.length,
+                vitTaken: vitTaken,
+                vitTotal: vitTotal,
+                meals: {
+                    B: Math.round(meals.B),
+                    L: Math.round(meals.L),
+                    D: Math.round(meals.D),
+                    S: Math.round(meals.S)
+                }
+            };
+        }
+
+        function syncWeekIntoDailySummaries(weekStart, weekHist) {
+            if (!appData || !weekStart || !weekHist) return;
+            if (!appData.dailySummaries || typeof appData.dailySummaries !== 'object') {
+                appData.dailySummaries = {};
+            }
+            const daysArr = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const vmList = (typeof loadVitaminsAndMedicinesDB === 'function') ? loadVitaminsAndMedicinesDB() : [];
+            daysArr.forEach((dayName, idx) => {
+                const iso = addDaysIso(weekStart, idx);
+                const summary = computeCompactDaySummary(weekHist[dayName], vmList);
+                if (summary) {
+                    appData.dailySummaries[iso] = summary;
+                } else if (appData.dailySummaries[iso]) {
+                    delete appData.dailySummaries[iso];
+                }
+            });
+        }
+
+        function ensureDailySummariesBackfill() {
+            if (!appData) return;
+            if (!appData.dailySummaries || typeof appData.dailySummaries !== 'object') {
+                appData.dailySummaries = {};
+            }
+            if (appData.archivedWeeks && typeof appData.archivedWeeks === 'object') {
+                Object.keys(appData.archivedWeeks).forEach(wk => {
+                    const wObj = appData.archivedWeeks[wk];
+                    if (wObj && wObj.history) {
+                        syncWeekIntoDailySummaries(wk, wObj.history);
+                    }
+                });
+            }
+            if (appData.currentWeekStart && appData.history) {
+                syncWeekIntoDailySummaries(appData.currentWeekStart, appData.history);
+            }
+        }
 
         let appData = {
             preferredUnit: 'oz',
@@ -7153,6 +7970,16 @@
                     history: appData.history,
                     savedAt: new Date().toISOString()
                 };
+                syncWeekIntoDailySummaries(appData.currentWeekStart, appData.history);
+            }
+            if (recalledWeekData && recalledWeekEditable && recalledWeekData.weekStart && recalledWeekData.history) {
+                if (!appData.archivedWeeks) appData.archivedWeeks = {};
+                appData.archivedWeeks[recalledWeekData.weekStart] = {
+                    history: recalledWeekData.history,
+                    savedAt: new Date().toISOString()
+                };
+                recalledWeekData.isEmptyShell = false;
+                syncWeekIntoDailySummaries(recalledWeekData.weekStart, recalledWeekData.history);
             }
 
             try {
@@ -7353,7 +8180,7 @@
                     if (e.date && e.weight > 0) allWeightsMap.set(e.date, e.weight);
                 });
             }
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayStr = formatIsoLocalSafe(new Date());
 
             if (appData.archivedWeeks) {
                 for (let weekKey in appData.archivedWeeks) {
@@ -7523,17 +8350,34 @@
                     });
                 }
             })(appData);
+            if (!appData.dailySummaries || typeof appData.dailySummaries !== 'object') {
+                appData.dailySummaries = {};
+            }
+            if (!Array.isArray(appData.aiEvaluations)) {
+                appData.aiEvaluations = [];
+            }
+            if (!appData.aiEvaluatorPrefs || typeof appData.aiEvaluatorPrefs !== 'object') {
+                appData.aiEvaluatorPrefs = {
+                    timeframe: 'all3',
+                    dietaryPlans: [],
+                    allergies: [],
+                    includeExercise: true,
+                    includeWeight: true,
+                    includeVitamins: false,
+                    tier: 'deep'
+                };
+            }
             const empGoalElPost = document.getElementById('empGoalInput');
             if (empGoalElPost) empGoalElPost.value = appData.empGoal || 0;
         }
 
         // ==================== WEEK ARCHIVING / RECALL A WEEK HELPER ====================
         function getWeekStartDate(date = new Date()) {
-            const d = new Date(date);
+            const d = (typeof date === 'string') ? parseIsoLocalDate(date) : new Date(date);
             const dayOfWeek = d.getDay(); // 0 = Sunday
             d.setDate(d.getDate() - dayOfWeek);
             d.setHours(0, 0, 0, 0);
-            return d.toISOString().split('T')[0];
+            return formatIsoLocalSafe(d);
         }
 
         function init() {
@@ -7582,8 +8426,9 @@
                 appData.currentWeekStart = todayWeekStart;
                 saveData(true); // persist archive + fresh history
             }
-            // Ensure archivedWeeks always exists
+            // Ensure archivedWeeks always exists and backfill compact dailySummaries for YTD preservation
             if (!appData.archivedWeeks) appData.archivedWeeks = {};
+            ensureDailySummariesBackfill();
 
             const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             const daySelect = document.getElementById('daySelect');
@@ -7779,10 +8624,9 @@
         }
 
         function updateExercisePoints() {
-            if (recalledWeekData) {
-                // Revert input to the (read-only) value from the archived week
+            if (isViewingLockedArchive()) {
                 document.getElementById('exerciseInput').value = state.current.exercisePoints || 0;
-                alert("Exercise points cannot be modified while viewing an archived week.");
+                alert(getLockedArchiveMessage('modify exercise points'));
                 return;
             }
             state.current.exercisePoints = parseFloat(document.getElementById('exerciseInput').value) || 0;
@@ -7791,10 +8635,9 @@
         }
 
         function updateEmpReserve() {
-            if (recalledWeekData) {
-                // Revert input to the (read-only) value from the archived week
+            if (isViewingLockedArchive()) {
                 document.getElementById('empReserveInput').value = state.current.empReserve || 0;
-                alert("Weekly reserve EMP points cannot be modified while viewing an archived week.");
+                alert(getLockedArchiveMessage('modify reserve EMP points'));
                 return;
             }
             state.current.empReserve = parseFloat(document.getElementById('empReserveInput').value) || 0;
@@ -7822,8 +8665,8 @@
         }
 
         function addExercisePoints() {
-            if (recalledWeekData) {
-                alert("Cannot add exercise points while viewing an archived week. Return to live tracking first.");
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('add exercise points'));
                 return;
             }
             const duration = parseFloat(document.getElementById('exDuration').value);
@@ -7876,54 +8719,51 @@
         }
 
         function recalculateMacroTargets() {
-            if (recalledWeekData) {
-                // Revert to the archived value and warn (protects view-only history)
+            if (isViewingLockedArchive()) {
                 const dailyW = (state.current && state.current.bodyWeight !== undefined) ? state.current.bodyWeight : (appData.weight || 0);
                 document.getElementById('weightInput').value = dailyW;
-                alert("Body weight cannot be modified while viewing an archived week.");
+                alert(getLockedArchiveMessage('modify body weight'));
                 return;
             }
 
             const newWeight = parseFloat(document.getElementById('weightInput').value) || 0;
+            const activeHist = getActiveHistoryMap();
+            const activeDateStr = getActiveDateIso();
 
-            // Save weight to the current day and future days of the current week
+            // Save weight to the active day (and remaining days of that week if on current live week)
             if (state.current) {
                 state.current.bodyWeight = newWeight;
                 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
                 const currentDay = document.getElementById('daySelect').value;
                 const startIndex = daysOfWeek.indexOf(currentDay);
-                if (startIndex !== -1 && appData.history) {
+                if (!recalledWeekData && startIndex !== -1 && activeHist) {
                     for (let i = startIndex + 1; i < daysOfWeek.length; i++) {
                         const futureDay = daysOfWeek[i];
-                        if (appData.history[futureDay] && appData.history[futureDay].current) {
-                            appData.history[futureDay].current.bodyWeight = newWeight;
+                        if (activeHist[futureDay] && activeHist[futureDay].current) {
+                            activeHist[futureDay].current.bodyWeight = newWeight;
                         }
                     }
                 }
             }
 
-            // Keep global appData.weight as the "latest known weight" (used for new days, Weight Tracker summary, defaults, etc.)
-            appData.weight = newWeight;
-
-            // Log this new explicit weight to the weight history tracker
-            if (newWeight > 0 && !recalledWeekData) {
-                const pad = n => String(n).padStart(2, '0');
-                const day = document.getElementById('daySelect').value;
-                const dayIndex = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(day);
-                if (dayIndex !== -1 && appData.currentWeekStart) {
-                    const d = new Date(appData.currentWeekStart + 'T00:00:00');
-                    d.setDate(d.getDate() + dayIndex);
-                    const activeDateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-                    let idx = (appData.weightHistory || []).findIndex(e => e.date === activeDateStr);
-                    if (idx >= 0) {
-                        appData.weightHistory[idx].weight = newWeight;
-                    } else {
-                        if (!appData.weightHistory) appData.weightHistory = [];
-                        appData.weightHistory.push({ date: activeDateStr, weight: newWeight });
-                        appData.weightHistory.sort((a, b) => a.date.localeCompare(b.date));
-                    }
+            // Log this explicit weight to weightHistory on the exact active date
+            if (newWeight > 0 && activeDateStr) {
+                if (!appData.weightHistory) appData.weightHistory = [];
+                let idx = appData.weightHistory.findIndex(e => e.date === activeDateStr);
+                if (idx >= 0) {
+                    appData.weightHistory[idx].weight = newWeight;
+                } else {
+                    appData.weightHistory.push({ date: activeDateStr, weight: newWeight });
+                    appData.weightHistory.sort((a, b) => a.date.localeCompare(b.date));
                 }
+            }
+
+            // Only update latest global appData.weight if editing current week or the most recent date in weightHistory
+            const latestWtDate = (appData.weightHistory && appData.weightHistory.length > 0)
+                ? appData.weightHistory[appData.weightHistory.length - 1].date
+                : '';
+            if (!recalledWeekData || !latestWtDate || activeDateStr >= latestWtDate) {
+                appData.weight = newWeight;
             }
 
             appData.calorieGoal = parseFloat(document.getElementById('calorieGoalInput').value) || 0;
@@ -8285,7 +9125,7 @@
                     const brand = String(f.brandOwner || '').toLowerCase();
                     const upcMatch = f.upc && String(f.upc) === query;
                     return desc.includes(query) || brand.includes(query) || upcMatch || myFoodMatchesAllTokens(f, query);
-                }).map(f => ({ ...f, source: 'My Foods' }));
+                }).map(f => ({ ...f, source: 'My Foods', _myFoodRef: f }));
 
                 const prioRestInit = isSearchRestaurantPriorityEnabled();
                 localMatches.sort((a, b) => compareMyFoodMatches(a, b, query, prioRestInit));
@@ -8678,7 +9518,33 @@
             }
         }
 
+        function getDefaultMealCategoryByTime(dateObj) {
+            const d = (dateObj instanceof Date) ? dateObj : new Date();
+            const mins = (d.getHours() * 60) + d.getMinutes();
+            if (mins >= 360 && mins <= 690) return 'Breakfast'; // 6:00 AM - 11:30 AM
+            if (mins >= 691 && mins <= 840) return 'Lunch';     // 11:31 AM - 2:00 PM
+            if (mins >= 960 && mins <= 1200) return 'Dinner';   // 4:00 PM - 8:00 PM
+            return 'Discretionary';                             // All other times -> Snacks/Discretionary
+        }
+
+        function updateLogFoodModalSuggestedBadge(suggestedMeal, badgeLabel) {
+            const modal = document.getElementById('logFoodModal');
+            if (!modal) return;
+            const btns = modal.querySelectorAll('.v13-meal-btn');
+            btns.forEach(btn => {
+                const m = btn.getAttribute('data-meal');
+                const isMatch = Boolean(suggestedMeal && m === suggestedMeal);
+                btn.classList.toggle('suggested', isMatch);
+                const pill = btn.querySelector('.v13-meal-suggest-pill');
+                if (pill) pill.textContent = badgeLabel || 'Suggested';
+            });
+        }
+
         function showLogFoodModal(slotIdx = 0) {
+            const promptEl = document.getElementById('logFoodModalPrompt');
+            if (promptEl) promptEl.textContent = 'Which meal is this food for?';
+            updateLogFoodModalSuggestedBadge(null);
+
             if (slotIdx === 'ALL') {
                 const anyReady = searchWaterfallSlots.some(s => {
                     if (!s || s.logged) return false;
@@ -8700,6 +9566,8 @@
 
         function closeLogFoodModal() {
             document.getElementById('logFoodModal').style.display = 'none';
+            if (activeLogSlotIdx === 'BUILDER') activeLogSlotIdx = 0;
+            updateLogFoodModalSuggestedBadge(null);
         }
 
 
@@ -8784,9 +9652,14 @@
         }
 
         function logFood(meal) {
+            const isBuilderCommit = (activeLogSlotIdx === 'BUILDER');
             closeLogFoodModal();
-            if (recalledWeekData || isArchiveMode) {
-                alert("You are viewing an archive. Logging new foods is disabled.");
+            if (isBuilderCommit) {
+                builderLogMeal(meal);
+                return;
+            }
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('log new foods'));
                 return;
             }
 
@@ -9425,8 +10298,8 @@
         }
 
         function editItem(index) {
-            if (recalledWeekData) {
-                alert("Editing logged items is disabled while viewing an archived week.");
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('edit logged items'));
                 return;
             }
             resetBuilderReplaceState();
@@ -9540,8 +10413,8 @@
         }
 
         function saveEditItem() {
-            if (recalledWeekData) {
-                alert("Saving edits is disabled while viewing an archived week.");
+            if (currentEditContext === 'log' && isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('save edits'));
                 closeEditModal();
                 return;
             }
@@ -9676,8 +10549,8 @@
         }
 
         function deleteItem(index) {
-            if (recalledWeekData) {
-                alert("Deleting items is disabled while viewing an archived week.");
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('delete items'));
                 return;
             }
             const item = state.log[index];
@@ -9701,17 +10574,19 @@
 
 
         function resetDay() {
-            if (recalledWeekData) {
-                alert("Reset is disabled while viewing an archived week. Return to live tracking to modify data.");
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('reset this day'));
                 return;
             }
-            if (confirm("Clear ALL today's logged foods and reset daily totals?\n\nYour profile settings will NOT be changed.")) {
+            const label = recalledWeekData ? getActiveDateLabel() : "today's";
+            if (confirm(`Clear ALL logged foods and reset daily totals for ${label}?\n\nYour profile settings will NOT be changed.`)) {
                 const day = document.getElementById('daySelect').value;
                 const defaultW = appData.weight || 0;
-                appData.history[day] = createEmptyDay(defaultW);
+                const activeHist = getActiveHistoryMap();
+                activeHist[day] = createEmptyDay(defaultW);
 
-                state.current = appData.history[day].current;
-                state.log = appData.history[day].log;
+                state.current = activeHist[day].current;
+                state.log = activeHist[day].log;
                 document.getElementById('exerciseInput').value = 0;
                 document.getElementById('weightInput').value = state.current.bodyWeight || defaultW;
 
@@ -9722,22 +10597,24 @@
         }
 
         function resetWeek() {
-            if (recalledWeekData) {
-                alert("Reset Week is disabled while viewing an archived week.");
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('reset this week'));
                 return;
             }
-            if (confirm("⚠️ This will PERMANENTLY clear ALL logged foods, exercise points, and serving totals for EVERY day of the week.\n\nYour profile settings (weight, calorie goal, EMP goal, macro %, custom targets) will NOT be changed.\n\nAre you sure?")) {
+            const wkNote = recalledWeekData ? (` the unlocked past week of ${recalledWeekData.weekStart}`) : ' EVERY day of the current week';
+            if (confirm(`⚠️ This will PERMANENTLY clear ALL logged foods, exercise points, and serving totals for${wkNote}.\n\nYour profile settings (weight, calorie goal, EMP goal, macro %, custom targets) will NOT be changed.\n\nAre you sure?`)) {
                 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
                 const defaultW = appData.weight || 0;
+                const activeHist = getActiveHistoryMap();
 
                 days.forEach(day => {
-                    appData.history[day] = createEmptyDay(defaultW);
+                    activeHist[day] = createEmptyDay(defaultW);
                 });
 
                 // Refresh the currently viewed day
                 const currentDay = document.getElementById('daySelect').value;
-                state.current = appData.history[currentDay].current;
-                state.log = appData.history[currentDay].log;
+                state.current = activeHist[currentDay].current;
+                state.log = activeHist[currentDay].log;
                 document.getElementById('exerciseInput').value = 0;
                 document.getElementById('weightInput').value = state.current.bodyWeight || 0;
 
@@ -10137,7 +11014,10 @@
         function openEnterMealModal() {
             document.getElementById('enterMealModal').style.display = 'flex';
             document.getElementById('builderAiDescription').value = '';
-            document.getElementById('builderMealSelect').value = 'Breakfast';
+            builderPreferredMealSlot = null;
+            const timeSlot = getDefaultMealCategoryByTime();
+            const sel = document.getElementById('builderMealSelect');
+            if (sel) sel.value = timeSlot;
             const restMode = document.getElementById('builderRestaurantMode');
             if (restMode) restMode.checked = false;
             pendingMealItems = [];
@@ -10618,24 +11498,47 @@
             document.getElementById('aiImageInput').value = '';
         }
 
-        function builderLogMeal() {
-            if (recalledWeekData || isArchiveMode) {
-                alert("You are viewing an archive. Logging new foods is disabled.");
-                closeEnterMealModal();
+        function builderLogMeal(explicitMeal) {
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('log meals'));
+                return;
+            }
+            if (!Array.isArray(pendingMealItems) || pendingMealItems.length === 0) {
+                alert("Add or parse at least one food item before logging.");
+                return;
+            }
+            for (const chkMatch of pendingMealItems) {
+                if (!chkMatch || !chkMatch.food) {
+                    const desc = (chkMatch && chkMatch.parsed && chkMatch.parsed.description) ? chkMatch.parsed.description : 'Item';
+                    alert(`Item "${desc}" is missing a food match. Please edit it or remove it before logging.`);
+                    return;
+                }
+            }
+
+            // Option A: Prompt with the unified 4-button Select Meal sheet, badging the time-of-day (or Meal Planner) suggestion
+            if (!explicitMeal) {
+                activeLogSlotIdx = 'BUILDER';
+                const suggested = builderPreferredMealSlot || getDefaultMealCategoryByTime();
+                const badgeLabel = builderPreferredMealSlot ? 'Planned' : 'Suggested';
+                const promptEl = document.getElementById('logFoodModalPrompt');
+                if (promptEl) {
+                    promptEl.textContent = recalledWeekData
+                        ? `Which meal on ${getActiveDateLabel()} is this for?`
+                        : 'Which meal is this AI meal for?';
+                }
+                updateLogFoodModalSuggestedBadge(suggested, badgeLabel);
+                document.getElementById('logFoodModal').style.display = 'flex';
                 return;
             }
 
-            const mealName = document.getElementById('builderMealSelect').value;
+            const mealName = explicitMeal;
+            const hiddenSel = document.getElementById('builderMealSelect');
+            if (hiddenSel) hiddenSel.value = mealName;
             let loggedCount = 0;
 
             for (const itemMatch of pendingMealItems) {
                 const food = itemMatch.food;
                 const parsed = itemMatch.parsed;
-
-                if (!food) {
-                    alert(`Item "${parsed.description}" is missing a food match. Please edit it or remove it before logging.`);
-                    return;
-                }
 
                 const nut = getAllNutrients(food);
                 const cat = (itemMatch.groupOverride && itemMatch.groupOverride !== 'Other')
@@ -10701,7 +11604,13 @@
                 renderLog();
                 renderBarometers();
                 closeEnterMealModal();
-                alert(`Successfully logged ${loggedCount} items to ${mealName}!`);
+                const mealDisp = (mealName === 'Discretionary') ? 'Snacks / Discretionary' : mealName;
+                const destNote = recalledWeekData ? ` on ${getActiveDateLabel()}` : '';
+                if (typeof showToast === 'function') {
+                    showToast(`Logged ${loggedCount} item(s) to ${mealDisp}${destNote}`);
+                } else {
+                    alert(`Successfully logged ${loggedCount} item(s) to ${mealDisp}${destNote}!`);
+                }
                 checkDailyThresholdAlerts();
             }
         }
@@ -10860,8 +11769,8 @@
 
         // ==================== FOOD GROUP QUICK-ADJUST ====================
         function adjustFoodGroupServings(cat, delta) {
-            if (recalledWeekData) {
-                alert("Cannot modify data while viewing an archived week.");
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('adjust food group servings'));
                 return;
             }
             if (state.current[cat] === undefined) state.current[cat] = 0;
@@ -11240,16 +12149,25 @@
         }
 
         function confirmCopyItemToDay() {
+            if (isArchiveMode) {
+                alert(getLockedArchiveMessage('copy items'));
+                closeCopyToDayModal();
+                return;
+            }
             const targetDay = document.getElementById('copyToDaySelect').value;
+            // If viewing an unlocked past week, copy into that unlocked week; otherwise copy into live current week
+            const copyDestHist = (recalledWeekData && recalledWeekEditable && recalledWeekData.history)
+                ? recalledWeekData.history
+                : appData.history;
 
-            // Ensure target day exists in history
-            if (!appData.history[targetDay]) {
+            // Ensure target day exists in destination history
+            if (!copyDestHist[targetDay]) {
                 const defaultW = appData.weight || 0;
-                appData.history[targetDay] = createEmptyDay(defaultW);
+                copyDestHist[targetDay] = createEmptyDay(defaultW);
             }
 
-            const targetCurrent = appData.history[targetDay].current;
-            const targetLog = appData.history[targetDay].log;
+            const targetCurrent = copyDestHist[targetDay].current;
+            const targetLog = copyDestHist[targetDay].log;
             const trackedGroups = ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'];
 
             if (currentMyFoodCopyIndex >= 0 || (window.currentCopyLinkedRecipe && currentCopyIndex < 0)) {
@@ -11328,9 +12246,9 @@
 
                     saveData();
                     const curDayA = document.getElementById('daySelect').value;
-                    if (curDayA === targetDay) {
-                        state.current = appData.history[targetDay].current;
-                        state.log = appData.history[targetDay].log;
+                    if (curDayA === targetDay && copyDestHist === getActiveHistoryMap()) {
+                        state.current = copyDestHist[targetDay].current;
+                        state.log = copyDestHist[targetDay].log;
                         renderLog();
                         renderBarometers();
                         if (typeof checkDailyThresholdAlerts === 'function') checkDailyThresholdAlerts(targetDay);
@@ -12004,10 +12922,31 @@
 
         let editingMyFoodIndex = -1;
 
+        window._pendingCustomFoodSave = null;
+
+        function resolveMyFoodIndexFromSearchResult(food) {
+            if (!food || food.source !== 'My Foods' || !Array.isArray(appData.myFoods)) return -1;
+            if (food._myFoodRef) {
+                const refIdx = appData.myFoods.indexOf(food._myFoodRef);
+                if (refIdx >= 0) return refIdx;
+            }
+            const targetDesc = String(food.description || '').trim().toLowerCase();
+            const targetBrand = String(food.brandOwner || '').trim().toLowerCase();
+            const targetUpc = String(food.upc || food.gtinUpc || '').trim();
+            return appData.myFoods.findIndex(f =>
+                String(f.description || '').trim().toLowerCase() === targetDesc &&
+                String(f.brandOwner || '').trim().toLowerCase() === targetBrand &&
+                String(f.upc || '').trim() === targetUpc
+            );
+        }
+
         function showCustomFoodModal(index = -1, customTitle = null, slotIdx = 0) {
+            window._pendingCustomFoodSave = null;
+            window._editingMyFoodRef = null;
             editingMyFoodIndex = index;
             if (index >= 0) {
                 const food = appData.myFoods[index];
+                window._editingMyFoodRef = food || null;
                 document.getElementById('cf-name').value = food.description || '';
                 document.getElementById('cf-brand').value = food.brandOwner || '';
                 document.getElementById('cf-category').value = food.foodCategory || 'Other';
@@ -12035,9 +12974,14 @@
 
                 if (selectedIdx && slotResults[selectedIdx]) {
                     const food = slotResults[selectedIdx];
+                    const resolvedIdx = resolveMyFoodIndexFromSearchResult(food);
+                    if (resolvedIdx >= 0) {
+                        editingMyFoodIndex = resolvedIdx;
+                        window._editingMyFoodRef = appData.myFoods[resolvedIdx] || null;
+                    }
                     document.getElementById('cf-name').value = food.description || '';
                     document.getElementById('cf-brand').value = food.brandOwner || '';
-                    document.getElementById('cf-category').value = guessCategory(food);
+                    document.getElementById('cf-category').value = (resolvedIdx >= 0 && food.foodCategory) ? food.foodCategory : guessCategory(food);
                     document.getElementById('cf-upc').value = food.gtinUpc || food.upc || '';
 
                     const servingSizeVal = populateCustomFoodServingDisplay(food);
@@ -12051,7 +12995,7 @@
                     document.getElementById('cf-fib').value = (nut.fiber * multiplier).toFixed(1);
 
                     setExactBasePer100g(nut);
-                    document.querySelector('#customFoodModal h3').innerText = customTitle || 'Modify Search Item';
+                    document.querySelector('#customFoodModal h3').innerText = (resolvedIdx >= 0) ? 'Modify My Food' : (customTitle || 'Modify Search Item');
                 } else {
                     document.getElementById('cf-name').value = '';
                     document.getElementById('cf-brand').value = '';
@@ -12129,41 +13073,123 @@
                 ]
             };
 
-            let targetIndex = -1;
-
-            if (editingMyFoodIndex >= 0) {
-                targetIndex = editingMyFoodIndex;
-                appData.myFoods[editingMyFoodIndex] = newFood;
-                editingMyFoodIndex = -1;
-                saveData();
-                if (!copyToDayAfter) {
-                    alert(`${name} updated in My Foods!`);
+            let resolvedEditIdx = editingMyFoodIndex;
+            if (window._editingMyFoodRef && Array.isArray(appData.myFoods)) {
+                const refPos = appData.myFoods.indexOf(window._editingMyFoodRef);
+                if (refPos >= 0) resolvedEditIdx = refPos;
+            }
+            if (resolvedEditIdx >= 0 && appData.myFoods && appData.myFoods[resolvedEditIdx]) {
+                const origFood = appData.myFoods[resolvedEditIdx];
+                window._pendingCustomFoodSave = {
+                    newFood: newFood,
+                    copyToDayAfter: Boolean(copyToDayAfter),
+                    editIndex: resolvedEditIdx,
+                    origFood: origFood
+                };
+                const sumEl = document.getElementById('cfSaveModeSummary');
+                const dupWrap = document.getElementById('cfSaveDupNameWrap');
+                const dupIn = document.getElementById('cfSaveDupNameInput');
+                const origName = origFood.description || 'Existing Item';
+                const sameName = origName.trim().toLowerCase() === name.toLowerCase();
+                if (sumEl) {
+                    sumEl.innerHTML =
+                        `<div><strong>Original:</strong> ${escapeHtml(origName)}</div>` +
+                        (sameName
+                            ? `<div style="margin-top:4px;">Modified: <strong>${Math.round(cal)} cal</strong> &middot; ${servingVal} ${escapeHtml(servingUnit)} &middot; P ${pro}g / C ${carb}g / F ${fat}g</div>`
+                            : `<div style="margin-top:4px;"><strong>Modified:</strong> ${escapeHtml(name)} (${Math.round(cal)} cal &middot; ${servingVal} ${escapeHtml(servingUnit)})</div>`) +
+                        `<div style="margin-top:6px; font-size:12px; color:var(--text-muted);">Replace the existing My Foods entry or save your edits as a separate duplicate?</div>`;
                 }
-            } else {
-                const exists = appData.myFoods.some(f =>
-                    (f.description || '').toLowerCase() === newFood.description.toLowerCase() &&
-                    (f.upc || '') === (newFood.upc || '')
-                );
-                if (exists) {
-                    if (!confirm(`An item named "${name}" is already saved in My Foods. Proceed to save another copy?`)) return;
+                if (dupWrap && dupIn) {
+                    if (sameName) {
+                        dupWrap.style.display = 'block';
+                        dupIn.value = `${name} (Copy)`;
+                    } else {
+                        dupWrap.style.display = 'none';
+                        dupIn.value = name;
+                    }
                 }
-                appData.myFoods.push(newFood);
-                targetIndex = appData.myFoods.length - 1;
-                saveData();
-                if (!copyToDayAfter) {
-                    alert(`${name} saved to My Foods!`);
+                const modeModal = document.getElementById('customFoodSaveModeModal');
+                if (modeModal) {
+                    modeModal.style.display = 'flex';
+                    return;
                 }
             }
 
-            if (copyToDayAfter && targetIndex >= 0) {
-                // Close modal first, then trigger the existing Copy to Day flow (reuses copyToDayModal + copyMyFoodToDay)
-                document.getElementById('customFoodModal').style.display = 'none';
+            const exists = appData.myFoods.some(f =>
+                (f.description || '').toLowerCase() === newFood.description.toLowerCase() &&
+                (f.upc || '') === (newFood.upc || '')
+            );
+            if (exists) {
+                if (!confirm(`An item named "${name}" is already saved in My Foods. Proceed to save another copy?`)) return;
+            }
+            appData.myFoods.push(newFood);
+            saveData();
+            finalizeCustomFoodSaveUI(newFood, Boolean(copyToDayAfter), `${name} saved to My Foods`);
+        }
+
+        function finalizeCustomFoodSaveUI(savedFoodRef, copyToDayAfter, toastMsg) {
+            if (typeof renderMyFoodsList === 'function') renderMyFoodsList();
+            if (typeof renderRestaurantsList === 'function') renderRestaurantsList();
+            if (typeof renderRecentFoodsQuickList === 'function') renderRecentFoodsQuickList();
+            document.getElementById('customFoodModal').style.display = 'none';
+
+            const resolvedIdx = (appData && Array.isArray(appData.myFoods)) ? appData.myFoods.indexOf(savedFoodRef) : -1;
+            if (copyToDayAfter && resolvedIdx >= 0) {
                 setTimeout(() => {
-                    copyMyFoodToDay(targetIndex);
+                    copyMyFoodToDay(resolvedIdx);
                 }, 80);
-            } else {
-                document.getElementById('customFoodModal').style.display = 'none';
+            } else if (toastMsg) {
+                if (typeof showToast === 'function') showToast(toastMsg);
+                else alert(toastMsg);
             }
+        }
+
+        function cancelCustomFoodSaveChoice() {
+            window._pendingCustomFoodSave = null;
+            const m = document.getElementById('customFoodSaveModeModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function commitCustomFoodSaveChoice(mode) {
+            const pending = window._pendingCustomFoodSave;
+            const m = document.getElementById('customFoodSaveModeModal');
+            if (m) m.style.display = 'none';
+            if (!pending || !pending.newFood) return;
+            window._pendingCustomFoodSave = null;
+
+            const finalFood = Object.assign({}, pending.newFood);
+            let msg = '';
+
+            if (mode === 'replace') {
+                // Preserve recipe/AI meal link on replace when present
+                if (pending.origFood && pending.origFood.linkedRecipeName) {
+                    finalFood.linkedRecipeName = pending.origFood.linkedRecipeName;
+                }
+                const liveIdx = appData.myFoods.indexOf(pending.origFood);
+                const useIdx = liveIdx >= 0 ? liveIdx : pending.editIndex;
+                if (useIdx >= 0 && useIdx < appData.myFoods.length) {
+                    appData.myFoods[useIdx] = finalFood;
+                } else {
+                    appData.myFoods.push(finalFood);
+                }
+                msg = `Replaced "${finalFood.description}" in My Foods`;
+            } else {
+                // Save as independent duplicate (strip any recipe link)
+                delete finalFood.linkedRecipeName;
+                const dupWrap = document.getElementById('cfSaveDupNameWrap');
+                const dupIn = document.getElementById('cfSaveDupNameInput');
+                if (dupWrap && dupWrap.style.display !== 'none' && dupIn) {
+                    const customDupName = dupIn.value.trim();
+                    finalFood.description = customDupName || `${finalFood.description} (Copy)`;
+                }
+                appData.myFoods.push(finalFood);
+                msg = `Saved duplicate "${finalFood.description}"`;
+            }
+
+            editingMyFoodIndex = -1;
+            window._editingMyFoodRef = null;
+            saveData();
+            finalizeCustomFoodSaveUI(finalFood, pending.copyToDayAfter, msg);
         }
         // ---> NEW FUNCTIONS TO IMPORT AND EXPORT ENTIRE APP DATA -------->
         function exportAppData() {
@@ -12188,7 +13214,7 @@
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v12.9',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v13.0',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -12248,6 +13274,7 @@
                     // Ensure archive viewing mode cannot block saving the newly imported database
                     isArchiveMode = false;
                     recalledWeekData = null;
+                    recalledWeekEditable = false;
 
                     appData = importedData;
                     saveData(true);
@@ -12438,7 +13465,7 @@
         }
 
         function checkDailyThresholdAlerts(dayKey) {
-            if (isArchiveMode || recalledWeekData) return;
+            if (isArchiveMode || recalledWeekData) return; // Skip live threshold nag popups during past-week browsing/backfilling
 
             const daySelectEl = document.getElementById('daySelect');
             const activeDay = dayKey || (daySelectEl ? daySelectEl.value : '');
@@ -13576,8 +14603,8 @@
         }
 
         function toggleVitaminDoseTaken(itemId, doseIdx, markTaken) {
-            if (isArchiveMode || recalledWeekData) {
-                alert("Cannot modify vitamin/medicine checkmarks while viewing an archived week.");
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('modify vitamin/medicine checkmarks'));
                 renderLog();
                 return;
             }
@@ -13606,9 +14633,33 @@
         }
 
 
+        function triggerImportSharedLogFile() {
+            if (isArchiveMode) {
+                alert(getLockedArchiveMessage('import a shared log file'));
+                return;
+            }
+            if (recalledWeekData && !recalledWeekEditable) {
+                const lbl = getActiveDateLabel();
+                if (!confirm(`${lbl} is currently View-Only.\n\nUnlock editing for this past week to import a shared log (.json) into ${lbl}?`)) {
+                    return;
+                }
+                recalledWeekEditable = true;
+                if (typeof updateV13PastWeekBar === 'function') updateV13PastWeekBar();
+                if (typeof showToast === 'function') showToast(`Unlocked editing for ${lbl}`);
+            }
+            const inp = document.getElementById('importSharedLogInput');
+            if (inp) inp.click();
+        }
+
         function importSharedLogData(event) {
             const file = event.target.files[0];
             if (!file) return;
+
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('import a shared log file into this day'));
+                event.target.value = "";
+                return;
+            }
 
             const reader = new FileReader();
             reader.onload = function (e) {
@@ -13639,10 +14690,11 @@
                         importedCount++;
                     });
 
-                    saveData();
+                    saveData(true);
                     renderLog();
                     renderBarometers();
-                    alert(`Successfully imported ${importedCount} items directly into your Daily Log!`);
+                    const dateLbl = getActiveDateLabel();
+                    alert(`Successfully imported ${importedCount} item(s) into ${dateLbl}!`);
                     checkDailyThresholdAlerts();
 
                 } catch (err) {
@@ -14487,7 +15539,7 @@
             }
 
             // Set max date to today so users pick past/present weeks only
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayStr = formatIsoLocalSafe(new Date());
             dateInput.max = todayStr;
             dateInput.value = '';  // clear previous
 
@@ -14559,7 +15611,7 @@
             loadRecalledWeek(targetWeekStart);
         }
 
-        function loadRecalledWeek(weekStart) {
+        function loadRecalledWeek(weekStart, targetDayName, silent) {
             closeRecallWeekModal();
 
             if (!weekStart) return;
@@ -14568,35 +15620,69 @@
 
             if (isCurrentWeek) {
                 recalledWeekData = null;
-                alert("Now viewing your current live week (latest data).");
-            } else if (appData.archivedWeeks && appData.archivedWeeks[weekStart]) {
-                // Load a deep copy so viewing doesn't risk mutating the stored archive
-                recalledWeekData = {
-                    weekStart: weekStart,
-                    history: JSON.parse(JSON.stringify(appData.archivedWeeks[weekStart].history))
-                };
-                const startD = new Date(weekStart + 'T00:00:00');
-                const endD = new Date(startD);
-                endD.setDate(endD.getDate() + 6);
-                const fmtShort = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}`;
-                alert(`Loaded archived week of ${fmtShort(startD)} – ${fmtShort(endD)}.\n\nUse the Day of Week selector to browse each day. The Date field shows the corresponding date. Logging & editing are blocked while in view-only mode.`);
+                recalledWeekEditable = false;
+                if (!silent && typeof showToast === 'function') showToast('Viewing live current week');
+            } else if (appData.archivedWeeks && appData.archivedWeeks[weekStart] && appData.archivedWeeks[weekStart].history) {
+                // Switching weeks always re-locks to View-Only by default for safety
+                if (!recalledWeekData || recalledWeekData.weekStart !== weekStart) {
+                    recalledWeekEditable = false;
+                    recalledWeekData = {
+                        weekStart: weekStart,
+                        history: JSON.parse(JSON.stringify(appData.archivedWeeks[weekStart].history)),
+                        isEmptyShell: false
+                    };
+                }
+                if (!silent) {
+                    const startD = parseIsoLocalDate(weekStart);
+                    const endD = parseIsoLocalDate(addDaysIso(weekStart, 6));
+                    const fmtShort = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}`;
+                    if (typeof showToast === 'function') {
+                        showToast(`Loaded week ${fmtShort(startD)} – ${fmtShort(endD)} (View-Only)`);
+                    }
+                }
             } else {
-                alert("No tracking data found for that week. It may not have been used or was before archiving began.");
-                recalledWeekData = null;
-                return;
+                // Allow opening an unlogged past week inside the active month window (e.g. partner catch-up / shared JSON import)
+                const minActiveWeek = addDaysIso(appData.currentWeekStart || getWeekStartDate(), -28);
+                if (weekStart >= minActiveWeek && weekStart < (appData.currentWeekStart || getWeekStartDate())) {
+                    if (!recalledWeekData || recalledWeekData.weekStart !== weekStart) {
+                        recalledWeekEditable = false;
+                        recalledWeekData = {
+                            weekStart: weekStart,
+                            history: createEmptyWeekHistory(),
+                            isEmptyShell: true
+                        };
+                    }
+                } else {
+                    alert("No tracking data found for that week. It may not have been used or was before archiving began.");
+                    recalledWeekData = null;
+                    recalledWeekEditable = false;
+                    return;
+                }
             }
 
-            // Refresh the UI (day selector + all barometers/logs) to reflect the chosen week's data
+            if (targetDayName) {
+                const sel = document.getElementById('daySelect');
+                if (sel) sel.value = targetDayName;
+            }
+
+            // Refresh the UI (day selector + all barometers/logs + exercise week summary)
             changeDay();
+            if (typeof renderV10ExerciseSummaryCards === 'function') renderV10ExerciseSummaryCards();
         }
 
-        function returnToCurrentWeek() {
+        function returnToCurrentWeek(silent) {
             if (!recalledWeekData) {
-                alert("You are already viewing the current live week.");
+                if (!silent && typeof showToast === 'function') showToast('Already viewing live current week');
                 return;
             }
+            if (_saveDataDirty) flushSaveData();
             recalledWeekData = null;
+            recalledWeekEditable = false;
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const sel = document.getElementById('daySelect');
+            if (sel) sel.value = days[new Date().getDay()];
             changeDay();
+            if (typeof renderV10ExerciseSummaryCards === 'function') renderV10ExerciseSummaryCards();
             // Subtle confirmation
             const btn = document.getElementById('return-week-btn');
             if (btn) {
@@ -15427,19 +16513,10 @@
         const _origRecalculate = window.recalculateMacroTargets || function () { };
         window.recalculateMacroTargets = function () {
             _origRecalculate.apply(this, arguments);
-            if (recalledWeekData) return;
+            if (isViewingLockedArchive()) return;
             // Auto-log active day's weight if profile weight changed and is valid (non-intrusive)
             try {
-                const pad = n => String(n).padStart(2, '0');
-                const now = new Date();
-                let activeDateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-                const dayName = document.getElementById('daySelect').value;
-                const dayIndex = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(dayName);
-                if (dayIndex !== -1 && appData.currentWeekStart) {
-                    const d = new Date(appData.currentWeekStart + 'T00:00:00');
-                    d.setDate(d.getDate() + dayIndex);
-                    activeDateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-                }
+                const activeDateStr = getActiveDateIso();
 
                 const currentProfileWeight = parseFloat(document.getElementById('weightInput').value) || 0;
                 if (currentProfileWeight > 0 && currentProfileWeight < 600) {
@@ -15907,6 +16984,10 @@
             if (mpPlanCntEl) {
                 mpPlanCntEl.textContent = String((appData.mealPlanner && Array.isArray(appData.mealPlanner.savedPlans)) ? appData.mealPlanner.savedPlans.length : 0);
             }
+            const aiEvalCntEl = document.getElementById('aiEvalStorageCount');
+            if (aiEvalCntEl) {
+                aiEvalCntEl.textContent = String(Array.isArray(appData.aiEvaluations) ? appData.aiEvaluations.length : 0);
+            }
             const mpMaxSel = document.getElementById('mpMaxSavedPlansSelect');
             if (mpMaxSel) {
                 if (typeof ensureV12DataDefaults === 'function') ensureV12DataDefaults();
@@ -15925,6 +17006,8 @@
 
             let deletedCount = 0;
 
+            // Preserve compact dailySummaries rollups before purging raw archived weeks so YTD AI Evaluations stay intact
+            if (typeof ensureDailySummariesBackfill === 'function') ensureDailySummariesBackfill();
             // Filter appData.archivedWeeks
             if (appData.archivedWeeks) {
                 for (let weekKey in appData.archivedWeeks) {
@@ -16247,8 +17330,8 @@
 
         function openAdvancedExModal(source) {
             advancedExSource = (source === 'tracker') ? 'tracker' : 'today';
-            if (advancedExSource === 'today' && typeof recalledWeekData !== 'undefined' && recalledWeekData) {
-                alert("Cannot add exercise points while viewing an archived week. Return to live tracking first.");
+            if (advancedExSource === 'today' && typeof isViewingLockedArchive === 'function' && isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('add exercise points'));
                 return;
             }
             const modal = document.getElementById('advancedExModal');
@@ -16770,7 +17853,60 @@
             } catch (e) {}
         }
 
-        // ---- Shared Date Stepper Helpers ----
+        // ---- Shared Date Stepper, Active Month Look-Back & Unlock Edit Helpers (v13.0) ----
+        function getActiveMonthDateBounds() {
+            var curWs = (appData && appData.currentWeekStart) ? appData.currentWeekStart : getWeekStartDate();
+            return {
+                curWeekStart: curWs,
+                minDateIso: addDaysIso(curWs, -28), // 4 prior weeks + current week = full active month (29-35 days)
+                maxDateIso: addDaysIso(curWs, 6)    // Saturday of current week
+            };
+        }
+
+        function updateV13PastWeekBar() {
+            var bar = document.getElementById('v13PastWeekBar');
+            var txt = document.getElementById('v13PastWeekBarText');
+            var btn = document.getElementById('v13PastWeekUnlockBtn');
+            if (!bar) return;
+
+            var showOnTab = recalledWeekEditable
+                ? (v10State.activeTab === 'today' || v10State.activeTab === 'log' || v10State.activeTab === 'search' || v10State.activeTab === 'library')
+                : (v10State.activeTab === 'today' || v10State.activeTab === 'log');
+            var showBar = Boolean(showOnTab && recalledWeekData && !isArchiveMode);
+            bar.classList.toggle('visible', showBar);
+            bar.classList.toggle('unlocked', Boolean(showBar && recalledWeekEditable));
+
+            if (showBar && txt && btn) {
+                var ws = recalledWeekData.weekStart;
+                var dStart = parseIsoLocalDate(ws);
+                var dEnd = parseIsoLocalDate(addDaysIso(ws, 6));
+                var fmtMD = function (d) { return (d.getMonth() + 1) + '/' + d.getDate(); };
+                var rangeStr = fmtMD(dStart) + '–' + fmtMD(dEnd);
+                if (recalledWeekEditable) {
+                    var activeLbl = getActiveDateLabel();
+                    txt.textContent = 'Editing ' + activeLbl + ' (Past Week)';
+                    btn.textContent = 'Lock';
+                } else {
+                    txt.textContent = 'Past Week (' + rangeStr + ') · View Only';
+                    btn.textContent = 'Unlock Edit';
+                }
+            }
+        }
+
+        function togglePastWeekEditLock() {
+            if (!recalledWeekData || isArchiveMode) return;
+            if (recalledWeekEditable) {
+                if (_saveDataDirty) flushSaveData();
+                recalledWeekEditable = false;
+                updateV13PastWeekBar();
+                if (typeof showToast === 'function') showToast('Past week locked (View-Only)');
+            } else {
+                recalledWeekEditable = true;
+                updateV13PastWeekBar();
+                if (typeof showToast === 'function') showToast('Editing unlocked for this past week');
+            }
+        }
+
         function syncV10HeaderDate() {
             var sel = document.getElementById('daySelect');
             var disp = document.getElementById('dayDateDisplay');
@@ -16785,53 +17921,158 @@
             if (disp && subEl) {
                 subEl.textContent = disp.value || '';
             }
-            var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            var todayName = days[new Date().getDay()];
-            if (jumpBtn && sel) {
-                var isNotToday = (sel.value !== todayName) && !recalledWeekData;
+            var todayIso = formatIsoLocalSafe(new Date());
+            var activeIso = getActiveDateIso();
+            var isNotToday = (activeIso !== todayIso);
+            if (jumpBtn) {
                 jumpBtn.classList.toggle('visible', isNotToday);
             }
             if (liveBtn) {
-                liveBtn.style.display = recalledWeekData ? 'inline-flex' : 'none';
+                // Today button handles returning to live current week cleanly in 1 tap
+                liveBtn.style.display = 'none';
             }
+            updateV13PastWeekBar();
             updateV10ProfileSummary();
         }
 
         function shiftDayStep(delta) {
             var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            var sel = document.getElementById('daySelect');
-            if (!sel) return;
-            var idx = days.indexOf(sel.value);
-            if (idx === -1) idx = new Date().getDay();
-            var nextIdx = (idx + delta + 7) % 7;
-            sel.value = days[nextIdx];
-            changeDay();
+            var bounds = getActiveMonthDateBounds();
+            var curIso = getActiveDateIso();
+            var nextIso = addDaysIso(curIso, delta);
+
+            if (nextIso < bounds.minDateIso) {
+                if (typeof showToast === 'function') {
+                    showToast('Oldest active-month day — use Profile -> Recall a Week for earlier history');
+                }
+                return;
+            }
+            if (nextIso > bounds.maxDateIso) {
+                if (typeof showToast === 'function') showToast('End of current week');
+                return;
+            }
+
+            var nextDate = parseIsoLocalDate(nextIso);
+            var targetWeekStart = getWeekStartDate(nextDate);
+            var targetDayName = days[nextDate.getDay()];
+
+            if (targetWeekStart === bounds.curWeekStart) {
+                if (recalledWeekData) {
+                    if (_saveDataDirty) flushSaveData();
+                    recalledWeekData = null;
+                    recalledWeekEditable = false;
+                }
+                var sel = document.getElementById('daySelect');
+                if (sel) sel.value = targetDayName;
+                changeDay();
+                if (typeof renderV10ExerciseSummaryCards === 'function') renderV10ExerciseSummaryCards();
+            } else {
+                loadRecalledWeek(targetWeekStart, targetDayName, true);
+            }
         }
 
         function jumpToTodayDay() {
             var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             var sel = document.getElementById('daySelect');
             if (!sel) return;
+            if (recalledWeekData) {
+                if (_saveDataDirty) flushSaveData();
+                recalledWeekData = null;
+                recalledWeekEditable = false;
+            }
             sel.value = days[new Date().getDay()];
             changeDay();
+            if (typeof renderV10ExerciseSummaryCards === 'function') renderV10ExerciseSummaryCards();
+        }
+
+        function dayHasLoggedActivityForIso(weekStart, dayName, isoDate) {
+            var hist = (weekStart === appData.currentWeekStart)
+                ? appData.history
+                : ((appData.archivedWeeks && appData.archivedWeeks[weekStart]) ? appData.archivedWeeks[weekStart].history : null);
+            if (hist && hist[dayName]) {
+                var d = hist[dayName];
+                if ((d.log && d.log.length > 0) || (d.current && ((d.current.Calories || 0) > 0 || (d.current.exercisePoints || 0) > 0))) {
+                    return true;
+                }
+            }
+            if (appData.dailySummaries && appData.dailySummaries[isoDate] && (appData.dailySummaries[isoDate].cal > 0 || appData.dailySummaries[isoDate].items > 0 || appData.dailySummaries[isoDate].exPts > 0)) {
+                return true;
+            }
+            return false;
         }
 
         function openV10DayPickerSheet() {
-            var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            var sel = document.getElementById('daySelect');
-            var cur = sel ? sel.value : '';
             var list = document.getElementById('v10DayPickerList');
             if (!list) return;
-            var html = '';
-            days.forEach(function(d) {
-                var active = d === cur;
-                html += '<button type="button" class="ios-row" onclick="selectV10Day(\'' + d + '\')">' +
-                    '<div class="ios-row-title" style="' + (active ? 'color:var(--accent); font-weight:800;' : '') + '">' + d + '</div>' +
-                    (active ? '<span class="pill-badge">Active</span>' : '') +
+            var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            var monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            var bounds = getActiveMonthDateBounds();
+            var todayIso = formatIsoLocalSafe(new Date());
+            var activeIso = getActiveDateIso();
+
+            // Build 5 weeks: Current Week at top, then previous 4 weeks below for effortless thumb look-back
+            var weekStarts = [];
+            for (var w = 0; w <= 4; w++) {
+                weekStarts.push(addDaysIso(bounds.curWeekStart, -7 * w));
+            }
+
+            var html = '<div class="v13-cal-head-row"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>';
+            weekStarts.forEach(function (ws, wIdx) {
+                var isCur = (wIdx === 0);
+                var sD = parseIsoLocalDate(ws);
+                var eD = parseIsoLocalDate(addDaysIso(ws, 6));
+                var rangeLbl = monthsShort[sD.getMonth()] + ' ' + sD.getDate() + ' – ' + (eD.getMonth() !== sD.getMonth() ? (monthsShort[eD.getMonth()] + ' ') : '') + eD.getDate();
+                var tag = isCur ? 'Current Live Week' : (wIdx === 1 ? 'Last Week' : (wIdx + ' Weeks Ago'));
+
+                html += '<div class="v13-cal-week-wrap' + (isCur ? ' current-week' : '') + '">';
+                html += '<div class="v13-cal-week-label"><span>' + tag + '</span><span>' + rangeLbl + '</span></div>';
+                html += '<div class="v13-cal-grid">';
+                for (var di = 0; di < 7; di++) {
+                    var iso = addDaysIso(ws, di);
+                    var dObj = parseIsoLocalDate(iso);
+                    var isToday = (iso === todayIso);
+                    var isActive = (iso === activeIso);
+                    var isFuture = (iso > todayIso);
+                    var hasLog = dayHasLoggedActivityForIso(ws, days[di], iso);
+                    var showMon = (dObj.getDate() === 1 || (wIdx === 0 && di === 0));
+                    var cls = 'v13-cal-day' + (isToday ? ' is-today' : '') + (isActive ? ' is-active' : '') + (isFuture ? ' is-future' : '') + (hasLog ? ' has-log' : '');
+                    html += '<button type="button" class="' + cls + '" onclick="selectActiveMonthDate(\'' + iso + '\')">' +
+                        (showMon ? '<span class="v13-cal-day-mon">' + monthsShort[dObj.getMonth()] + '</span>' : '') +
+                        '<span>' + dObj.getDate() + '</span>' +
+                        '<span class="v13-cal-dot"></span>' +
                     '</button>';
+                }
+                html += '</div></div>';
             });
+
+            html += '<div style="display:flex; gap:8px; margin-top:10px;">' +
+                '<button type="button" class="v10-btn secondary" style="flex:1; font-size:13px;" onclick="document.getElementById(\'v10DayPickerModal\').style.display=\'none\'; showRecallWeekModal();">Older Weeks&hellip;</button>' +
+                '<button type="button" class="v10-btn" style="flex:1; font-size:13px;" onclick="document.getElementById(\'v10DayPickerModal\').style.display=\'none\'; jumpToTodayDay();">Jump to Today</button>' +
+            '</div>';
+
             list.innerHTML = html;
             document.getElementById('v10DayPickerModal').style.display = 'flex';
+        }
+
+        function selectActiveMonthDate(isoDate) {
+            var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            var dObj = parseIsoLocalDate(isoDate);
+            var targetWeekStart = getWeekStartDate(dObj);
+            var targetDayName = days[dObj.getDay()];
+            document.getElementById('v10DayPickerModal').style.display = 'none';
+            if (targetWeekStart === appData.currentWeekStart) {
+                if (recalledWeekData) {
+                    if (_saveDataDirty) flushSaveData();
+                    recalledWeekData = null;
+                    recalledWeekEditable = false;
+                }
+                var sel = document.getElementById('daySelect');
+                if (sel) sel.value = targetDayName;
+                changeDay();
+                if (typeof renderV10ExerciseSummaryCards === 'function') renderV10ExerciseSummaryCards();
+            } else {
+                loadRecalledWeek(targetWeekStart, targetDayName, true);
+            }
         }
 
         function selectV10Day(dayName) {
@@ -17311,7 +18552,8 @@
                     })() +
                     '<div class="section-heading"><span class="section-label">Macros (Grams &amp; % of Calories)</span><button type="button" class="section-action" onclick="openV10MacroTargetsSheet()">Edit %</button></div>' +
                     '<div class="macro-grid">' + macroCardsHtml + '</div>' +
-                    vmCardHtml;
+                    vmCardHtml +
+                    (typeof renderAiEvaluatorTodayCard === 'function' ? renderAiEvaluatorTodayCard() : '');
             }
 
             if (typeof updateV10ProfileSummary === 'function') updateV10ProfileSummary();
@@ -18275,15 +19517,7 @@
         }
 
         function getActiveTrackedDateStr() {
-            var daysArr = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            var dayEl = document.getElementById('daySelect');
-            var dayName = dayEl ? dayEl.value : '';
-            var dayIdx = daysArr.indexOf(dayName);
-            if (dayIdx >= 0 && appData && appData.currentWeekStart) {
-                var d = new Date(appData.currentWeekStart + 'T00:00:00');
-                d.setDate(d.getDate() + dayIdx);
-                return formatIsoLocal(d);
-            }
+            if (typeof getActiveDateIso === 'function') return getActiveDateIso();
             return formatIsoLocal(new Date());
         }
 
@@ -18298,20 +19532,37 @@
         }
 
         function adjustEmpPointsForDate(dateStr, deltaPts) {
-            if (!deltaPts || Math.abs(deltaPts) < 0.01) return;
-            var dayName = getDayNameIfInCurrentWeek(dateStr);
-            if (!dayName || !appData.history) return;
-            if (!appData.history[dayName]) {
-                if (deltaPts <= 0 || typeof createEmptyDay !== 'function') return;
-                appData.history[dayName] = createEmptyDay(appData.weight || 0);
+            if (!deltaPts || Math.abs(deltaPts) < 0.01 || !dateStr) return;
+            var daysArr = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            var targetWeekStart = getWeekStartDate(dateStr);
+            var dObj = parseIsoLocalDate(dateStr);
+            var dayName = daysArr[dObj.getDay()];
+            if (!dayName) return;
+
+            var targetHist = null;
+            if (targetWeekStart === appData.currentWeekStart) {
+                targetHist = appData.history;
+            } else if (recalledWeekData && recalledWeekData.weekStart === targetWeekStart && recalledWeekData.history) {
+                targetHist = recalledWeekData.history;
+            } else if (appData.archivedWeeks && appData.archivedWeeks[targetWeekStart] && appData.archivedWeeks[targetWeekStart].history) {
+                targetHist = appData.archivedWeeks[targetWeekStart].history;
             }
-            if (!appData.history[dayName].current) return;
-            var cur = parseFloat(appData.history[dayName].current.exercisePoints) || 0;
+            if (!targetHist) return;
+            if (!targetHist[dayName]) {
+                if (deltaPts <= 0 || typeof createEmptyDay !== 'function') return;
+                targetHist[dayName] = createEmptyDay(appData.weight || 0);
+            }
+            if (!targetHist[dayName].current) return;
+            var cur = parseFloat(targetHist[dayName].current.exercisePoints) || 0;
             var next = Math.max(0, Math.round((cur + deltaPts) * 10) / 10);
-            appData.history[dayName].current.exercisePoints = next;
-            var isArchived = (typeof recalledWeekData !== 'undefined' && recalledWeekData);
+            targetHist[dayName].current.exercisePoints = next;
+            if (targetWeekStart !== appData.currentWeekStart && appData.archivedWeeks && appData.archivedWeeks[targetWeekStart]) {
+                appData.archivedWeeks[targetWeekStart].history = targetHist;
+                appData.archivedWeeks[targetWeekStart].savedAt = new Date().toISOString();
+                syncWeekIntoDailySummaries(targetWeekStart, targetHist);
+            }
             var activeDayEl = document.getElementById('daySelect');
-            if (!isArchived && activeDayEl && activeDayEl.value === dayName) {
+            if (getActiveWeekStart() === targetWeekStart && activeDayEl && activeDayEl.value === dayName) {
                 var exIn = document.getElementById('exerciseInput');
                 if (exIn) exIn.value = next.toFixed(1);
                 if (typeof state !== 'undefined' && state && state.current) {
@@ -18354,7 +19605,7 @@
         }
 
         function getCurrentWeekRangeDates() {
-            var wsStr = (appData && appData.currentWeekStart) ? appData.currentWeekStart : getWeekStartDate();
+            var wsStr = (typeof getActiveWeekStart === 'function') ? getActiveWeekStart() : ((appData && appData.currentWeekStart) ? appData.currentWeekStart : getWeekStartDate());
             var startD = new Date(wsStr + 'T00:00:00');
             var endD = new Date(startD);
             endD.setDate(startD.getDate() + 6);
@@ -22405,8 +23656,8 @@
 
         // ==================== ONE-TAP EATMYPYRAMID INTEGRATIONS ====================
         function mpOpenLogTargetModal(dayIdx, mealIdx) {
-            if (recalledWeekData || isArchiveMode) {
-                alert('You are viewing a Read-Only Archive. Exit Archive Mode before logging meals.');
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('log planned meals'));
                 return;
             }
             var plan = mpGetActivePlan();
@@ -22439,8 +23690,8 @@
         }
 
         function mpConfirmLogPlannedMeal() {
-            if (recalledWeekData || isArchiveMode) {
-                alert('Read-Only Archive mode is active. Logging is disabled.');
+            if (isViewingLockedArchive()) {
+                alert(getLockedArchiveMessage('log planned meals'));
                 mpCloseLogTargetModal();
                 return;
             }
@@ -22452,10 +23703,11 @@
 
             var targetDay = document.getElementById('mpLogDaySelect').value;
             var targetSlot = document.getElementById('mpLogSlotSelect').value;
-            if (!appData.history[targetDay]) {
-                appData.history[targetDay] = createEmptyDay();
+            var destHist = getActiveHistoryMap();
+            if (!destHist[targetDay]) {
+                destHist[targetDay] = createEmptyDay();
             }
-            var dayObj = appData.history[targetDay];
+            var dayObj = destHist[targetDay];
             var trackedGroups = ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'];
             var loggedCount = 0;
 
@@ -22531,8 +23783,9 @@
             var meal = plan.days[dayIdx].meals[mealIdx];
 
             openEnterMealModal();
+            builderPreferredMealSlot = meal.slot || 'Lunch';
             var slotSel = document.getElementById('builderMealSelect');
-            if (slotSel) slotSel.value = meal.slot || 'Lunch';
+            if (slotSel) slotSel.value = builderPreferredMealSlot;
 
             pendingMealItems = (meal.ingredients || []).map(function (ing) {
                 var amt = parseFloat(ing.amount) || 1;
@@ -23550,6 +24803,1154 @@
             mpUpdateLaunchTileStatus();
             showManageStorageModal();
             showToast('Cleared ' + cnt + ' saved meal plan(s)');
+        }
+
+
+
+        // ==================== v13.0 AI HEALTH & PROGRESS EVALUATOR ENGINE ====================
+        var aiEvalRuntime = {
+            isRunning: false,
+            activeReportId: null,
+            configOpen: true,
+            dietPanelOpen: false,
+            historyOpen: false,
+            digestPreviewOpen: false
+        };
+
+        function ensureAiEvaluatorDefaults() {
+            if (!appData) return;
+            if (!Array.isArray(appData.aiEvaluations)) appData.aiEvaluations = [];
+            if (!appData.aiEvaluatorPrefs || typeof appData.aiEvaluatorPrefs !== 'object') {
+                appData.aiEvaluatorPrefs = {
+                    timeframe: 'all3',
+                    dietaryPlans: [],
+                    allergies: [],
+                    includeExercise: true,
+                    includeWeight: true,
+                    includeVitamins: false,
+                    tier: 'deep'
+                };
+            }
+            var p = appData.aiEvaluatorPrefs;
+            if (!p.timeframe) p.timeframe = 'all3';
+            if (!Array.isArray(p.dietaryPlans)) p.dietaryPlans = [];
+            if (!Array.isArray(p.allergies)) p.allergies = [];
+            if (p.includeExercise === undefined) p.includeExercise = true;
+            if (p.includeWeight === undefined) p.includeWeight = true;
+            if (p.includeVitamins === undefined) p.includeVitamins = false;
+            if (!p.tier) p.tier = 'deep';
+        }
+
+        function renderAiEvaluatorTodayCard() {
+            ensureAiEvaluatorDefaults();
+            var evals = appData.aiEvaluations || [];
+            var subText = 'Analyze Weekly, Monthly &amp; YTD trends';
+            if (evals.length > 0 && evals[0]) {
+                var latest = evals[0];
+                var dStr = latest.createdAt ? new Date(latest.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+                var statusBadge = (latest.report && latest.report.trajectoryStatus) ? (' · ' + escapeHtml(latest.report.trajectoryStatus)) : '';
+                subText = 'Last check-in: ' + escapeHtml(dStr || 'Saved') + statusBadge;
+            }
+            return '<div class="ios-card v13-eval-card" id="aiEvaluatorCard" data-feature="aiEvaluator">' +
+                '<div class="v13-eval-card-left">' +
+                    '<div class="v13-eval-icon" aria-hidden="true">' +
+                        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M5 19l1-2.5L8.5 15.5 6 14.5 5 12l-1 2.5L1.5 15.5 4 16.5 5 19z"/></svg>' +
+                    '</div>' +
+                    '<div style="min-width:0;">' +
+                        '<div style="font-size:14px; font-weight:700; color:var(--text-primary);">AI Evaluator</div>' +
+                        '<div style="font-size:12px; color:var(--text-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + subText + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<button type="button" class="icon-pill-btn" onclick="openAiEvaluatorModal()">Evaluate</button>' +
+            '</div>';
+        }
+
+        // Gather a unified date-indexed map of all nutrition days (raw logs when available, compact dailySummaries fallback when older logs were pruned)
+        function collectAllNutritionDaysForEvaluator() {
+            ensureDailySummariesBackfill();
+            var daysArr = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            var vmList = (typeof loadVitaminsAndMedicinesDB === 'function') ? loadVitaminsAndMedicinesDB() : [];
+            var dayMap = {};
+
+            // 1. Seed from dailySummaries (survives old log pruning!)
+            if (appData.dailySummaries && typeof appData.dailySummaries === 'object') {
+                Object.keys(appData.dailySummaries).forEach(function (iso) {
+                    var s = appData.dailySummaries[iso];
+                    if (!s) return;
+                    dayMap[iso] = {
+                        iso: iso,
+                        source: 'summary',
+                        cal: Number(s.cal) || 0,
+                        pro: Number(s.pro) || 0,
+                        fat: Number(s.fat) || 0,
+                        carb: Number(s.carb) || 0,
+                        fib: Number(s.fib) || 0,
+                        empFood: Number(s.empFood) || 0,
+                        exPts: Number(s.exPts) || 0,
+                        empRes: Number(s.empRes) || 0,
+                        fg: Object.assign({ Fruit: 0, Vegetable: 0, Proteins: 0, Dairy: 0, Grain: 0, Water: 0 }, s.fg || {}),
+                        items: Number(s.items) || 0,
+                        vitTaken: Number(s.vitTaken) || 0,
+                        vitTotal: Number(s.vitTotal) || 0,
+                        meals: Object.assign({ B: 0, L: 0, D: 0, S: 0 }, s.meals || {}),
+                        rawLog: []
+                    };
+                });
+            }
+
+            function overlayWeek(ws, hist) {
+                if (!ws || !hist) return;
+                daysArr.forEach(function (dayName, idx) {
+                    var dayObj = hist[dayName];
+                    var summary = computeCompactDaySummary(dayObj, vmList);
+                    if (!summary) return;
+                    var iso = addDaysIso(ws, idx);
+                    dayMap[iso] = Object.assign({ iso: iso, source: 'full', rawLog: (dayObj && Array.isArray(dayObj.log)) ? dayObj.log : [] }, summary);
+                });
+            }
+
+            // 2. Overlay archivedWeeks (gives full item names for top-food & swap recommendations!)
+            if (appData.archivedWeeks && typeof appData.archivedWeeks === 'object') {
+                Object.keys(appData.archivedWeeks).forEach(function (wk) {
+                    if (appData.archivedWeeks[wk] && appData.archivedWeeks[wk].history) {
+                        overlayWeek(wk, appData.archivedWeeks[wk].history);
+                    }
+                });
+            }
+            // 3. Overlay current live week (freshest state)
+            if (appData.currentWeekStart && appData.history) {
+                overlayWeek(appData.currentWeekStart, appData.history);
+            }
+            return dayMap;
+        }
+
+        function aggregatePeriodMetrics(dayMap, startIso, endIso, includeExercise, includeWeight, includeVitamins) {
+            var dStart = parseIsoLocalDate(startIso);
+            var dEnd = parseIsoLocalDate(endIso);
+            var calendarDays = Math.max(1, Math.round((dEnd.getTime() - dStart.getTime()) / 86400000) + 1);
+
+            var calGoal = parseFloat(appData.calorieGoal) || (appData.targets && parseFloat(appData.targets.Calories)) || 0;
+            var proGoal = (appData.targets && parseFloat(appData.targets.ProteinGrams)) || 0;
+            var empGoal = parseFloat(appData.empGoal) || 0;
+
+            var loggedDays = [];
+            Object.keys(dayMap).forEach(function (iso) {
+                if (iso >= startIso && iso <= endIso) {
+                    var d = dayMap[iso];
+                    if (d && (d.cal > 0 || d.items > 0)) loggedDays.push(d);
+                }
+            });
+            loggedDays.sort(function (a, b) { return a.iso.localeCompare(b.iso); });
+
+            var n = loggedDays.length;
+            var totCal = 0, totPro = 0, totFat = 0, totCarb = 0, totFib = 0;
+            var totEmpFood = 0, totExPts = 0, totEmpRes = 0, totNetEmp = 0;
+            var fgSums = { Fruit: 0, Vegetable: 0, Proteins: 0, Dairy: 0, Grain: 0, Water: 0 };
+            var mealCals = { B: 0, L: 0, D: 0, S: 0 };
+            var wdCal = 0, wdCnt = 0, weCal = 0, weCnt = 0;
+            var wdEmp = 0, weEmp = 0;
+            var calOnTarget = 0, calOver = 0, proHit = 0, empWithin = 0;
+            var vitTakenSum = 0, vitTotalSum = 0;
+            var foodFreq = {};
+            var weekReserves = {};
+
+            loggedDays.forEach(function (d) {
+                totCal += d.cal;
+                totPro += d.pro;
+                totFat += d.fat;
+                totCarb += d.carb;
+                totFib += d.fib;
+                totEmpFood += d.empFood;
+                totExPts += d.exPts;
+                totEmpRes += d.empRes;
+                var netEmp = Math.max(0, d.empFood - d.exPts - d.empRes);
+                totNetEmp += netEmp;
+
+                ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'].forEach(function (k) {
+                    fgSums[k] += (d.fg && d.fg[k]) ? d.fg[k] : 0;
+                });
+                mealCals.B += (d.meals && d.meals.B) || 0;
+                mealCals.L += (d.meals && d.meals.L) || 0;
+                mealCals.D += (d.meals && d.meals.D) || 0;
+                mealCals.S += (d.meals && d.meals.S) || 0;
+
+                var dow = parseIsoLocalDate(d.iso).getDay();
+                if (dow === 0 || dow === 6) { weCal += d.cal; weEmp += netEmp; weCnt++; }
+                else { wdCal += d.cal; wdEmp += netEmp; wdCnt++; }
+
+                if (calGoal > 0) {
+                    if (d.cal <= calGoal * 1.05 && d.cal >= calGoal * 0.75) calOnTarget++;
+                    if (d.cal > calGoal * 1.05) calOver++;
+                }
+                if (proGoal > 0 && d.pro >= proGoal * 0.90) proHit++;
+                if (empGoal > 0 && netEmp <= empGoal + 0.5) empWithin++;
+
+                vitTakenSum += d.vitTaken || 0;
+                vitTotalSum += d.vitTotal || 0;
+
+                var wk = getWeekStartDate(d.iso);
+                weekReserves[wk] = (weekReserves[wk] || 0) + (d.empRes || 0);
+
+                if (Array.isArray(d.rawLog)) {
+                    d.rawLog.forEach(function (it) {
+                        if (!it || !it.name) return;
+                        var key = String(it.name).trim();
+                        if (!key) return;
+                        if (!foodFreq[key]) foodFreq[key] = { name: key, count: 0, totalCal: 0, totalEmp: 0, meal: it.meal || 'Other' };
+                        foodFreq[key].count += 1;
+                        foodFreq[key].totalCal += parseFloat(it.calories) || 0;
+                        foodFreq[key].totalEmp += parseFloat(it.empPoints) || 0;
+                    });
+                }
+            });
+
+            var avgCal = n > 0 ? Math.round(totCal / n) : 0;
+            var avgPro = n > 0 ? Math.round((totPro / n) * 10) / 10 : 0;
+            var avgFat = n > 0 ? Math.round((totFat / n) * 10) / 10 : 0;
+            var avgCarb = n > 0 ? Math.round((totCarb / n) * 10) / 10 : 0;
+            var avgFib = n > 0 ? Math.round((totFib / n) * 10) / 10 : 0;
+            var macroCalTot = (avgPro * 4) + (avgCarb * 4) + (avgFat * 9);
+            var actualMacroPct = macroCalTot > 0 ? {
+                protein: Math.round((avgPro * 4 / macroCalTot) * 100),
+                carbs: Math.round((avgCarb * 4 / macroCalTot) * 100),
+                fat: Math.round((avgFat * 9 / macroCalTot) * 100)
+            } : { protein: 0, carbs: 0, fat: 0 };
+
+            var fgAvgs = {};
+            ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'Water'].forEach(function (k) {
+                fgAvgs[k] = n > 0 ? (Math.round((fgSums[k] / n) * 10) / 10) : 0;
+            });
+
+            var mealTotal = mealCals.B + mealCals.L + mealCals.D + mealCals.S;
+            var mealSplitPct = mealTotal > 0 ? {
+                breakfast: Math.round((mealCals.B / mealTotal) * 100),
+                lunch: Math.round((mealCals.L / mealTotal) * 100),
+                dinner: Math.round((mealCals.D / mealTotal) * 100),
+                snacks: Math.round((mealCals.S / mealTotal) * 100)
+            } : null;
+
+            var weekReserveKeys = Object.keys(weekReserves);
+            var avgWeeklyReserve = weekReserveKeys.length > 0
+                ? Math.round((weekReserveKeys.reduce(function (s, k) { return s + weekReserves[k]; }, 0) / weekReserveKeys.length) * 10) / 10
+                : 0;
+
+            var foodArr = Object.keys(foodFreq).map(function (k) {
+                var f = foodFreq[k];
+                return {
+                    name: f.name,
+                    count: f.count,
+                    avgCal: Math.round(f.totalCal / Math.max(1, f.count)),
+                    totalCal: Math.round(f.totalCal),
+                    avgEmp: Math.round((f.totalEmp / Math.max(1, f.count)) * 10) / 10
+                };
+            });
+            var topFrequentFoods = foodArr.slice().sort(function (a, b) { return b.count - a.count || b.totalCal - a.totalCal; }).slice(0, 12);
+            var topCalorieFoods = foodArr.slice().sort(function (a, b) { return b.totalCal - a.totalCal; }).slice(0, 8);
+
+            var out = {
+                startDate: startIso,
+                endDate: endIso,
+                calendarDays: calendarDays,
+                loggedDays: n,
+                loggingConsistencyPct: Math.round((n / calendarDays) * 100),
+                nutrition: n > 0 ? {
+                    avgCalories: avgCal,
+                    avgProteinG: avgPro,
+                    avgCarbsG: avgCarb,
+                    avgFatG: avgFat,
+                    avgFiberG: avgFib,
+                    actualMacroPct: actualMacroPct,
+                    calOnTargetPct: calGoal > 0 ? Math.round((calOnTarget / n) * 100) : null,
+                    calOverGoalPct: calGoal > 0 ? Math.round((calOver / n) * 100) : null,
+                    proteinGoalHitPct: proGoal > 0 ? Math.round((proHit / n) * 100) : null,
+                    avgFoodGroups: fgAvgs,
+                    mealCalorieSplitPct: mealSplitPct,
+                    weekdayVsWeekend: {
+                        weekdayAvgCal: wdCnt > 0 ? Math.round(wdCal / wdCnt) : null,
+                        weekendAvgCal: weCnt > 0 ? Math.round(weCal / weCnt) : null,
+                        weekdayAvgEmp: wdCnt > 0 ? Math.round((wdEmp / wdCnt) * 10) / 10 : null,
+                        weekendAvgEmp: weCnt > 0 ? Math.round((weEmp / weCnt) * 10) / 10 : null
+                    }
+                } : null,
+                empPoints: n > 0 ? {
+                    avgFoodPts: Math.round((totEmpFood / n) * 10) / 10,
+                    avgExerciseOffsetPts: Math.round((totExPts / n) * 10) / 10,
+                    avgNetEmpPts: Math.round((totNetEmp / n) * 10) / 10,
+                    daysWithinEmpGoalPct: empGoal > 0 ? Math.round((empWithin / n) * 100) : null,
+                    avgWeeklyReserveUsed: avgWeeklyReserve,
+                    weeklyReserveCap: 35
+                } : null,
+                topFrequentFoods: topFrequentFoods,
+                topCalorieDrivers: topCalorieFoods
+            };
+
+            if (includeVitamins && vitTotalSum > 0) {
+                out.vitaminAdherencePct = Math.round((vitTakenSum / vitTotalSum) * 100);
+            }
+
+            if (includeExercise) {
+                var exHist = Array.isArray(appData.exerciseHistory) ? appData.exerciseHistory : [];
+                var periodEx = exHist.filter(function (s) { return s && s.date && s.date >= startIso && s.date <= endIso; });
+                var exMin = 0, exPtsSum = 0;
+                var intensityMix = { low: 0, moderate: 0, high: 0 };
+                var byType = {};
+                var weeksTouched = {};
+                periodEx.forEach(function (s) {
+                    exMin += parseFloat(s.duration) || 0;
+                    exPtsSum += parseFloat(s.points) || 0;
+                    var exz = String(s.exertion || 'moderate').toLowerCase();
+                    if (exz === 'low' || exz === 'z1' || exz === 'z2') intensityMix.low++;
+                    else if (exz === 'high' || exz === 'z4' || exz === 'z5') intensityMix.high++;
+                    else intensityMix.moderate++;
+                    var lbl = s.label || s.type || 'Workout';
+                    if (!byType[s.type]) byType[s.type] = { label: lbl, sessions: 0, minutes: 0 };
+                    byType[s.type].sessions++;
+                    byType[s.type].minutes += parseFloat(s.duration) || 0;
+                    weeksTouched[getWeekStartDate(s.date)] = true;
+                });
+                var numWeeks = Math.max(1, Math.round((calendarDays / 7) * 10) / 10);
+                var goals = appData.exerciseGoals || {};
+                var goalBreakdown = [];
+                Object.keys(goals).forEach(function (k) {
+                    var targetPerWk = parseInt(goals[k], 10) || 0;
+                    if (targetPerWk <= 0) return;
+                    var meta = (typeof getExerciseTypeMeta === 'function') ? getExerciseTypeMeta(k) : { label: k };
+                    var doneSessions = byType[k] ? byType[k].sessions : 0;
+                    var avgPerWk = Math.round((doneSessions / numWeeks) * 10) / 10;
+                    goalBreakdown.push({
+                        activity: meta.label || k,
+                        weeklyGoal: targetPerWk,
+                        sessionsInPeriod: doneSessions,
+                        avgPerWeek: avgPerWk,
+                        hitRatePct: Math.min(200, Math.round((avgPerWk / targetPerWk) * 100))
+                    });
+                });
+                out.exercise = {
+                    sessions: periodEx.length,
+                    totalMinutes: Math.round(exMin),
+                    avgMinutesPerWeek: Math.round(exMin / numWeeks),
+                    totalEmpPoints: Math.round(exPtsSum * 10) / 10,
+                    intensityMix: intensityMix,
+                    weeklyGoalsAudit: goalBreakdown,
+                    topActivities: Object.keys(byType).map(function (k) { return byType[k]; }).sort(function (a, b) { return b.sessions - a.sessions; }).slice(0, 6)
+                };
+            }
+
+            if (includeWeight) {
+                var wtHist = (Array.isArray(appData.weightHistory) ? appData.weightHistory : [])
+                    .filter(function (w) { return w && w.date && w.weight > 0 && w.date >= startIso && w.date <= endIso; })
+                    .sort(function (a, b) { return a.date.localeCompare(b.date); });
+                if (wtHist.length >= 2) {
+                    var wFirst = wtHist[0];
+                    var wLast = wtHist[wtHist.length - 1];
+                    var spanDays = Math.max(1, Math.round((parseIsoLocalDate(wLast.date).getTime() - parseIsoLocalDate(wFirst.date).getTime()) / 86400000));
+                    var delta = Math.round((wLast.weight - wFirst.weight) * 10) / 10;
+                    var lbsPerWeek = spanDays >= 3 ? Math.round(((delta / spanDays) * 7) * 100) / 100 : null;
+                    out.weightTrend = {
+                        entries: wtHist.length,
+                        startWeight: wFirst.weight,
+                        startDate: wFirst.date,
+                        endWeight: wLast.weight,
+                        endDate: wLast.date,
+                        netChangeLbs: delta,
+                        avgLbsPerWeek: lbsPerWeek
+                    };
+                } else if (wtHist.length === 1) {
+                    out.weightTrend = { entries: 1, latestWeight: wtHist[0].weight, date: wtHist[0].date };
+                } else {
+                    out.weightTrend = null;
+                }
+            }
+
+            return out;
+        }
+
+        function buildAiEvaluatorDigest() {
+            ensureAiEvaluatorDefaults();
+            var prefs = appData.aiEvaluatorPrefs;
+            var todayIso = formatIsoLocalSafe(new Date());
+            var ytdStartIso = todayIso.slice(0, 4) + '-01-01';
+            var dayMap = collectAllNutritionDaysForEvaluator();
+
+            // Profile context
+            var curW = parseFloat(appData.weight) || 0;
+            var goalW = parseFloat(appData.goalWeight) || 0;
+            var goalDate = appData.goalDate || '';
+            var requiredLbsPerWk = null;
+            if (curW > 0 && goalW > 0 && goalDate) {
+                var daysLeft = Math.round((parseIsoLocalDate(goalDate).getTime() - parseIsoLocalDate(todayIso).getTime()) / 86400000);
+                if (daysLeft > 0) {
+                    requiredLbsPerWk = Math.round((((goalW - curW) / daysLeft) * 7) * 100) / 100;
+                }
+            }
+
+            var profileBlock = {
+                currentWeightLbs: curW || null,
+                goalWeightLbs: goalW || null,
+                goalByDate: goalDate || null,
+                requiredLbsPerWeek: requiredLbsPerWk,
+                dailyCalorieGoal: parseFloat(appData.calorieGoal) || 0,
+                dailyEmpPointsGoal: parseFloat(appData.empGoal) || 0,
+                macroTargets: {
+                    proteinPct: Math.round((appData.targets && appData.targets.Protein) || 30),
+                    carbsPct: Math.round((appData.targets && appData.targets.Carbs) || 40),
+                    fatPct: Math.round((appData.targets && appData.targets.Fat) || 30),
+                    proteinGrams: Math.round((appData.targets && appData.targets.ProteinGrams) || 0),
+                    carbsGrams: Math.round((appData.targets && appData.targets.CarbsGrams) || 0),
+                    fatGrams: Math.round((appData.targets && appData.targets.FatGrams) || 0)
+                },
+                foodGroupTargets: {
+                    Fruit: (appData.targets && appData.targets.Fruit) || 2,
+                    Vegetable: (appData.targets && appData.targets.Vegetable) || 5,
+                    Proteins: (appData.targets && appData.targets.Proteins) || 1,
+                    Dairy: (appData.targets && appData.targets.Dairy) || 3,
+                    Grain: (appData.targets && appData.targets.Grain) || 2,
+                    Water: (appData.targets && appData.targets.Water) || 8
+                }
+            };
+            if (appData.calCalcProfile && typeof appData.calCalcProfile === 'object') {
+                var actLabels = ['Sedentary', 'Lightly Active', 'Moderately Active', 'Very Active'];
+                profileBlock.demographics = {
+                    gender: appData.calCalcProfile.gender || null,
+                    age: appData.calCalcProfile.age || null,
+                    height: (appData.calCalcProfile.heightFt ? (appData.calCalcProfile.heightFt + 'ft ' + (appData.calCalcProfile.heightIn || 0) + 'in') : null),
+                    activityLevel: actLabels[appData.calCalcProfile.activity] || null,
+                    targetCalorieDeficitPerDay: appData.calCalcProfile.pace !== undefined ? appData.calCalcProfile.pace : null
+                };
+            }
+
+            // Dietary Plan & Restrictions overlay
+            var selectedPlans = (prefs.dietaryPlans || []).map(function (id) {
+                var found = (typeof MP_DIETARY_PLANS !== 'undefined') ? MP_DIETARY_PLANS.find(function (x) { return x.id === id; }) : null;
+                return found ? { id: found.id, label: found.label, guidelines: found.desc } : { id: id, label: id };
+            });
+            var selectedRestrictions = (prefs.allergies || []).map(function (id) {
+                var found = (typeof MP_ALLERGIES !== 'undefined') ? MP_ALLERGIES.find(function (x) { return x.id === id; }) : null;
+                return found ? found.label : id;
+            });
+            var dislikes = (appData.mealPlanner && appData.mealPlanner.dislikes) ? String(appData.mealPlanner.dislikes).trim() : '';
+
+            var timeframes = {};
+            var tfMode = prefs.timeframe || 'all3';
+            if (tfMode === 'weekly' || tfMode === 'all3') {
+                timeframes.weekly_7d = aggregatePeriodMetrics(dayMap, addDaysIso(todayIso, -6), todayIso, prefs.includeExercise, prefs.includeWeight, prefs.includeVitamins);
+            }
+            if (tfMode === 'monthly' || tfMode === 'all3') {
+                timeframes.monthly_30d = aggregatePeriodMetrics(dayMap, addDaysIso(todayIso, -29), todayIso, prefs.includeExercise, prefs.includeWeight, prefs.includeVitamins);
+            }
+            if (tfMode === 'ytd' || tfMode === 'all3') {
+                timeframes.ytd = aggregatePeriodMetrics(dayMap, ytdStartIso, todayIso, prefs.includeExercise, prefs.includeWeight, prefs.includeVitamins);
+            }
+
+            var digest = {
+                generatedDate: todayIso,
+                evaluationLens: {
+                    baseline: 'Current EatMyPyramid Profile Macro, Food Group & EMP Goals',
+                    optionalDietaryPlans: selectedPlans,
+                    dietaryRestrictionsAndAllergies: selectedRestrictions,
+                    foodDislikes: dislikes || null
+                },
+                profile: profileBlock,
+                timeframes: timeframes,
+                dataLimitations: [
+                    'Daily food logs track Calories, Protein, Carbs, Fat, Fiber, Food Group Servings, and EMP Points. Exact mg of sodium, grams of saturated fat, and grams of added sugar are NOT recorded numerically — infer qualitative patterns only from logged food names and explicitly note they are qualitative estimates.',
+                    'Averages exclude unlogged days so missing days are never misinterpreted as 0-calorie fasts.'
+                ]
+            };
+
+            if (prefs.includeVitamins && typeof loadVitaminsAndMedicinesDB === 'function') {
+                var vmList = loadVitaminsAndMedicinesDB();
+                digest.vitaminsOptIn = {
+                    trackedCount: vmList.length,
+                    supplementsOnlyNote: 'Never suggest changing or stopping prescription medications; comment only on adherence consistency.',
+                    supplements: vmList.filter(function (v) { return v && v.type !== 'medicine'; }).map(function (v) { return v.name; }).slice(0, 15)
+                };
+            }
+
+            return digest;
+        }
+
+        function openAiEvaluatorModal() {
+            ensureAiEvaluatorDefaults();
+            ensureV12DataDefaults();
+            var p = appData.aiEvaluatorPrefs;
+
+            // On first open when evaluator dietary list is empty, gently pre-fill from Meal Planner if user already configured one
+            if (!p._syncedFromMpOnce && appData.mealPlanner) {
+                if ((!p.dietaryPlans || p.dietaryPlans.length === 0) && Array.isArray(appData.mealPlanner.dietaryPlans) && appData.mealPlanner.dietaryPlans.length > 0) {
+                    p.dietaryPlans = appData.mealPlanner.dietaryPlans.slice();
+                }
+                if ((!p.allergies || p.allergies.length === 0) && Array.isArray(appData.mealPlanner.allergies) && appData.mealPlanner.allergies.length > 0) {
+                    p.allergies = appData.mealPlanner.allergies.slice();
+                }
+                p._syncedFromMpOnce = true;
+            }
+
+            var modal = document.getElementById('aiEvaluatorModal');
+            if (!modal) return;
+            aiEvalRuntime.historyOpen = false;
+            aiEvalRuntime.dietPanelOpen = false;
+            aiEvalRuntime.digestPreviewOpen = false;
+            document.getElementById('aiEvalHistoryDrawer').style.display = 'none';
+            document.getElementById('aiEvalDietPanel').classList.remove('open');
+            document.getElementById('aiEvalDigestPre').style.display = 'none';
+            document.getElementById('aiEvalErrorBox').style.display = 'none';
+
+            // Show latest saved evaluation immediately if present (while keeping config easy to open)
+            if (appData.aiEvaluations.length > 0) {
+                aiEvalRuntime.activeReportId = appData.aiEvaluations[0].id;
+                aiEvalRuntime.configOpen = false;
+                renderAiEvalReport(appData.aiEvaluations[0]);
+            } else {
+                aiEvalRuntime.activeReportId = null;
+                aiEvalRuntime.configOpen = true;
+                document.getElementById('aiEvalReportContainer').innerHTML = '';
+            }
+
+            renderAiEvaluatorSetupUi();
+            modal.style.display = 'flex';
+        }
+
+        function closeAiEvaluatorModal() {
+            var m = document.getElementById('aiEvaluatorModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function toggleAiEvalConfigBody(forceState) {
+            aiEvalRuntime.configOpen = (typeof forceState === 'boolean') ? forceState : !aiEvalRuntime.configOpen;
+            var body = document.getElementById('aiEvalConfigBody');
+            var lbl = document.getElementById('aiEvalConfigToggleTxt');
+            if (body) body.style.display = aiEvalRuntime.configOpen ? 'block' : 'none';
+            if (lbl) lbl.textContent = aiEvalRuntime.configOpen ? 'Hide' : 'Configure / Re-Run';
+        }
+
+        function renderAiEvaluatorSetupUi() {
+            ensureAiEvaluatorDefaults();
+            var p = appData.aiEvaluatorPrefs;
+
+            // Missing API key banner
+            var keyBanner = document.getElementById('aiEvalApiKeyBanner');
+            if (keyBanner) keyBanner.style.display = appData.geminiApiKey ? 'none' : 'flex';
+
+            // History button count
+            var hBtn = document.getElementById('aiEvalHistoryBtn');
+            if (hBtn) hBtn.textContent = 'History (' + (appData.aiEvaluations ? appData.aiEvaluations.length : 0) + ')';
+
+            // Config collapse state
+            toggleAiEvalConfigBody(aiEvalRuntime.configOpen);
+
+            // Coverage strip
+            var covEl = document.getElementById('aiEvalCoverageStrip');
+            if (covEl) {
+                var todayIso = formatIsoLocalSafe(new Date());
+                var ytdStart = todayIso.slice(0, 4) + '-01-01';
+                var dayMap = collectAllNutritionDaysForEvaluator();
+                var cnt7 = 0, cnt30 = 0, cntYtd = 0;
+                var d7 = addDaysIso(todayIso, -6), d30 = addDaysIso(todayIso, -29);
+                Object.keys(dayMap).forEach(function (iso) {
+                    var d = dayMap[iso];
+                    if (!d || (d.cal <= 0 && d.items <= 0)) return;
+                    if (iso >= d7 && iso <= todayIso) cnt7++;
+                    if (iso >= d30 && iso <= todayIso) cnt30++;
+                    if (iso >= ytdStart && iso <= todayIso) cntYtd++;
+                });
+                var wtCnt = (appData.weightHistory || []).filter(function (w) { return w && w.date >= ytdStart; }).length;
+                var exCnt = (appData.exerciseHistory || []).filter(function (e) { return e && e.date >= ytdStart; }).length;
+                covEl.innerHTML =
+                    '<span class="v13-cov-pill' + (cnt7 >= 4 ? ' good' : '') + '">7d: ' + cnt7 + '/7 logged</span>' +
+                    '<span class="v13-cov-pill' + (cnt30 >= 15 ? ' good' : '') + '">30d: ' + cnt30 + '/30 logged</span>' +
+                    '<span class="v13-cov-pill' + (cntYtd >= 30 ? ' good' : '') + '">YTD: ' + cntYtd + 'd</span>' +
+                    '<span class="v13-cov-pill">Weights: ' + wtCnt + '</span>' +
+                    '<span class="v13-cov-pill">Workouts: ' + exCnt + '</span>';
+            }
+
+            // Timeframe buttons
+            document.querySelectorAll('#aiEvalTfGrid .v13-tf-btn').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-tf') === p.timeframe);
+            });
+
+            // Profile summary box
+            var profEl = document.getElementById('aiEvalProfileSummaryBox');
+            if (profEl) {
+                var calG = Math.round(appData.calorieGoal || 0);
+                var proG = Math.round((appData.targets && appData.targets.ProteinGrams) || 0);
+                var pPct = Math.round((appData.targets && appData.targets.Protein) || 30);
+                var cPct = Math.round((appData.targets && appData.targets.Carbs) || 40);
+                var fPct = Math.round((appData.targets && appData.targets.Fat) || 30);
+                var empG = Math.round(appData.empGoal || 0);
+                var wStr = appData.weight > 0 ? (appData.weight + ' lbs') : 'Not set';
+                var gwStr = appData.goalWeight > 0 ? (' → Goal ' + appData.goalWeight + ' lbs' + (appData.goalDate ? (' by ' + appData.goalDate) : '')) : '';
+                var demoNote = appData.calCalcProfile
+                    ? ('Demographics: ' + (appData.calCalcProfile.gender === 'M' ? 'Male' : 'Female') + ', Age ' + appData.calCalcProfile.age + ', ' + appData.calCalcProfile.heightFt + '\'' + (appData.calCalcProfile.heightIn || 0) + '"')
+                    : 'Tip: Run the Daily Calorie Calculator in Profile once to also share age/height/activity.';
+                profEl.innerHTML =
+                    '<div><strong>Active Baseline:</strong> ' + (calG > 0 ? (calG.toLocaleString() + ' kcal') : 'No cal goal') +
+                    ' &middot; P ' + pPct + '% (' + proG + 'g) / C ' + cPct + '% / F ' + fPct + '% &middot; ' + empG + ' EMP pts</div>' +
+                    '<div style="margin-top:3px;"><strong>Weight:</strong> ' + escapeHtml(wStr + gwStr) + '</div>' +
+                    '<div style="margin-top:3px; font-size:11.5px; color:var(--text-muted);">' + escapeHtml(demoNote) + '</div>';
+            }
+
+            // Dietary overlay badge, chips, and dropdown panel
+            renderAiEvalDietControls();
+
+            // Checkboxes & Tier
+            var cEx = document.getElementById('aiEvalIncExercise');
+            var cWt = document.getElementById('aiEvalIncWeight');
+            var cVm = document.getElementById('aiEvalIncVitamins');
+            if (cEx) cEx.checked = Boolean(p.includeExercise);
+            if (cWt) cWt.checked = Boolean(p.includeWeight);
+            if (cVm) cVm.checked = Boolean(p.includeVitamins);
+
+            document.querySelectorAll('#aiEvalTierSeg .seg-btn').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-tier') === p.tier);
+            });
+            var mLbl = document.getElementById('aiEvalModelReadout');
+            if (mLbl && typeof getResolvedGeminiModel === 'function') {
+                mLbl.textContent = getResolvedGeminiModel(p.tier);
+            }
+
+            refreshAiEvalDigestPreview();
+        }
+
+        function setAiEvalTimeframe(tf) {
+            ensureAiEvaluatorDefaults();
+            appData.aiEvaluatorPrefs.timeframe = tf;
+            saveData();
+            renderAiEvaluatorSetupUi();
+        }
+
+        function setAiEvalTier(tier) {
+            ensureAiEvaluatorDefaults();
+            appData.aiEvaluatorPrefs.tier = (tier === 'fast') ? 'fast' : 'deep';
+            saveData();
+            renderAiEvaluatorSetupUi();
+        }
+
+        function toggleAiEvalDietPanel() {
+            aiEvalRuntime.dietPanelOpen = !aiEvalRuntime.dietPanelOpen;
+            var pan = document.getElementById('aiEvalDietPanel');
+            if (pan) pan.classList.toggle('open', aiEvalRuntime.dietPanelOpen);
+        }
+
+        function renderAiEvalDietControls() {
+            ensureAiEvaluatorDefaults();
+            var p = appData.aiEvaluatorPrefs;
+            var badge = document.getElementById('aiEvalDietBadge');
+            var chips = document.getElementById('aiEvalDietChips');
+            var panel = document.getElementById('aiEvalDietPanel');
+
+            var totalSel = (p.dietaryPlans ? p.dietaryPlans.length : 0) + (p.allergies ? p.allergies.length : 0);
+            if (badge) badge.textContent = totalSel > 0 ? (totalSel + ' selected') : 'Goals Only';
+
+            if (chips) {
+                var cHtml = '';
+                (p.dietaryPlans || []).forEach(function (id) {
+                    var item = (typeof MP_DIETARY_PLANS !== 'undefined') ? MP_DIETARY_PLANS.find(function (x) { return x.id === id; }) : null;
+                    cHtml += '<span class="mp-chip diet">' + escapeHtml(item ? item.label : id) +
+                        ' <button type="button" onclick="toggleAiEvalDietItem(\'plan\',\'' + id + '\')">&times;</button></span>';
+                });
+                (p.allergies || []).forEach(function (id) {
+                    var item = (typeof MP_ALLERGIES !== 'undefined') ? MP_ALLERGIES.find(function (x) { return x.id === id; }) : null;
+                    cHtml += '<span class="mp-chip allergy">' + escapeHtml(item ? item.label : id) +
+                        ' <button type="button" onclick="toggleAiEvalDietItem(\'allergy\',\'' + id + '\')">&times;</button></span>';
+                });
+                chips.innerHTML = cHtml;
+            }
+
+            if (panel) {
+                var html = '<div style="display:flex; gap:6px; margin-bottom:8px;">' +
+                    '<button type="button" class="icon-pill-btn" style="height:28px; font-size:11.5px;" onclick="syncAiEvalDietFromMealPlanner()">Use Meal Planner</button>' +
+                    '<button type="button" class="icon-pill-btn neutral" style="height:28px; font-size:11.5px;" onclick="clearAiEvalDietSelection()">Goals Only (Clear)</button>' +
+                '</div>';
+                html += '<div style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin:4px 0;">Dietary Plans</div>';
+                (typeof MP_DIETARY_PLANS !== 'undefined' ? MP_DIETARY_PLANS : []).forEach(function (d) {
+                    var chk = (p.dietaryPlans || []).indexOf(d.id) !== -1;
+                    html += '<label class="v13-diet-opt">' +
+                        '<input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="toggleAiEvalDietItem(\'plan\',\'' + d.id + '\')">' +
+                        '<div style="min-width:0;"><div style="font-size:13px; font-weight:700; color:var(--text-primary);">' + escapeHtml(d.label) + '</div>' +
+                        '<div style="font-size:11.5px; color:var(--text-muted); line-height:1.35;">' + escapeHtml(d.desc) + '</div></div>' +
+                    '</label>';
+                });
+                html += '<div style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin:10px 0 4px;">Restrictions &amp; Allergies</div>';
+                (typeof MP_ALLERGIES !== 'undefined' ? MP_ALLERGIES : []).forEach(function (a) {
+                    var chk = (p.allergies || []).indexOf(a.id) !== -1;
+                    html += '<label class="v13-diet-opt">' +
+                        '<input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="toggleAiEvalDietItem(\'allergy\',\'' + a.id + '\')">' +
+                        '<div style="min-width:0;"><div style="font-size:13px; font-weight:700; color:var(--text-primary);">' + escapeHtml(a.label) + '</div>' +
+                        '<div style="font-size:11.5px; color:var(--text-muted); line-height:1.35;">' + escapeHtml(a.desc) + '</div></div>' +
+                    '</label>';
+                });
+                panel.innerHTML = html;
+            }
+        }
+
+        function toggleAiEvalDietItem(kind, id) {
+            ensureAiEvaluatorDefaults();
+            var arr = (kind === 'allergy') ? appData.aiEvaluatorPrefs.allergies : appData.aiEvaluatorPrefs.dietaryPlans;
+            var idx = arr.indexOf(id);
+            if (idx >= 0) arr.splice(idx, 1);
+            else arr.push(id);
+            saveData();
+            renderAiEvalDietControls();
+            refreshAiEvalDigestPreview();
+        }
+
+        function syncAiEvalDietFromMealPlanner() {
+            ensureAiEvaluatorDefaults();
+            ensureV12DataDefaults();
+            appData.aiEvaluatorPrefs.dietaryPlans = (appData.mealPlanner.dietaryPlans || []).slice();
+            appData.aiEvaluatorPrefs.allergies = (appData.mealPlanner.allergies || []).slice();
+            saveData();
+            renderAiEvalDietControls();
+            refreshAiEvalDigestPreview();
+            if (typeof showToast === 'function') showToast('Synced dietary plan from Meal Planner');
+        }
+
+        function clearAiEvalDietSelection() {
+            ensureAiEvaluatorDefaults();
+            appData.aiEvaluatorPrefs.dietaryPlans = [];
+            appData.aiEvaluatorPrefs.allergies = [];
+            saveData();
+            renderAiEvalDietControls();
+            refreshAiEvalDigestPreview();
+        }
+
+        function refreshAiEvalDigestPreview() {
+            ensureAiEvaluatorDefaults();
+            var cEx = document.getElementById('aiEvalIncExercise');
+            var cWt = document.getElementById('aiEvalIncWeight');
+            var cVm = document.getElementById('aiEvalIncVitamins');
+            if (cEx) appData.aiEvaluatorPrefs.includeExercise = cEx.checked;
+            if (cWt) appData.aiEvaluatorPrefs.includeWeight = cWt.checked;
+            if (cVm) appData.aiEvaluatorPrefs.includeVitamins = cVm.checked;
+
+            var pre = document.getElementById('aiEvalDigestPre');
+            if (pre && aiEvalRuntime.digestPreviewOpen) {
+                var digest = buildAiEvaluatorDigest();
+                pre.textContent = JSON.stringify(digest, null, 2);
+            }
+        }
+
+        function toggleAiEvalDigestPreview() {
+            aiEvalRuntime.digestPreviewOpen = !aiEvalRuntime.digestPreviewOpen;
+            var pre = document.getElementById('aiEvalDigestPre');
+            var btn = document.getElementById('aiEvalPreviewToggleBtn');
+            if (pre) pre.style.display = aiEvalRuntime.digestPreviewOpen ? 'block' : 'none';
+            if (btn) btn.textContent = aiEvalRuntime.digestPreviewOpen ? 'Hide Data' : 'Preview Data';
+            refreshAiEvalDigestPreview();
+        }
+
+        function copyAiEvaluatorDigest() {
+            refreshAiEvalDigestPreview();
+            var digest = buildAiEvaluatorDigest();
+            var text = 'You are an expert registered dietitian and fitness coach. Evaluate my EatMyPyramid nutrition, EMP Points, exercise goals, and weight-loss progress using ONLY the verified data below (do not invent unmeasured sodium/sugar figures). Tell me: (1) Overall trajectory, (2) What is going well, (3) Top areas to improve, (4) Practical food choices & swaps based on my actual logged foods, (5) Exercise & EMP adjustments, and (6) A 3-step action plan for next week.\n\n' + JSON.stringify(digest, null, 2);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () {
+                    showToast('Coaching digest copied to clipboard!');
+                }).catch(function () {
+                    prompt('Copy coaching digest:', text);
+                });
+            } else {
+                prompt('Copy coaching digest:', text);
+            }
+        }
+
+        async function runAiEvaluator() {
+            if (aiEvalRuntime.isRunning) return;
+            ensureAiEvaluatorDefaults();
+            refreshAiEvalDigestPreview();
+
+            if (!appData.geminiApiKey) {
+                var errEl = document.getElementById('aiEvalErrorBox');
+                if (errEl) {
+                    errEl.style.display = 'flex';
+                    errEl.innerHTML = '<span>Add a Gemini API key in <strong>Profile &rarr; AI Key Setup (Gemini)</strong>, or tap <strong>Copy Digest</strong> to paste into any AI chat.</span>';
+                }
+                return;
+            }
+
+            var digest = buildAiEvaluatorDigest();
+            var tfKeys = Object.keys(digest.timeframes || {});
+            var anyLogged = tfKeys.some(function (k) {
+                var t = digest.timeframes[k];
+                return t && (t.loggedDays > 0 || (t.exercise && t.exercise.sessions > 0) || (t.weightTrend && t.weightTrend.entries > 0));
+            });
+            if (!anyLogged) {
+                var errEmpty = document.getElementById('aiEvalErrorBox');
+                if (errEmpty) {
+                    errEmpty.style.display = 'flex';
+                    errEmpty.innerHTML = '<span>No logged nutrition, weight, or exercise data found in the selected timeframe yet. Log a few days first, then run the evaluator!</span>';
+                }
+                return;
+            }
+
+            aiEvalRuntime.isRunning = true;
+            var runBtn = document.getElementById('aiEvalRunBtn');
+            var loadBox = document.getElementById('aiEvalLoadingBox');
+            var errBox = document.getElementById('aiEvalErrorBox');
+            if (runBtn) { runBtn.disabled = true; runBtn.textContent = 'Analyzing...'; }
+            if (loadBox) loadBox.style.display = 'flex';
+            if (errBox) errBox.style.display = 'none';
+
+            try {
+                var systemInstruction =
+                    'You are a practical, encouraging, evidence-based nutrition and weight-management coach inside the EatMyPyramid app. ' +
+                    'Analyze the user\'s compact coaching digest accurately across the provided Weekly/Monthly/YTD timeframes.\n' +
+                    'STRICT RULES:\n' +
+                    '1. Ground every finding in the user\'s actual numbers (calories, macros, fiber, EMP points, weekly 35-pt reserve, weekday vs weekend patterns, meal calorie splits, food groups, exercise weekly goals, weight trend vs goal date).\n' +
+                    '2. If optionalDietaryPlans or dietaryRestrictionsAndAllergies are present, evaluate adherence to BOTH the user\'s Profile Macro/EMP goals AND the selected dietary plan(s), and explicitly flag any conflict between their macro targets and the chosen diet.\n' +
+                    '3. NEVER fabricate numeric sodium, saturated fat, or added sugar totals because they are not tracked numerically — only make qualitative observations from the topFrequentFoods / topCalorieDrivers names and clearly note them as qualitative patterns.\n' +
+                    '4. Make foodSwaps hyper-specific using real foods from topFrequentFoods or topCalorieDrivers, respecting foodDislikes and allergies.\n' +
+                    '5. NEVER suggest starting, stopping, or altering prescription medications or dosages. Keep tone supportive, direct, and actionable for mobile reading.';
+
+                var evalSchema = {
+                    type: 'object',
+                    properties: {
+                        trajectoryStatus: { type: 'string', enum: ['On Track', 'Good Momentum', 'Needs Tuning', 'Plateau Alert', 'Early Data'] },
+                        executiveSummary: { type: 'string' },
+                        timeframeHighlights: {
+                            type: 'array',
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    label: { type: 'string' },
+                                    metric: { type: 'string' },
+                                    note: { type: 'string' }
+                                },
+                                required: ['label', 'metric']
+                            }
+                        },
+                        whatsGoingWell: {
+                            type: 'array',
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    title: { type: 'string' },
+                                    detail: { type: 'string' }
+                                },
+                                required: ['title', 'detail']
+                            }
+                        },
+                        whereToImprove: {
+                            type: 'array',
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    priority: { type: 'string', enum: ['High', 'Medium', 'Quick Win'] },
+                                    title: { type: 'string' },
+                                    detail: { type: 'string' }
+                                },
+                                required: ['priority', 'title', 'detail']
+                            }
+                        },
+                        foodSwaps: {
+                            type: 'array',
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    insteadOf: { type: 'string' },
+                                    tryThis: { type: 'string' },
+                                    whyItHelps: { type: 'string' }
+                                },
+                                required: ['insteadOf', 'tryThis', 'whyItHelps']
+                            }
+                        },
+                        exerciseAndEmpTips: {
+                            type: 'array',
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    title: { type: 'string' },
+                                    detail: { type: 'string' }
+                                },
+                                required: ['title', 'detail']
+                            }
+                        },
+                        nextWeekActionPlan: {
+                            type: 'array',
+                            items: { type: 'string' }
+                        },
+                        dietAlignmentNote: { type: 'string' },
+                        dataCoverageNote: { type: 'string' }
+                    },
+                    required: ['trajectoryStatus', 'executiveSummary', 'whatsGoingWell', 'whereToImprove', 'foodSwaps', 'exerciseAndEmpTips', 'nextWeekActionPlan', 'dataCoverageNote']
+                };
+
+                var result = await callGeminiInteraction({
+                    tier: appData.aiEvaluatorPrefs.tier || 'deep',
+                    systemInstruction: systemInstruction,
+                    input: 'Evaluate this EatMyPyramid coaching digest and return structured JSON:\n' + JSON.stringify(digest),
+                    jsonSchema: evalSchema,
+                    expectJson: true
+                });
+
+                if (!result || !result.json) {
+                    throw new Error('Empty response from Gemini. Please try again.');
+                }
+
+                var lensNames = (digest.evaluationLens.optionalDietaryPlans || []).map(function (x) { return x.label; });
+                var savedEntry = {
+                    id: 'eval_' + Date.now(),
+                    createdAt: new Date().toISOString(),
+                    timeframe: appData.aiEvaluatorPrefs.timeframe || 'all3',
+                    lensSummary: lensNames.length > 0 ? ('Goals + ' + lensNames.join(', ')) : 'Current Macro & EMP Goals',
+                    modelUsed: result.modelUsed || getResolvedGeminiModel(appData.aiEvaluatorPrefs.tier),
+                    report: result.json
+                };
+
+                appData.aiEvaluations.unshift(savedEntry);
+                if (appData.aiEvaluations.length > 5) {
+                    appData.aiEvaluations = appData.aiEvaluations.slice(0, 5);
+                }
+                saveData();
+
+                aiEvalRuntime.activeReportId = savedEntry.id;
+                aiEvalRuntime.configOpen = false;
+                renderAiEvaluatorSetupUi();
+                renderAiEvalReport(savedEntry);
+                renderBarometers(); // Refresh Today card subtext
+                if (typeof showToast === 'function') showToast('Evaluation complete (' + savedEntry.modelUsed + ')');
+            } catch (err) {
+                console.error('AI Evaluator error:', err);
+                if (errBox) {
+                    errBox.style.display = 'flex';
+                    errBox.innerHTML = '<div style="flex:1;"><strong>Evaluation Failed:</strong> ' + escapeHtml(err.message || 'Network or API error') +
+                        '<div style="font-size:11.5px; color:var(--text-secondary); margin-top:4px;">Tip: If your iPhone locked mid-run or free-tier quota hit 429, try Fast (Hydrogen) or tap Copy Digest.</div></div>';
+                }
+            } finally {
+                aiEvalRuntime.isRunning = false;
+                if (runBtn) { runBtn.disabled = false; runBtn.textContent = 'Run Evaluation'; }
+                if (loadBox) loadBox.style.display = 'none';
+            }
+        }
+
+        function renderAiEvalReport(entry) {
+            var cont = document.getElementById('aiEvalReportContainer');
+            if (!cont) return;
+            if (!entry || !entry.report) {
+                cont.innerHTML = '';
+                return;
+            }
+            var r = entry.report;
+            var statusCls = 'info';
+            if (r.trajectoryStatus === 'On Track' || r.trajectoryStatus === 'Good Momentum') statusCls = 'good';
+            else if (r.trajectoryStatus === 'Needs Tuning') statusCls = 'warn';
+            else if (r.trajectoryStatus === 'Plateau Alert') statusCls = 'alert';
+
+            var tfLabels = { weekly: 'Weekly (7d)', monthly: 'Monthly (30d)', ytd: 'Year-to-Date', all3: 'Weekly · Monthly · YTD' };
+            var dateStr = entry.createdAt ? new Date(entry.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+
+            var html = '';
+
+            // 1. Executive Snapshot
+            html += '<div class="v13-report-sec">' +
+                '<div class="v13-report-sec-title">' +
+                    '<span>Progress Snapshot</span>' +
+                    '<span class="v13-status-pill ' + statusCls + '">' + escapeHtml(r.trajectoryStatus || 'Review') + '</span>' +
+                '</div>' +
+                '<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">' +
+                    escapeHtml((tfLabels[entry.timeframe] || entry.timeframe) + ' · ' + (entry.lensSummary || 'Macro Goals') + (dateStr ? (' · ' + dateStr) : '')) +
+                '</div>' +
+                '<div style="font-size:13.5px; line-height:1.48; color:var(--text-primary);">' + escapeHtml(r.executiveSummary || '') + '</div>';
+
+            if (r.dietAlignmentNote) {
+                html += '<div style="margin-top:9px; padding:8px 10px; border-radius:10px; background:var(--accent-soft); color:var(--text-primary); font-size:12.5px; line-height:1.4;"><strong>Plan Alignment:</strong> ' + escapeHtml(r.dietAlignmentNote) + '</div>';
+            }
+
+            if (Array.isArray(r.timeframeHighlights) && r.timeframeHighlights.length > 0) {
+                html += '<div class="v13-kpi-grid">';
+                r.timeframeHighlights.slice(0, 6).forEach(function (k) {
+                    html += '<div class="v13-kpi-tile">' +
+                        '<div class="v13-kpi-lbl">' + escapeHtml(k.label || '') + '</div>' +
+                        '<div class="v13-kpi-val">' + escapeHtml(k.metric || '') + '</div>' +
+                        (k.note ? ('<div style="font-size:11px; color:var(--text-muted); margin-top:2px;">' + escapeHtml(k.note) + '</div>') : '') +
+                    '</div>';
+                });
+                html += '</div>';
+            }
+            html += '</div>';
+
+            // 2. What's Going Well
+            if (Array.isArray(r.whatsGoingWell) && r.whatsGoingWell.length > 0) {
+                html += '<div class="v13-report-sec"><div class="v13-report-sec-title"><span>What\'s Going Well</span></div>';
+                r.whatsGoingWell.forEach(function (item) {
+                    html += '<div class="v13-bullet-card win"><strong>' + escapeHtml(item.title || '') + '</strong><div style="margin-top:2px;">' + escapeHtml(item.detail || '') + '</div></div>';
+                });
+                html += '</div>';
+            }
+
+            // 3. Where to Improve
+            if (Array.isArray(r.whereToImprove) && r.whereToImprove.length > 0) {
+                html += '<div class="v13-report-sec"><div class="v13-report-sec-title"><span>Where You Can Improve</span></div>';
+                r.whereToImprove.forEach(function (item) {
+                    var pBadge = item.priority ? ('<span class="pill-badge" style="font-size:10px; padding:2px 7px; margin-left:6px;">' + escapeHtml(item.priority) + '</span>') : '';
+                    html += '<div class="v13-bullet-card imp"><div><strong>' + escapeHtml(item.title || '') + '</strong>' + pBadge + '</div><div style="margin-top:3px;">' + escapeHtml(item.detail || '') + '</div></div>';
+                });
+                html += '</div>';
+            }
+
+            // 4. Practical Food Choices & Swaps
+            if (Array.isArray(r.foodSwaps) && r.foodSwaps.length > 0) {
+                html += '<div class="v13-report-sec"><div class="v13-report-sec-title"><span>Practical Food Choices &amp; Swaps</span></div>';
+                r.foodSwaps.forEach(function (sw) {
+                    html += '<div class="v13-bullet-card swap">' +
+                        '<div><strong>' + escapeHtml(sw.insteadOf || '') + '</strong><span class="v13-swap-arrow">&rarr;</span><strong>' + escapeHtml(sw.tryThis || '') + '</strong></div>' +
+                        '<div style="margin-top:3px;">' + escapeHtml(sw.whyItHelps || '') + '</div>' +
+                    '</div>';
+                });
+                html += '</div>';
+            }
+
+            // 5. Exercise & EMP Points Coaching
+            if (Array.isArray(r.exerciseAndEmpTips) && r.exerciseAndEmpTips.length > 0) {
+                html += '<div class="v13-report-sec"><div class="v13-report-sec-title"><span>Exercise Goals &amp; EMP Points Strategy</span></div>';
+                r.exerciseAndEmpTips.forEach(function (ex) {
+                    html += '<div class="v13-bullet-card"><strong>' + escapeHtml(ex.title || '') + '</strong><div style="margin-top:2px;">' + escapeHtml(ex.detail || '') + '</div></div>';
+                });
+                html += '</div>';
+            }
+
+            // 6. Next-Week Action Plan
+            if (Array.isArray(r.nextWeekActionPlan) && r.nextWeekActionPlan.length > 0) {
+                html += '<div class="v13-report-sec"><div class="v13-report-sec-title"><span>Next-Week Focus Plan</span></div>';
+                r.nextWeekActionPlan.forEach(function (step, idx) {
+                    html += '<div class="v13-bullet-card win"><strong>' + (idx + 1) + '.</strong> ' + escapeHtml(step) + '</div>';
+                });
+                html += '</div>';
+            }
+
+            // 7. Data Coverage & Disclaimer + Report Actions
+            html += '<div style="font-size:11.5px; color:var(--text-muted); line-height:1.42; padding:4px 4px 10px;">' +
+                (r.dataCoverageNote ? ('<div><strong>Data Note:</strong> ' + escapeHtml(r.dataCoverageNote) + '</div>') : '') +
+                '<div style="margin-top:4px;">Model: ' + escapeHtml(entry.modelUsed || 'Gemini') + ' &middot; Educational wellness coaching only, not medical advice.</div>' +
+            '</div>';
+
+            html += '<div style="display:flex; gap:8px; margin-bottom:6px;">' +
+                '<button type="button" class="v10-btn secondary" style="flex:1; font-size:13px;" onclick="copyActiveAiEvalReport()">Copy Report</button>' +
+                '<button type="button" class="v10-btn" style="flex:1; font-size:13px;" onclick="toggleAiEvalConfigBody(true)">New Evaluation</button>' +
+                '<button type="button" class="v10-btn danger" style="padding:0 14px; font-size:13px;" onclick="deleteAiEvalReport(\'' + entry.id + '\')">Delete</button>' +
+            '</div>';
+
+            cont.innerHTML = html;
+        }
+
+        function toggleAiEvalHistoryDrawer(forceState) {
+            ensureAiEvaluatorDefaults();
+            aiEvalRuntime.historyOpen = (typeof forceState === 'boolean') ? forceState : !aiEvalRuntime.historyOpen;
+            var box = document.getElementById('aiEvalHistoryDrawer');
+            var list = document.getElementById('aiEvalHistoryList');
+            if (!box || !list) return;
+            box.style.display = aiEvalRuntime.historyOpen ? 'block' : 'none';
+            if (!aiEvalRuntime.historyOpen) return;
+
+            var evals = appData.aiEvaluations || [];
+            if (evals.length === 0) {
+                list.innerHTML = '<div style="font-size:12.5px; color:var(--text-muted); padding:6px 0;">No saved evaluations yet.</div>';
+                return;
+            }
+            var html = '';
+            evals.forEach(function (ev) {
+                var dStr = ev.createdAt ? new Date(ev.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: '2-digit' }) : '';
+                var st = (ev.report && ev.report.trajectoryStatus) ? ev.report.trajectoryStatus : 'Report';
+                var activeStyle = (ev.id === aiEvalRuntime.activeReportId) ? 'border-color:var(--accent);' : '';
+                html += '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--surface); border:1px solid var(--border); ' + activeStyle + ' border-radius:10px; margin-bottom:6px; cursor:pointer;" onclick="selectSavedAiEvaluation(\'' + ev.id + '\')">' +
+                    '<div style="min-width:0;">' +
+                        '<div style="font-size:13px; font-weight:700; color:var(--text-primary);">' + escapeHtml(dStr + ' · ' + st) + '</div>' +
+                        '<div style="font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(ev.lensSummary || 'Macro Goals') + '</div>' +
+                    '</div>' +
+                    '<span style="font-size:12px; font-weight:700; color:var(--accent-text); flex-shrink:0;">View</span>' +
+                '</div>';
+            });
+            list.innerHTML = html;
+        }
+
+        function selectSavedAiEvaluation(id) {
+            ensureAiEvaluatorDefaults();
+            var found = (appData.aiEvaluations || []).find(function (e) { return e.id === id; });
+            if (!found) return;
+            aiEvalRuntime.activeReportId = found.id;
+            aiEvalRuntime.historyOpen = false;
+            aiEvalRuntime.configOpen = false;
+            document.getElementById('aiEvalHistoryDrawer').style.display = 'none';
+            toggleAiEvalConfigBody(false);
+            renderAiEvalReport(found);
+        }
+
+        function deleteAiEvalReport(id) {
+            ensureAiEvaluatorDefaults();
+            if (!confirm('Delete this saved AI evaluation?')) return;
+            appData.aiEvaluations = (appData.aiEvaluations || []).filter(function (e) { return e.id !== id; });
+            saveData();
+            if (appData.aiEvaluations.length > 0) {
+                aiEvalRuntime.activeReportId = appData.aiEvaluations[0].id;
+                renderAiEvalReport(appData.aiEvaluations[0]);
+            } else {
+                aiEvalRuntime.activeReportId = null;
+                aiEvalRuntime.configOpen = true;
+                document.getElementById('aiEvalReportContainer').innerHTML = '';
+            }
+            renderAiEvaluatorSetupUi();
+            renderBarometers();
+            if (typeof showToast === 'function') showToast('Evaluation deleted');
+        }
+
+        function copyActiveAiEvalReport() {
+            ensureAiEvaluatorDefaults();
+            var entry = (appData.aiEvaluations || []).find(function (e) { return e.id === aiEvalRuntime.activeReportId; }) || appData.aiEvaluations[0];
+            if (!entry || !entry.report) return;
+            var r = entry.report;
+            var lines = [
+                'EatMyPyramid AI Health Evaluation (' + (r.trajectoryStatus || 'Report') + ')',
+                'Lens: ' + (entry.lensSummary || 'Macro Goals'),
+                '',
+                r.executiveSummary || '',
+                ''
+            ];
+            if (Array.isArray(r.whatsGoingWell) && r.whatsGoingWell.length) {
+                lines.push("WHAT'S GOING WELL:");
+                r.whatsGoingWell.forEach(function (w) { lines.push('- ' + w.title + ': ' + w.detail); });
+                lines.push('');
+            }
+            if (Array.isArray(r.whereToImprove) && r.whereToImprove.length) {
+                lines.push('WHERE TO IMPROVE:');
+                r.whereToImprove.forEach(function (i) { lines.push('- [' + i.priority + '] ' + i.title + ': ' + i.detail); });
+                lines.push('');
+            }
+            if (Array.isArray(r.foodSwaps) && r.foodSwaps.length) {
+                lines.push('PRACTICAL FOOD SWAPS:');
+                r.foodSwaps.forEach(function (s) { lines.push('- Instead of ' + s.insteadOf + ' -> Try ' + s.tryThis + ' (' + s.whyItHelps + ')'); });
+                lines.push('');
+            }
+            if (Array.isArray(r.exerciseAndEmpTips) && r.exerciseAndEmpTips.length) {
+                lines.push('EXERCISE & EMP STRATEGY:');
+                r.exerciseAndEmpTips.forEach(function (e) { lines.push('- ' + e.title + ': ' + e.detail); });
+                lines.push('');
+            }
+            if (Array.isArray(r.nextWeekActionPlan) && r.nextWeekActionPlan.length) {
+                lines.push('NEXT-WEEK ACTION PLAN:');
+                r.nextWeekActionPlan.forEach(function (a, idx) { lines.push((idx + 1) + '. ' + a); });
+            }
+            var txt = lines.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(function () { showToast('Report copied!'); }).catch(function () { prompt('Copy report:', txt); });
+            } else {
+                prompt('Copy report:', txt);
+            }
+        }
+
+        function clearSavedAiEvaluationsStorage() {
+            ensureAiEvaluatorDefaults();
+            var cnt = appData.aiEvaluations.length;
+            if (!cnt) {
+                if (typeof showToast === 'function') showToast('No saved AI evaluations to clear');
+                return;
+            }
+            if (!confirm('Clear all ' + cnt + ' saved AI evaluation(s)?')) return;
+            appData.aiEvaluations = [];
+            saveData(true);
+            showManageStorageModal();
+            renderBarometers();
+            if (typeof showToast === 'function') showToast('Cleared ' + cnt + ' saved evaluation(s)');
         }
 
         // ---- Single unified startup pass (v12.1 — eliminates duplicate cold-boot render) ----
