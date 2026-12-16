@@ -6075,7 +6075,7 @@
         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.52); backdrop-filter:blur(5px); z-index:10040; align-items:center; justify-content:center; padding:16px;">
         <div style="background:var(--surface); color:var(--text-primary); padding:20px; border-radius:18px; width:100%; max-width:420px; border:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 style="margin:0; font-size:17px;">Save Modified Food</h3>
+                <h3 id="cfSaveModeTitle" style="margin:0; font-size:17px;">Save Modified Food</h3>
                 <button type="button" class="icon-circle-btn" onclick="cancelCustomFoodSaveChoice()">&times;</button>
             </div>
             <div id="cfSaveModeSummary" class="v13-save-summary"></div>
@@ -15376,20 +15376,39 @@ var EMP2 = (function () {
             if (Array.isArray(food.allergens) && food.allergens.length > 0) customFood.allergens = food.allergens.slice();
             if (food.ingredientsText) customFood.ingredientsText = food.ingredientsText;
 
-            const exists = appData.myFoods.some(f =>
-                (f.description || '').toLowerCase() === customFood.description.toLowerCase() &&
-                (f.upc || '') === (customFood.upc || '')
-            );
-
-            if (exists) {
-                if (!confirm(`An item named "${customFood.description}" is already saved in your My Foods. Do you want to save another copy?`)) {
-                    return;
-                }
+            const dupMatch = v14FindExistingMyFoodMatch(customFood);
+            if (dupMatch) {
+                v14OpenMyFoodDuplicateModal({
+                    title: 'Item Already in My Foods',
+                    newFood: customFood,
+                    existingIndex: dupMatch.index,
+                    origFood: appData.myFoods[dupMatch.index],
+                    matchType: dupMatch.matchType,
+                    preserveOrigTier2IfMissing: true,
+                    onComplete: function (savedFood, mode, msg) {
+                        if (searchWaterfallSlots[sIdx] && Array.isArray(searchWaterfallSlots[sIdx].results) && searchWaterfallSlots[sIdx].results[idx]) {
+                            searchWaterfallSlots[sIdx].results[idx] = Object.assign({}, savedFood, { source: 'My Foods' });
+                            if (sIdx === 0) currentSearchResults = searchWaterfallSlots[0].results;
+                            updatePreview(sIdx);
+                        }
+                        const fgReset = getWaterfallSlotEl('foodGroupSelect', sIdx);
+                        if (fgReset) fgReset.value = '';
+                        if (typeof showToast === 'function') showToast(msg);
+                        else alert(msg);
+                    }
+                });
+                return;
             }
 
+            if (!EMP2.needsTier2Enrichment(customFood)) {
+                customFood._enrichedAt = new Date().toISOString();
+            }
             appData.myFoods.push(customFood);
             saveData();
-            alert(`${food.description} saved to My Foods! You can now search for it locally anytime.`);
+            if (typeof renderMyFoodsList === 'function') renderMyFoodsList();
+            if (typeof renderRecentFoodsQuickList === 'function') renderRecentFoodsQuickList();
+            if (typeof showToast === 'function') showToast(`${food.description} saved to My Foods`);
+            else alert(`${food.description} saved to My Foods! You can now search for it locally anytime.`);
 
             // Reset override after save
             const fgSelect2 = getWaterfallSlotEl('foodGroupSelect', sIdx);
@@ -15448,29 +15467,46 @@ var EMP2 = (function () {
                 return;
             }
 
-            const exists = appData.myFoods.some(f =>
-                (f.description || '').toLowerCase() === newFood.description.toLowerCase() &&
-                (f.upc || '') === (newFood.upc || '')
-            );
+            const flashBtn = function (label) {
+                if (!btnElement) return;
+                const origHTML = btnElement.innerHTML;
+                const origBg = btnElement.style.background;
+                btnElement.innerHTML = label || 'Saved!';
+                btnElement.style.background = '#10b981';
+                btnElement.style.color = 'white';
+                btnElement.style.borderRadius = '4px';
+                setTimeout(() => {
+                    btnElement.innerHTML = origHTML;
+                    btnElement.style.background = origBg;
+                    btnElement.style.color = '';
+                }, 1500);
+            };
 
-            if (!exists || confirm(`An item named "${newFood.description}" is already saved in My Foods. Proceed to save another copy?`)) {
-                appData.myFoods.push(newFood);
-                saveData();
-                alert(`${item.name} saved to My Foods database!`);
-                if (btnElement) {
-                    const origHTML = btnElement.innerHTML;
-                    const origBg = btnElement.style.background;
-                    btnElement.innerHTML = 'Saved!';
-                    btnElement.style.background = '#10b981';
-                    btnElement.style.color = 'white';
-                    btnElement.style.borderRadius = '4px';
-                    setTimeout(() => {
-                        btnElement.innerHTML = origHTML;
-                        btnElement.style.background = origBg;
-                        btnElement.style.color = '';
-                    }, 1500);
-                }
+            const dupMatch = v14FindExistingMyFoodMatch(newFood);
+            if (dupMatch) {
+                v14OpenMyFoodDuplicateModal({
+                    title: 'Item Already in My Foods',
+                    newFood: newFood,
+                    existingIndex: dupMatch.index,
+                    origFood: appData.myFoods[dupMatch.index],
+                    matchType: dupMatch.matchType,
+                    preserveOrigTier2IfMissing: true,
+                    onComplete: function (savedFood, mode, msg) {
+                        flashBtn(mode === 'replace' ? 'Replaced!' : 'Saved!');
+                        if (typeof showToast === 'function') showToast(msg);
+                        else alert(msg);
+                    }
+                });
+                return;
             }
+
+            appData.myFoods.push(newFood);
+            saveData();
+            if (typeof renderMyFoodsList === 'function') renderMyFoodsList();
+            if (typeof renderRecentFoodsQuickList === 'function') renderRecentFoodsQuickList();
+            if (typeof showToast === 'function') showToast(`${item.name} saved to My Foods`);
+            else alert(`${item.name} saved to My Foods database!`);
+            flashBtn('Saved!');
         }
 
         let baseServingVal = 100;
@@ -15836,6 +15872,9 @@ var EMP2 = (function () {
                         dupIn.value = name;
                     }
                 }
+                const modeTitle = document.getElementById('cfSaveModeTitle');
+                if (modeTitle) modeTitle.textContent = 'Save Modified Food';
+                window._pendingCustomFoodSave.preserveOrigTier2IfMissing = false;
                 const modeModal = document.getElementById('customFoodSaveModeModal');
                 if (modeModal) {
                     modeModal.style.display = 'flex';
@@ -15843,16 +15882,139 @@ var EMP2 = (function () {
                 }
             }
 
-            const exists = appData.myFoods.some(f =>
-                (f.description || '').toLowerCase() === newFood.description.toLowerCase() &&
-                (f.upc || '') === (newFood.upc || '')
-            );
-            if (exists) {
-                if (!confirm(`An item named "${name}" is already saved in My Foods. Proceed to save another copy?`)) return;
+            const dupMatch = v14FindExistingMyFoodMatch(newFood);
+            if (dupMatch) {
+                v14OpenMyFoodDuplicateModal({
+                    title: 'Item Already in My Foods',
+                    newFood: newFood,
+                    existingIndex: dupMatch.index,
+                    origFood: appData.myFoods[dupMatch.index],
+                    matchType: dupMatch.matchType,
+                    copyToDayAfter: Boolean(copyToDayAfter),
+                    preserveOrigTier2IfMissing: true
+                });
+                return;
             }
             appData.myFoods.push(newFood);
             saveData();
             finalizeCustomFoodSaveUI(newFood, Boolean(copyToDayAfter), `${name} saved to My Foods`);
+        }
+
+        function v14FindExistingMyFoodMatch(candidate) {
+            if (!candidate || typeof appData === 'undefined' || !appData || !Array.isArray(appData.myFoods)) return null;
+            const rawUpc = String(candidate.upc || '').trim();
+            const normUpc = rawUpc.replace(/^0+/, '');
+            const normDesc = String(candidate.description || '').trim().toLowerCase();
+
+            if (normUpc.length >= 6) {
+                const upcIdx = appData.myFoods.findIndex(function (f) {
+                    if (!f || !f.upc) return false;
+                    const fu = String(f.upc).trim();
+                    return fu === rawUpc || fu.replace(/^0+/, '') === normUpc;
+                });
+                if (upcIdx >= 0) return { index: upcIdx, matchType: 'upc' };
+            }
+
+            if (normDesc) {
+                const nameIdx = appData.myFoods.findIndex(function (f) {
+                    if (!f) return false;
+                    if (String(f.description || '').trim().toLowerCase() !== normDesc) return false;
+                    const fu = String(f.upc || '').trim().replace(/^0+/, '');
+                    // If both have distinct valid barcodes, treat as distinct products
+                    if (normUpc.length >= 6 && fu.length >= 6 && fu !== normUpc) return false;
+                    return true;
+                });
+                if (nameIdx >= 0) return { index: nameIdx, matchType: 'name' };
+            }
+            return null;
+        }
+
+        function v14DescribeFoodForSaveSheet(food) {
+            const n = EMP2.extractNutrients(food);
+            const sSize = parseFloat(food && food.servingSize) || 100;
+            const mult = sSize / 100;
+            const pts = calculateEmpPoints({
+                calories: n.calories * mult,
+                protein: n.protein * mult,
+                fat: n.fat * mult,
+                carbs: n.carbs * mult,
+                fiber: n.fiber * mult,
+                satFat: scaleNullable(n.satFat, mult),
+                addedSugar: scaleNullable(n.addedSugar, mult)
+            });
+            const t2 = [];
+            if (n.satFat !== null) t2.push('Sat Fat');
+            if (n.addedSugar !== null) t2.push('Added Sugar');
+            if (n.sodiumMg !== null) t2.push('Sodium');
+            if (n.potassiumMg !== null) t2.push('Potassium');
+            if (food && food.novaGroup >= 1 && food.novaGroup <= 4) t2.push('NOVA');
+            return {
+                cal: Math.round(n.calories * mult),
+                pro: Math.round(n.protein * mult),
+                carb: Math.round(n.carbs * mult),
+                fat: Math.round(n.fat * mult),
+                pts: pts,
+                servingTxt: (food && food.householdServingFullText) || (Math.round(sSize) + 'g'),
+                t2: t2
+            };
+        }
+
+        function v14OpenMyFoodDuplicateModal(opts) {
+            const o = opts || {};
+            const origFood = o.origFood || (appData && appData.myFoods && appData.myFoods[o.existingIndex]) || null;
+            const newFood = o.newFood;
+            if (!newFood || !origFood) return;
+
+            window._pendingCustomFoodSave = {
+                newFood: newFood,
+                copyToDayAfter: Boolean(o.copyToDayAfter),
+                editIndex: o.existingIndex,
+                origFood: origFood,
+                onComplete: typeof o.onComplete === 'function' ? o.onComplete : null,
+                preserveOrigTier2IfMissing: o.preserveOrigTier2IfMissing !== false
+            };
+
+            const titleEl = document.getElementById('cfSaveModeTitle');
+            if (titleEl) titleEl.textContent = o.title || 'Item Already in My Foods';
+
+            const origD = v14DescribeFoodForSaveSheet(origFood);
+            const newD = v14DescribeFoodForSaveSheet(newFood);
+            const origName = origFood.description || 'Existing Item';
+            const newName = newFood.description || 'New Item';
+            const sameName = origName.trim().toLowerCase() === newName.trim().toLowerCase();
+            const matchBadge = o.matchType === 'upc' ? ' <span style="font-size:11px; color:var(--accent-text); font-weight:700;">(Same Barcode)</span>' : '';
+            const origQual = origD.t2.length > 0
+                ? ('<span style="color:var(--text-muted);">Quality: ' + origD.t2.join(', ') + '</span>')
+                : '<span style="color:var(--warning);">Legacy 5-field entry</span>';
+            const newQual = newD.t2.length > 0
+                ? ('<span style="color:var(--success); font-weight:700;">Captures v14.0 data: ' + newD.t2.join(', ') + '</span>')
+                : '<span style="color:var(--text-muted);">5-field entry</span>';
+
+            const sumEl = document.getElementById('cfSaveModeSummary');
+            if (sumEl) {
+                sumEl.innerHTML =
+                    '<div><strong>Saved in My Foods:</strong> ' + escapeHtml(origName) + matchBadge + '</div>' +
+                    '<div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">' + origD.cal + ' cal &middot; ' + escapeHtml(origD.servingTxt) + ' &middot; ' + origD.pts.toFixed(1) + ' pts &middot; ' + origQual + '</div>' +
+                    '<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"><strong>New Item:</strong> ' + escapeHtml(newName) + '</div>' +
+                    '<div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">' + newD.cal + ' cal &middot; ' + escapeHtml(newD.servingTxt) + ' &middot; ' + newD.pts.toFixed(1) + ' pts</div>' +
+                    '<div style="font-size:12px; margin-top:2px;">' + newQual + '</div>' +
+                    '<div style="margin-top:8px; font-size:12px; color:var(--text-muted);">Replace the existing entry to keep one clean upgraded item in My Foods, or save as a separate duplicate.</div>';
+            }
+
+            const dupWrap = document.getElementById('cfSaveDupNameWrap');
+            const dupIn = document.getElementById('cfSaveDupNameInput');
+            if (dupWrap && dupIn) {
+                if (sameName) {
+                    dupWrap.style.display = 'block';
+                    dupIn.value = newName + ' (Copy)';
+                } else {
+                    dupWrap.style.display = 'none';
+                    dupIn.value = newName;
+                }
+            }
+
+            const modeModal = document.getElementById('customFoodSaveModeModal');
+            if (modeModal) modeModal.style.display = 'flex';
         }
 
         function finalizeCustomFoodSaveUI(savedFoodRef, copyToDayAfter, toastMsg) {
@@ -15889,9 +16051,20 @@ var EMP2 = (function () {
             let msg = '';
 
             if (mode === 'replace') {
-                // Preserve recipe/AI meal link on replace when present
-                if (pending.origFood && pending.origFood.linkedRecipeName) {
-                    finalFood.linkedRecipeName = pending.origFood.linkedRecipeName;
+                // Preserve recipe/AI meal link, UPC, and any existing Tier 2/3 fields missing on incoming item
+                if (pending.origFood) {
+                    if (pending.origFood.linkedRecipeName) {
+                        finalFood.linkedRecipeName = pending.origFood.linkedRecipeName;
+                    }
+                    if (!finalFood.upc && pending.origFood.upc) {
+                        finalFood.upc = pending.origFood.upc;
+                    }
+                    if (pending.preserveOrigTier2IfMissing) {
+                        EMP2.mergeTier2NutrientsIntoFood(finalFood, pending.origFood);
+                    }
+                }
+                if (!EMP2.needsTier2Enrichment(finalFood)) {
+                    finalFood._enrichedAt = new Date().toISOString();
                 }
                 const liveIdx = appData.myFoods.indexOf(pending.origFood);
                 const useIdx = liveIdx >= 0 ? liveIdx : pending.editIndex;
@@ -15917,7 +16090,14 @@ var EMP2 = (function () {
             editingMyFoodIndex = -1;
             window._editingMyFoodRef = null;
             saveData();
-            finalizeCustomFoodSaveUI(finalFood, pending.copyToDayAfter, msg);
+            if (typeof pending.onComplete === 'function') {
+                if (typeof renderMyFoodsList === 'function') renderMyFoodsList();
+                if (typeof renderRestaurantsList === 'function') renderRestaurantsList();
+                if (typeof renderRecentFoodsQuickList === 'function') renderRecentFoodsQuickList();
+                pending.onComplete(finalFood, mode, msg);
+            } else {
+                finalizeCustomFoodSaveUI(finalFood, pending.copyToDayAfter, msg);
+            }
         }
         // ---> NEW FUNCTIONS TO IMPORT AND EXPORT ENTIRE APP DATA -------->
         function exportAppData() {
