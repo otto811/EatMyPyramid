@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v14.0</title>
+    <title>EatMyPyramid v15.0</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "14.0";
+        const APP_VERSION = "15.0";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -4597,7 +4597,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v14.0</span>
+                <span class="v10-splash-pill">v15.0</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -4797,19 +4797,10 @@
                 </div>
 
                 <div class="section-heading">
-                    <span class="section-label">EMP 2.0 Engine &amp; Diet Calibration</span>
+                    <span class="section-label">EMP 2.0 &amp; Diet Calibration</span>
                 </div>
                 <div class="ios-card" style="padding:12px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-                        <span style="font-size:12px; font-weight:700; color:var(--text-muted); letter-spacing:0.02em;">Points Formula</span>
-                        <span id="v14EngineModeSub" style="font-size:11.5px; color:var(--accent-text); font-weight:700;">Nutrient-Dense (v14)</span>
-                    </div>
-                    <div class="segmented" id="v14EngineModeSeg">
-                        <button type="button" class="seg-btn active" data-emp-mode="v2" onclick="v14SetEngineMode('v2')">EMP 2.0</button>
-                        <button type="button" class="seg-btn" data-emp-mode="v1" onclick="v14SetEngineMode('v1')">Classic (v13)</button>
-                    </div>
-
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 6px 0;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 6px 0;">
                         <span style="font-size:12px; font-weight:700; color:var(--text-muted); letter-spacing:0.02em;">Workout Credits (1 pt = 100 Net Active kcal)</span>
                     </div>
                     <div class="segmented" id="v14ExSyncSeg">
@@ -4817,21 +4808,13 @@
                         <button type="button" class="seg-btn" data-ex-sync="reserve_only" onclick="v14SetExerciseSyncMode('reserve_only')">EMP / Reserve Only</button>
                     </div>
                     <div id="v14ExSyncHint" style="font-size:11.5px; color:var(--text-muted); margin-top:6px; line-height:1.35;">
-                        Workouts subtract EMP pts and add +65 kcal/pt to Today&rsquo;s Macros (base goal covers non-workout movement only).
+                        Workouts subtract EMP 2.0 pts and add +65 kcal/pt to Today&rsquo;s Macros (base goal covers non-workout movement only).
                     </div>
 
                     <div class="v14-toggle-row" style="margin-top:10px;">
                         <div style="min-width:0;">
-                            <div style="font-size:13.5px; font-weight:700; color:var(--text-primary);">Show v13 Classic Comparison</div>
-                            <div style="font-size:11.5px; color:var(--text-muted);">Displays muted Classic point equivalent during transition</div>
-                        </div>
-                        <input type="checkbox" id="v14ShowClassicToggle" class="v14-switch" checked onchange="v14ToggleClassicCompare(this.checked)">
-                    </div>
-
-                    <div class="v14-toggle-row">
-                        <div style="min-width:0;">
                             <div style="font-size:13.5px; font-weight:700; color:var(--text-primary);">Diet Profile &amp; Food Groups</div>
-                            <div id="v14ProfileDietSub" style="font-size:11.5px; color:var(--text-muted);">Balanced Standard &middot; Auto-syncs Macros, Groups &amp; EMP</div>
+                            <div id="v14ProfileDietSub" style="font-size:11.5px; color:var(--text-muted);">Balanced Standard &middot; Auto-syncs Macros, Groups &amp; EMP 2.0</div>
                         </div>
                         <button type="button" class="icon-pill-btn" style="height:36px; padding:0 12px; font-size:12.5px; flex-shrink:0;" onclick="openV10MacroTargetsSheet()">Calibrate</button>
                     </div>
@@ -4979,7 +4962,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v14.0)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v15.0)</div>
             </div>
         </div>
 
@@ -6134,7 +6117,7 @@
                     style="background:none; border:none; font-size:1.5em; cursor:pointer; color:var(--text-muted); padding:0;">&times;</button>
             </div>
 
-            <div id="v14CalcEmp2Wrap" style="display:none;">
+            <div id="v14CalcEmp2Wrap">
                 <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px; line-height:1.4;">
                     EMP 2.0 derives your Daily Points Budget directly from your Calories, Macro Split, and an 80/20 whole-food baseline so Points, Macros &amp; Food Groups stay aligned.
                 </p>
@@ -6151,56 +6134,6 @@
                     <div id="calc2-diet-summary" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">--</div>
                 </div>
                 <div id="calc2-breakdown" style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:12px; color:var(--text-secondary); line-height:1.45;"></div>
-            </div>
-
-            <div id="v14CalcClassicWrap">
-                <div class="form-group" style="margin-top: 10px;">
-                    <label for="calc-gender">Gender</label>
-                    <select id="calc-gender" onchange="calculatePoints()">
-                        <option value="0" disabled selected>Select Gender</option>
-                        <option value="2">Female</option>
-                        <option value="8">Male</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="calc-age">Age</label>
-                    <select id="calc-age" onchange="calculatePoints()">
-                        <option value="0" disabled selected>Select Age Range</option>
-                        <option value="4">17 - 26</option>
-                        <option value="3">27 - 37</option>
-                        <option value="2">38 - 47</option>
-                        <option value="1">48 - 58</option>
-                        <option value="0">Over 58</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="calc-weight">Weight (lbs)</label>
-                    <input type="number" id="calc-weight" placeholder="Enter weight (e.g. 150)" min="0"
-                        oninput="calculatePoints()">
-                </div>
-
-                <div class="form-group">
-                    <label for="calc-height">Height</label>
-                    <select id="calc-height" onchange="calculatePoints()">
-                        <option value="0" disabled selected>Select Height</option>
-                        <option value="0">Under 5'1"</option>
-                        <option value="1">5'1" to 5'10"</option>
-                        <option value="2">Over 5'10"</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="calc-activity">Daily Activity Level</label>
-                    <select id="calc-activity" onchange="calculatePoints()">
-                        <option value="0" disabled selected>Select Activity Level</option>
-                        <option value="0">Mostly sitting</option>
-                        <option value="2">Occasionally sitting</option>
-                        <option value="4">Walking a lot</option>
-                        <option value="6">Physical hard work</option>
-                    </select>
-                </div>
             </div>
 
             <div id="calc-output"
@@ -8077,7 +8010,7 @@
 
 
         // ==================== v14.0 EMBEDDED EMP 2.0 CALIBRATION & MAPPER ENGINE ====================
-/* ==================== EATMYPYRAMID v14.0 EMP 2.0 CALIBRATION & NUTRITION ENGINE ====================
+/* ==================== EATMYPYRAMID v15.0 EMP 2.0 CALIBRATION & NUTRITION ENGINE ====================
  * Pure, DOM-free ES5 module (compatible with iOS WebKit, Esprima AST, Node, and JScript).
  * Single source of truth for:
  *   1. Balanced EMP 2.0 & Classic EMP 1.0 food point scoring (null-safe Tier 2 fallback)
@@ -9897,9 +9830,21 @@ var EMP2 = (function () {
 
         // ==================== v14.0 APP BRIDGE HELPERS ====================
         function getActiveEmpMode() {
-            if (typeof appData !== 'undefined' && appData && appData.v14Prefs && appData.v14Prefs.empEngineMode === 'v1') {
-                return 'v1';
+            return 'v2';
+        }
+
+        function v15GetDayPointsSystem(dayLog) {
+            if (!Array.isArray(dayLog) || dayLog.length === 0) return 'none';
+            var v2Cnt = 0;
+            var v1Cnt = 0;
+            for (var i = 0; i < dayLog.length; i++) {
+                var it = dayLog[i];
+                if (!it) continue;
+                if (it.empVersion === 2) v2Cnt++;
+                else v1Cnt++;
             }
+            if (v1Cnt > 0 && v2Cnt === 0) return 'v1';
+            if (v1Cnt > 0 && v2Cnt > 0) return 'mixed';
             return 'v2';
         }
 
@@ -10031,10 +9976,7 @@ var EMP2 = (function () {
         }
 
         function renderClassicCompareText(nutObj) {
-            if (getActiveEmpMode() !== 'v2') return '';
-            if (!appData || !appData.v14Prefs || appData.v14Prefs.showClassicCompare === false) return '';
-            var cl = EMP2.calcClassicEmpPoints(nutObj.calories, nutObj.fat, nutObj.fiber);
-            return ' <span class="v14-classic-sub">(v13 Classic: ' + cl.display.toFixed(1) + ')</span>';
+            return '';
         }
 
         function v14GetTodayEffectiveMacroGoals() {
@@ -10816,15 +10758,15 @@ var EMP2 = (function () {
             if (!appData.v14Prefs || typeof appData.v14Prefs !== 'object') {
                 appData.v14Prefs = {
                     empEngineMode: 'v2',
-                    showClassicCompare: true,
+                    showClassicCompare: false,
                     exerciseSyncMode: 'sync_both',
                     dietProfile: 'standard',
                     ifProtocol: '16:8',
                     dairyFree: false
                 };
             } else {
-                if (!appData.v14Prefs.empEngineMode) appData.v14Prefs.empEngineMode = 'v2';
-                if (appData.v14Prefs.showClassicCompare === undefined) appData.v14Prefs.showClassicCompare = true;
+                appData.v14Prefs.empEngineMode = 'v2';
+                appData.v14Prefs.showClassicCompare = false;
                 if (!appData.v14Prefs.exerciseSyncMode) appData.v14Prefs.exerciseSyncMode = 'sync_both';
                 if (!appData.v14Prefs.dietProfile) appData.v14Prefs.dietProfile = 'standard';
                 if (!appData.v14Prefs.ifProtocol) appData.v14Prefs.ifProtocol = '16:8';
@@ -11910,7 +11852,7 @@ var EMP2 = (function () {
             <em>Category: ${catLabel}${fgNote} | <strong>1 Serving = ${servingText}</strong>${upcText}</em><br>
             Calories: ${scaledNut.calories.toFixed(0)} kcal &middot; Fiber: ${scaledNut.fiber.toFixed(1)}g<br>
             Protein: ${scaledNut.protein.toFixed(1)}g | Fat: ${scaledNut.fat.toFixed(1)}g | Carbs: ${scaledNut.carbs.toFixed(1)}g<br>
-            <span style="color:var(--purple);font-weight:bold;font-size:1.1em;display:block;margin-top:8px;">Est. EMP Points: ${empPts.toFixed(1)}${classicHtml}</span>
+            <span style="color:var(--purple);font-weight:bold;font-size:1.1em;display:block;margin-top:8px;">Est. EMP 2.0 Points: ${empPts.toFixed(1)}</span>
         `;
             }
         }
@@ -12981,7 +12923,7 @@ var EMP2 = (function () {
             }
         }
 
-        // ==================== EMP POINTS CALCULATOR FUNCTIONS (v14.0 EMP 2.0 + Classic v13) ====================
+        // ==================== EMP 2.0 POINTS CALCULATOR FUNCTIONS ====================
         function showCalculatorModal(e) {
             if (e) {
                 e.preventDefault();
@@ -12991,23 +12933,12 @@ var EMP2 = (function () {
             if (modal) {
                 modal.style.display = 'flex';
             }
-            const isV2 = (typeof getActiveEmpMode === 'function') ? (getActiveEmpMode() === 'v2') : true;
-            const emp2Wrap = document.getElementById('v14CalcEmp2Wrap');
-            const classicWrap = document.getElementById('v14CalcClassicWrap');
             const titleEl = document.getElementById('v14CalcModalTitle');
-            if (emp2Wrap) emp2Wrap.style.display = isV2 ? 'block' : 'none';
-            if (classicWrap) classicWrap.style.display = isV2 ? 'none' : 'block';
-            if (titleEl) titleEl.textContent = isV2 ? 'EMP 2.0 Points Calculator' : 'EMP Points Calculator (Classic v13)';
+            if (titleEl) titleEl.textContent = 'EMP 2.0 Points Calculator';
 
-            if (isV2) {
-                const calIn = document.getElementById('calc2-calories');
-                const curCal = Math.round((state && state.targets && state.targets.Calories) || (appData && appData.calorieGoal) || 2000);
-                if (calIn) calIn.value = curCal > 0 ? curCal : 2000;
-            }
-            if (typeof appData !== 'undefined' && appData.weight && parseFloat(appData.weight) > 0) {
-                const wInput = document.getElementById('calc-weight');
-                if (wInput) wInput.value = parseFloat(appData.weight);
-            }
+            const calIn = document.getElementById('calc2-calories');
+            const curCal = Math.round((state && state.targets && state.targets.Calories) || (appData && appData.calorieGoal) || 2000);
+            if (calIn) calIn.value = curCal > 0 ? curCal : 2000;
             if (typeof calculatePoints === 'function') calculatePoints();
         }
 
@@ -13016,79 +12947,61 @@ var EMP2 = (function () {
         }
 
         function calculatePoints() {
-            const isV2 = (typeof getActiveEmpMode === 'function') ? (getActiveEmpMode() === 'v2') : true;
             const outEl = document.getElementById('calc-output');
-            if (isV2) {
-                const cal = parseFloat(document.getElementById('calc2-calories') && document.getElementById('calc2-calories').value) || 0;
-                const pPct = (state && state.targets && state.targets.Protein > 0) ? Math.round(state.targets.Protein) : 30;
-                const cPct = (state && state.targets && state.targets.Carbs >= 0) ? Math.round(state.targets.Carbs) : 40;
-                const fPct = (state && state.targets && state.targets.Fat >= 0) ? Math.round(state.targets.Fat) : 30;
-                const diet = (appData && appData.v14Prefs && appData.v14Prefs.dietProfile) || 'standard';
-                const dairyFree = Boolean(appData && appData.v14Prefs && appData.v14Prefs.dairyFree);
-                const bdEl = document.getElementById('calc2-breakdown');
-                const mSumEl = document.getElementById('calc2-macro-summary');
-                const dSumEl = document.getElementById('calc2-diet-summary');
+            const cal = parseFloat(document.getElementById('calc2-calories') && document.getElementById('calc2-calories').value) || 0;
+            const pPct = (state && state.targets && state.targets.Protein > 0) ? Math.round(state.targets.Protein) : 30;
+            const cPct = (state && state.targets && state.targets.Carbs >= 0) ? Math.round(state.targets.Carbs) : 40;
+            const fPct = (state && state.targets && state.targets.Fat >= 0) ? Math.round(state.targets.Fat) : 30;
+            const diet = (appData && appData.v14Prefs && appData.v14Prefs.dietProfile) || 'standard';
+            const dairyFree = Boolean(appData && appData.v14Prefs && appData.v14Prefs.dairyFree);
+            const bdEl = document.getElementById('calc2-breakdown');
+            const mSumEl = document.getElementById('calc2-macro-summary');
+            const dSumEl = document.getElementById('calc2-diet-summary');
 
-                if (cal < 800) {
-                    if (outEl) outEl.innerText = 'Enter Daily Calories';
-                    if (bdEl) bdEl.innerHTML = 'Enter a daily calorie target (e.g. 1,920 kcal) to derive your EMP 2.0 daily budget.';
-                    window._v14LastEmpCalc = null;
-                    return 0;
-                }
-
-                const derived = EMP2.deriveDailyTargets({
-                    dailyCalories: cal,
-                    proteinPct: pPct,
-                    carbsPct: cPct,
-                    fatPct: fPct,
-                    dietProfile: diet,
-                    restrictions: { dairyFree: dairyFree }
-                });
-                const dm = derived.macros;
-                const preset = EMP2.DIET_PRESETS[derived.primaryDiet] || EMP2.DIET_PRESETS.standard;
-                if (mSumEl) mSumEl.textContent = 'P ' + dm.proteinPct + '% (' + dm.proteinG + 'g) · C ' + dm.carbsPct + '% (' + dm.carbsG + 'g) · F ' + dm.fatPct + '% (' + dm.fatG + 'g)';
-                if (dSumEl) dSumEl.textContent = preset.label + (dairyFree ? ' · Dairy-Free' : '') + ' · Fiber target ' + dm.fiberG + 'g';
-
-                const refSatPct = (derived.primaryDiet === 'dash') ? 0.08 : 0.10;
-                const refSat = Math.min(dm.fatG, (cal * refSatPct) / 9);
-                const refAddSug = (cal * 0.05) / 4;
-                const refFib = (cal / 1000) * 14;
-                const refUnsat = Math.max(0, dm.fatG - refSat);
-                const basePts = cal / 50;
-                const qualAdd = (refSat / 10) + (refAddSug / 12.5);
-                const qualCred = (dm.proteinG / 20) + (refFib / 10) + (refUnsat / 40);
-
-                if (bdEl) {
-                    bdEl.innerHTML =
-                        '<div style="display:flex; justify-content:space-between;"><span>Base Energy (cal &divide; 50)</span><strong>+' + basePts.toFixed(1) + '</strong></div>' +
-                        '<div style="display:flex; justify-content:space-between; margin-top:3px;"><span>80/20 Quality Allowance (Sat Fat + Sugar)</span><strong>+' + qualAdd.toFixed(1) + '</strong></div>' +
-                        '<div style="display:flex; justify-content:space-between; margin-top:3px; color:var(--success);"><span>Density Credits (Protein + Fiber + Unsat Fat)</span><strong>&minus;' + qualCred.toFixed(1) + '</strong></div>';
-                }
-                if (outEl) outEl.innerText = 'EMP 2.0 Budget = ' + derived.dailyEmpBudget + ' pts';
-                window._v14LastEmpCalc = { cal: Math.round(cal), budget: derived.dailyEmpBudget };
-                return derived.dailyEmpBudget;
+            if (cal < 800) {
+                if (outEl) outEl.innerText = 'Enter Daily Calories';
+                if (bdEl) bdEl.innerHTML = 'Enter a daily calorie target (e.g. 1,920 kcal) to derive your EMP 2.0 daily budget.';
+                window._v14LastEmpCalc = null;
+                return 0;
             }
 
-            // Classic v13 demographic quiz formula
-            const genderPts = parseInt(document.getElementById('calc-gender').value) || 0;
-            const agePts = parseInt(document.getElementById('calc-age').value) || 0;
-            const heightPts = parseInt(document.getElementById('calc-height').value) || 0;
-            const activityPts = parseInt(document.getElementById('calc-activity').value) || 0;
+            const derived = EMP2.deriveDailyTargets({
+                dailyCalories: cal,
+                proteinPct: pPct,
+                carbsPct: cPct,
+                fatPct: fPct,
+                dietProfile: diet,
+                restrictions: { dairyFree: dairyFree }
+            });
+            const dm = derived.macros;
+            const preset = EMP2.DIET_PRESETS[derived.primaryDiet] || EMP2.DIET_PRESETS.standard;
+            if (mSumEl) mSumEl.textContent = 'P ' + dm.proteinPct + '% (' + dm.proteinG + 'g) · C ' + dm.carbsPct + '% (' + dm.carbsG + 'g) · F ' + dm.fatPct + '% (' + dm.fatG + 'g)';
+            if (dSumEl) dSumEl.textContent = preset.label + (dairyFree ? ' · Dairy-Free' : '') + ' · Fiber target ' + dm.fiberG + 'g';
 
-            const weightVal = parseFloat(document.getElementById('calc-weight').value) || 0;
-            const weightPts = Math.floor(weightVal / 10);
+            const refSatPct = (derived.primaryDiet === 'dash') ? 0.08 : 0.10;
+            const refSat = Math.min(dm.fatG, (cal * refSatPct) / 9);
+            const refAddSug = (cal * 0.05) / 4;
+            const refFib = (cal / 1000) * 14;
+            const refUnsat = Math.max(0, dm.fatG - refSat);
+            const basePts = cal / 50;
+            const qualAdd = (refSat / 10) + (refAddSug / 12.5);
+            const qualCred = (dm.proteinG / 20) + (refFib / 10) + (refUnsat / 40);
 
-            const totalPoints = genderPts + agePts + weightPts + heightPts + activityPts;
-
-            if (outEl) outEl.innerText = `Points = ${totalPoints}`;
-            return totalPoints;
+            if (bdEl) {
+                bdEl.innerHTML =
+                    '<div style="display:flex; justify-content:space-between;"><span>Base Energy (cal &divide; 50)</span><strong>+' + basePts.toFixed(1) + '</strong></div>' +
+                    '<div style="display:flex; justify-content:space-between; margin-top:3px;"><span>80/20 Quality Allowance (Sat Fat + Sugar)</span><strong>+' + qualAdd.toFixed(1) + '</strong></div>' +
+                    '<div style="display:flex; justify-content:space-between; margin-top:3px; color:var(--success);"><span>Density Credits (Protein + Fiber + Unsat Fat)</span><strong>&minus;' + qualCred.toFixed(1) + '</strong></div>';
+            }
+            if (outEl) outEl.innerText = 'EMP 2.0 Budget = ' + derived.dailyEmpBudget + ' pts';
+            window._v14LastEmpCalc = { cal: Math.round(cal), budget: derived.dailyEmpBudget };
+            return derived.dailyEmpBudget;
         }
 
         function applyCalculatedPoints() {
-            const isV2 = (typeof getActiveEmpMode === 'function') ? (getActiveEmpMode() === 'v2') : true;
             const totalPoints = calculatePoints();
             if (totalPoints > 0) {
-                if (isV2 && window._v14LastEmpCalc && window._v14LastEmpCalc.cal > 0) {
+                if (window._v14LastEmpCalc && window._v14LastEmpCalc.cal > 0) {
                     const newCal = window._v14LastEmpCalc.cal;
                     if (Math.round(appData.calorieGoal || 0) !== newCal) {
                         appData.calorieGoal = newCal;
@@ -13099,18 +13012,10 @@ var EMP2 = (function () {
                 }
                 document.getElementById('empGoalInput').value = totalPoints;
                 updateEmpGoal();
-
-                if (!isV2) {
-                    const calcWeight = document.getElementById('calc-weight').value;
-                    if (calcWeight && calcWeight !== document.getElementById('weightInput').value) {
-                        document.getElementById('weightInput').value = calcWeight;
-                        recalculateMacroTargets();
-                    }
-                }
                 if (typeof updateV10ProfileSummary === 'function') updateV10ProfileSummary();
                 renderBarometers();
                 if (typeof showToast === 'function') {
-                    showToast(isV2 ? ('Applied EMP 2.0 goal (' + totalPoints + ' pts/day)') : ('Applied Classic goal (' + totalPoints + ' pts/day)'));
+                    showToast('Applied EMP 2.0 goal (' + totalPoints + ' pts/day)');
                 }
             }
             closeCalculatorModal();
@@ -14379,7 +14284,7 @@ var EMP2 = (function () {
             const catFriendly = catDisplay === 'HealthyFats' ? 'Healthy Fats' : catDisplay;
             const densHtml = renderDensityBadgeHtml(item);
             const classicHtml = renderClassicCompareText(item);
-            const verTag = item.empVersion === 2 ? 'EMP 2.0' : 'Legacy EMP 1.0';
+            const verTag = item.empVersion === 2 ? 'EMP 2.0' : 'EMP 1.0';
             const hasT2 = (item.satFat !== null && item.satFat !== undefined) || (item.addedSugar !== null && item.addedSugar !== undefined) || (item.sodiumMg !== null && item.sodiumMg !== undefined) || (item.potassiumMg !== null && item.potassiumMg !== undefined);
             let qualityRowsHtml = '';
             if (hasT2) {
@@ -14400,7 +14305,7 @@ var EMP2 = (function () {
                 }
                 qualityRowsHtml = `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"><div style="font-size:0.75em; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); font-weight:700; margin-bottom:4px;">Quality Details (Silent Layer)</div>${qualityRowsHtml}</div>`;
             } else {
-                qualityRowsHtml = `<div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border); font-size:0.8em; color:var(--text-muted);">5-field estimate (Sat Fat &amp; Added Sugar not recorded on this item).</div>`;
+                qualityRowsHtml = `<div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border); font-size:0.8em; color:var(--text-muted);">Basic 5-macro entry (optional quality details not recorded on this item).</div>`;
             }
 
             body.innerHTML = `
@@ -14442,8 +14347,8 @@ var EMP2 = (function () {
                         <strong>${fib.toFixed(1)} g</strong>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:baseline; padding:8px 0 2px 0; margin-top:4px;">
-                        <span style="color:var(--purple); font-weight:700;">EMP Points</span>
-                        <strong style="color:var(--purple); font-size:1.1em;">${pts.toFixed(1)}${classicHtml}</strong>
+                        <span style="color:var(--purple); font-weight:700;">${verTag} Points</span>
+                        <strong style="color:var(--purple); font-size:1.1em;">${pts.toFixed(1)}</strong>
                     </div>
                     ${qualityRowsHtml}
                 </div>
@@ -15079,8 +14984,7 @@ var EMP2 = (function () {
                     renderBarometers();
                 }
 
-                const copyModeTag = getActiveEmpMode() === 'v1' ? 'Classic v13' : 'EMP 2.0';
-                alert(`${window.selectedLogItemsToShare.size} items copied to ${targetDay} (${copyModeTag})!`);
+                alert(`${window.selectedLogItemsToShare.size} items copied to ${targetDay} (EMP 2.0)!`);
                 toggleLogSharingMode(); // exit sharing mode
             }
 
@@ -15985,10 +15889,10 @@ var EMP2 = (function () {
             const matchBadge = o.matchType === 'upc' ? ' <span style="font-size:11px; color:var(--accent-text); font-weight:700;">(Same Barcode)</span>' : '';
             const origQual = origD.t2.length > 0
                 ? ('<span style="color:var(--text-muted);">Quality: ' + origD.t2.join(', ') + '</span>')
-                : '<span style="color:var(--warning);">Legacy 5-field entry</span>';
+                : '<span style="color:var(--warning);">Basic 5-macro entry</span>';
             const newQual = newD.t2.length > 0
-                ? ('<span style="color:var(--success); font-weight:700;">Captures v14.0 data: ' + newD.t2.join(', ') + '</span>')
-                : '<span style="color:var(--text-muted);">5-field entry</span>';
+                ? ('<span style="color:var(--success); font-weight:700;">Captures EMP 2.0 quality data: ' + newD.t2.join(', ') + '</span>')
+                : '<span style="color:var(--text-muted);">Basic 5-macro entry</span>';
 
             const sumEl = document.getElementById('cfSaveModeSummary');
             if (sumEl) {
@@ -16122,7 +16026,7 @@ var EMP2 = (function () {
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v14.0',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v15.0',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -20784,7 +20688,7 @@ var EMP2 = (function () {
                         }
                     });
                 }
-                var legacySuffix = (hasAnyInRecalled && !hasV2InRecalled) ? ' · Legacy EMP 1.0' : '';
+                var legacySuffix = (hasAnyInRecalled && !hasV2InRecalled) ? ' · EMP 1.0' : '';
                 if (recalledWeekEditable) {
                     var activeLbl = getActiveDateLabel();
                     txt.textContent = 'Editing ' + activeLbl + ' (Past Week)' + legacySuffix;
@@ -21356,22 +21260,23 @@ var EMP2 = (function () {
             var empPct = goalPts > 0 ? Math.min(100, (net / goalPts) * 100) : 0;
             var weekReserve = parseFloat((document.getElementById('weekEmpReserveTotal') && document.getElementById('weekEmpReserveTotal').value) || 0);
 
+            var dayPtsSystem = v15GetDayPointsSystem(state.log);
+
             // 1. EMP Points Hero Card
             var empCont = document.getElementById('empBarometer');
             if (empCont) {
                 var overPts = net > goalPts && goalPts > 0;
-                var empModeLbl = getActiveEmpMode() === 'v1' ? 'Classic v13' : 'EMP 2.0';
-                var classicDayHtml = '';
-                if (getActiveEmpMode() === 'v2' && appData && appData.v14Prefs && appData.v14Prefs.showClassicCompare !== false && state.log.length > 0) {
-                    var classicFoodSum = state.log.reduce(function(s, it) {
-                        return s + EMP2.calcClassicEmpPoints(it.calories, it.fat, it.fiber).display;
-                    }, 0);
-                    classicDayHtml = '<div style="margin-top:8px; font-size:11.5px; color:var(--text-muted); text-align:right;">v13 Classic Food Pts equiv: <strong>' + classicFoodSum.toFixed(1) + '</strong></div>';
+                var empBadgeLbl = (dayPtsSystem === 'v1') ? 'EMP 1.0' : (dayPtsSystem === 'mixed' ? 'EMP 2.0 + 1.0' : 'EMP 2.0');
+                var histDayNoteHtml = '';
+                if (dayPtsSystem === 'v1') {
+                    histDayNoteHtml = '<div style="margin-top:8px; font-size:11.5px; color:var(--text-muted); text-align:right;">Recorded under earlier EMP 1.0 scoring</div>';
+                } else if (dayPtsSystem === 'mixed') {
+                    histDayNoteHtml = '<div style="margin-top:8px; font-size:11.5px; color:var(--text-muted); text-align:right;">Includes earlier items recorded under EMP 1.0</div>';
                 }
                 empCont.innerHTML = '' +
                     '<div class="emp-top">' +
                         '<div>' +
-                            '<div class="section-label">Daily EMP Points <span class="v14-legacy-pill">' + empModeLbl + '</span></div>' +
+                            '<div class="section-label">Daily EMP Points <span class="v14-legacy-pill">' + empBadgeLbl + '</span></div>' +
                             '<div class="emp-big" style="margin-top:6px;' + (overPts ? 'color:var(--danger);' : '') + '">' + net.toFixed(1) + ' <small>/ ' + goalPts + '</small></div>' +
                         '</div>' +
                         '<span class="pill-badge ' + (overPts ? 'danger' : 'success') + '">' + (overPts ? ('+' + (net - goalPts).toFixed(1) + ' over') : (leftPts.toFixed(1) + ' pts left')) + '</span>' +
@@ -21384,7 +21289,7 @@ var EMP2 = (function () {
                         '<div class="mini-stat"><div class="mini-stat-label">Exercise (-)</div><div class="mini-stat-val" style="color:var(--success);">' + exer.toFixed(1) + '</div></div>' +
                         '<div class="mini-stat"><div class="mini-stat-label">EMP Reserve</div><div class="mini-stat-val">' + weekReserve.toFixed(1).replace(/\.0$/, '') + ' / 35</div></div>' +
                     '</div>' +
-                    classicDayHtml;
+                    histDayNoteHtml;
             }
 
             // 2. Macros Hero Ring + Unified 3-Macro Grid + Slim Fiber Bar + Exercise Sync
@@ -21465,7 +21370,7 @@ var EMP2 = (function () {
                             '<div class="hero-stats">' +
                                 '<div class="hero-stat-row"><span>' + (effM.credit.kcal > 0 ? ('Daily Goal <small style="color:var(--success); font-weight:700;">(+' + effM.credit.kcal + ' ex)</small>') : (effM.syncMode === 'reserve_only' ? 'Base Goal' : 'Daily Goal')) + '</span><strong>' + calGoal.toLocaleString() + ' kcal</strong></div>' +
                                 '<div class="hero-stat-row"><span>Consumed</span><strong style="color:var(--accent);">' + calCurr.toLocaleString() + ' kcal</strong></div>' +
-                                '<div class="hero-stat-row"><span>EMP Points</span><strong style="color:var(--emp-color);">' + net.toFixed(1) + ' / ' + goalPts + '</strong></div>' +
+                                '<div class="hero-stat-row"><span>' + (dayPtsSystem === 'v1' ? 'EMP Points <span class="v14-legacy-pill" style="margin-left:3px;">EMP 1.0</span>' : (dayPtsSystem === 'mixed' ? 'EMP Points <span class="v14-legacy-pill" style="margin-left:3px;">1.0 + 2.0</span>' : 'EMP 2.0 Points')) + '</span><strong style="color:var(--emp-color);">' + net.toFixed(1) + ' / ' + goalPts + '</strong></div>' +
                             '</div>' +
                         '</div>' +
                     '</div>' +
@@ -28290,8 +28195,8 @@ var EMP2 = (function () {
                 timeframes: timeframes,
                 dietGuardrails: EMP2.getDietGuardrails(prefs.dietaryPlans || [], prefs.allergies || [], profileBlock.dailyCalorieGoal || 2000),
                 dataLimitations: [
-                    'Hybrid v13/v14 history: qualityMetrics reports exact calorie-weighted coveragePct for Saturated Fat, Added Sugar, Sodium, Potassium, and NOVA-4. Legacy 5-field items/days are excluded from Tier 2 averages (never treated as 0). Use numeric Tier 2 averages confidently when coveragePct >= 70%, note partial coverage transparently when 1-69%, and use qualitative cues only at 0%.',
-                    'empVersionSplit shows how many days used EMP 2.0 (nutrient-dense) vs legacy EMP 1.0 (classic).',
+                    'Quality coverage: qualityMetrics reports exact calorie-weighted coveragePct for Saturated Fat, Added Sugar, Sodium, Potassium, and NOVA-4. Basic 5-macro items/days without Tier 2 data are excluded from Tier 2 averages (never treated as 0). Use numeric Tier 2 averages confidently when coveragePct >= 70%, note partial coverage transparently when 1-69%, and use qualitative cues only at 0%.',
+                    'empVersionSplit shows how many logged days used EMP 2.0 vs earlier EMP 1.0 scoring (never reference app version numbers like v13 or v14 in your response).',
                     'Averages exclude unlogged days so missing days are never misinterpreted as 0-calorie fasts.'
                 ]
             };
@@ -29009,15 +28914,15 @@ var EMP2 = (function () {
             if (!appData.v14Prefs || typeof appData.v14Prefs !== 'object') {
                 appData.v14Prefs = {
                     empEngineMode: 'v2',
-                    showClassicCompare: true,
+                    showClassicCompare: false,
                     exerciseSyncMode: 'sync_both',
                     dietProfile: 'standard',
                     ifProtocol: '16:8',
                     dairyFree: false
                 };
             }
-            if (!appData.v14Prefs.empEngineMode) appData.v14Prefs.empEngineMode = 'v2';
-            if (appData.v14Prefs.showClassicCompare === undefined) appData.v14Prefs.showClassicCompare = true;
+            appData.v14Prefs.empEngineMode = 'v2';
+            appData.v14Prefs.showClassicCompare = false;
             if (!appData.v14Prefs.exerciseSyncMode) appData.v14Prefs.exerciseSyncMode = 'sync_both';
             if (!appData.v14Prefs.dietProfile) appData.v14Prefs.dietProfile = 'standard';
             if (!appData.v14Prefs.ifProtocol) appData.v14Prefs.ifProtocol = '16:8';
@@ -29026,11 +28931,6 @@ var EMP2 = (function () {
         function v14RefreshProfileControls() {
             v14EnsurePrefs();
             var p = appData.v14Prefs;
-            document.querySelectorAll('#v14EngineModeSeg .seg-btn').forEach(function (b) {
-                b.classList.toggle('active', b.getAttribute('data-emp-mode') === p.empEngineMode);
-            });
-            var mSub = document.getElementById('v14EngineModeSub');
-            if (mSub) mSub.textContent = p.empEngineMode === 'v1' ? 'Classic (v13)' : 'Nutrient-Dense (v14)';
 
             document.querySelectorAll('#v14ExSyncSeg .seg-btn').forEach(function (b) {
                 b.classList.toggle('active', b.getAttribute('data-ex-sync') === p.exerciseSyncMode);
@@ -29038,12 +28938,9 @@ var EMP2 = (function () {
             var exHint = document.getElementById('v14ExSyncHint');
             if (exHint) {
                 exHint.textContent = p.exerciseSyncMode === 'reserve_only'
-                    ? 'Base goal already includes your regular workouts — logged exercise credits EMP/Reserve without inflating Today\x27s Macros.'
-                    : 'Workouts subtract EMP pts and add +65 kcal/pt to Today\x27s Macros (base goal covers non-workout movement only).';
+                    ? 'Base goal already includes your regular workouts — logged exercise credits EMP 2.0 / Reserve without inflating Today\x27s Macros.'
+                    : 'Workouts subtract EMP 2.0 pts and add +65 kcal/pt to Today\x27s Macros (base goal covers non-workout movement only).';
             }
-
-            var clChk = document.getElementById('v14ShowClassicToggle');
-            if (clChk) clChk.checked = p.showClassicCompare !== false;
 
             var dSub = document.getElementById('v14ProfileDietSub');
             if (dSub) {
@@ -29070,32 +28967,13 @@ var EMP2 = (function () {
             }
         }
 
-        function v14SetEngineMode(mode) {
-            v14EnsurePrefs();
-            appData.v14Prefs.empEngineMode = (mode === 'v1') ? 'v1' : 'v2';
-            saveData();
-            v14RefreshProfileControls();
-            renderBarometers();
-            renderMyFoodsList();
-            renderRecentFoodsQuickList();
-            renderLibraryRecipesList();
-            showToast(mode === 'v1' ? 'Switched to Classic EMP 1.0 (v13)' : 'Switched to EMP 2.0 (Nutrient-Dense)');
-        }
-
         function v14SetExerciseSyncMode(mode) {
             v14EnsurePrefs();
             appData.v14Prefs.exerciseSyncMode = (mode === 'reserve_only') ? 'reserve_only' : 'sync_both';
             saveData();
             v14RefreshProfileControls();
             renderBarometers();
-            showToast(mode === 'reserve_only' ? 'Macros stay at Base Goal' : 'Workouts now sync to EMP + Macros');
-        }
-
-        function v14ToggleClassicCompare(enabled) {
-            v14EnsurePrefs();
-            appData.v14Prefs.showClassicCompare = Boolean(enabled);
-            saveData();
-            renderBarometers();
+            showToast(mode === 'reserve_only' ? 'Macros stay at Base Goal' : 'Workouts now sync to EMP 2.0 + Macros');
         }
 
         function v14SelectIfProtocol(proto) {
