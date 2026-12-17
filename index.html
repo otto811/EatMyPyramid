@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v15.1</title>
+    <title>EatMyPyramid v15.2</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "15.1";
+        const APP_VERSION = "15.2";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -4392,10 +4392,12 @@
         .v14-fiber-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 10px 14px;
-            margin-top: 10px;
-            margin-bottom: 10px;
+            border-radius: 16px;
+            padding: 11px 15px 12px;
+            box-shadow: var(--card-shadow);
+            margin-top: 0;
+            margin-bottom: 12px;
+            box-sizing: border-box;
         }
         .v14-fiber-head {
             display: flex;
@@ -4411,6 +4413,299 @@
             font-size: 11.5px;
             font-weight: 600;
             color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        /* v15.2 Daily Limits Visibility Card (Sat Fat, Added Sugar, Sodium) */
+        .v15-limits-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 11px 15px 13px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 14px;
+            box-sizing: border-box;
+        }
+        .v15-limits-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 28px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .v15-limits-title-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            min-width: 0;
+        }
+        .v15-limits-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+        .v15-limits-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .v15-limits-hint {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .v15-limits-hint.warn {
+            background: var(--warning-soft);
+            color: #b45309;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        .v15-limits-hint.over {
+            background: var(--danger-soft);
+            color: var(--danger);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        [data-theme="dark"] .v15-limits-hint.warn { color: #fbbf24; }
+        .v15-limits-chev {
+            width: 15px;
+            height: 15px;
+            color: var(--text-muted);
+            transition: transform 0.22s ease;
+            flex-shrink: 0;
+        }
+        .v15-limits-card.collapsed .v15-limits-chev {
+            transform: rotate(-90deg);
+        }
+        .v15-limits-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            margin-top: 10px;
+        }
+        .v15-limit-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .v15-limit-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+        }
+        .v15-limit-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .v15-limit-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .v15-limit-val {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .v15-limit-val small {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        .v15-limit-val.empty {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .v15-limit-plus {
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .v15-limit-pct {
+            min-width: 38px;
+            text-align: center;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            background: var(--surface-subtle);
+            color: var(--text-secondary);
+            box-sizing: border-box;
+        }
+        .v15-limit-pct.empty {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .v15-limit-pct.warn {
+            background: var(--warning-soft);
+            color: #b45309;
+        }
+        .v15-limit-pct.over {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+        [data-theme="dark"] .v15-limit-pct.warn { color: #fbbf24; }
+        .v15-limit-track {
+            position: relative;
+            height: 7px;
+            width: 100%;
+            background: var(--surface-subtle);
+            border-radius: 999px;
+        }
+        .v15-limit-fill-clip {
+            width: 100%;
+            height: 100%;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .v15-limit-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: #64748b;
+            transition: width 0.35s ease, background-color 0.25s ease;
+        }
+        [data-theme="dark"] .v15-limit-fill { background: #94a3b8; }
+        .v15-limit-fill.warn { background: var(--warning); }
+        .v15-limit-fill.over { background: var(--danger); }
+        .v15-limit-fill.partial {
+            opacity: 0.74;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.28) 0px,
+                rgba(255, 255, 255, 0.28) 3px,
+                transparent 3px,
+                transparent 6px
+            );
+        }
+        [data-theme="dark"] .v15-limit-fill.partial {
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(15, 23, 42, 0.34) 0px,
+                rgba(15, 23, 42, 0.34) 3px,
+                transparent 3px,
+                transparent 6px
+            );
+        }
+        .v15-limit-tick {
+            position: absolute;
+            top: -2px;
+            bottom: -2px;
+            width: 2px;
+            border-radius: 2px;
+            background: var(--text-secondary);
+            opacity: 0.55;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+        .v15-limit-sub {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.25;
+            font-variant-numeric: tabular-nums;
+        }
+        .v15-limit-sub-left {
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .v15-limit-sub-left.warn { color: #b45309; }
+        .v15-limit-sub-left.over { color: var(--danger); }
+        [data-theme="dark"] .v15-limit-sub-left.warn { color: #fbbf24; }
+        .v15-limit-sub-right {
+            white-space: nowrap;
+            flex-shrink: 0;
+            opacity: 0.9;
+        }
+        .v15-limits-compact {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .v15-limits-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            padding: 5px 8px;
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+            min-width: 0;
+        }
+        .v15-limits-chip strong {
+            font-weight: 800;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+        .v15-limits-chip.empty strong {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .v15-limits-chip.warn {
+            background: var(--warning-soft);
+        }
+        .v15-limits-chip.warn strong { color: #b45309; }
+        .v15-limits-chip.over {
+            background: var(--danger-soft);
+        }
+        .v15-limits-chip.over strong { color: var(--danger); }
+        [data-theme="dark"] .v15-limits-chip.warn strong { color: #fbbf24; }
+        .v15-limits-footer {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 11px;
+            padding: 9px 0 0;
+            border: none;
+            border-top: 1px solid var(--border);
+            background: none;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            min-height: 30px;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .v15-limits-footer-cta {
+            color: var(--accent-text);
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .v14-quality-toggle {
             width: 100%;
@@ -4637,7 +4932,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v15.1</span>
+                <span class="v10-splash-pill">v15.2</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -5002,7 +5297,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v15.1)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v15.2)</div>
             </div>
         </div>
 
@@ -8063,7 +8358,7 @@
 
 
         // ==================== v14.0 EMBEDDED EMP 2.0 CALIBRATION & MAPPER ENGINE ====================
-/* ==================== EATMYPYRAMID v15.1 EMP 2.0 CALIBRATION & NUTRITION ENGINE ====================
+/* ==================== EATMYPYRAMID v15.2 EMP 2.0 CALIBRATION & NUTRITION ENGINE ====================
  * Pure, DOM-free ES5 module (compatible with iOS WebKit, Esprima AST, Node, and JScript).
  * Single source of truth for:
  *   1. Balanced EMP 2.0 & Classic EMP 1.0 food point scoring (null-safe Tier 2 fallback)
@@ -8352,7 +8647,15 @@ var EMP2 = (function () {
         var satFat = toNullableNonNegNum(f.satFat);
         var addedSugar = toNullableNonNegNum(f.addedSugar);
 
-        var raw = (0.020 * cal) - (0.050 * pro) - (0.100 * fib);
+        var calPts = 0.020 * cal;
+        // Scale-invariant fiber-credit cap: max 50% of calorie points (10 g fiber per 100 kcal)
+        // Leaves standard whole foods & budgets untouched while preventing isolated-fiber foods from hitting 0 pts
+        var rawFiberCredit = 0.100 * fib;
+        var maxFiberCredit = 0.50 * calPts;
+        var fiberCredit = Math.min(rawFiberCredit, maxFiberCredit);
+        var fiberCapped = (rawFiberCredit - maxFiberCredit) > 1e-9;
+
+        var raw = calPts - (0.050 * pro) - fiberCredit;
         var satUsed = false;
         var sugUsed = false;
 
@@ -8376,7 +8679,8 @@ var EMP2 = (function () {
             mode: 'v2',
             isFallback: !(satUsed && sugUsed),
             hasSatFat: satUsed,
-            hasAddedSugar: sugUsed
+            hasAddedSugar: sugUsed,
+            fiberCapped: fiberCapped
         };
     }
 
@@ -10091,6 +10395,320 @@ var EMP2 = (function () {
             };
         }
 
+        function v15GetTodayGuardrails(calGoal) {
+            var capCal = (calGoal && calGoal > 0) ? calGoal : 2000;
+            var plans = [];
+            if (typeof appData !== 'undefined' && appData && appData.v14Prefs && appData.v14Prefs.dietProfile && appData.v14Prefs.dietProfile !== 'standard') {
+                plans.push(appData.v14Prefs.dietProfile);
+            }
+            var mp = (typeof appData !== 'undefined' && appData && appData.mealPlanner && typeof appData.mealPlanner === 'object') ? appData.mealPlanner : null;
+            var mpPlans = (mp && Array.isArray(mp.dietaryPlans)) ? mp.dietaryPlans : [];
+            for (var i = 0; i < mpPlans.length; i++) {
+                if (plans.indexOf(mpPlans[i]) === -1) plans.push(mpPlans[i]);
+            }
+            var allergies = (mp && Array.isArray(mp.allergies)) ? mp.allergies.slice() : [];
+            if (allergies.length === 0 && typeof appData !== 'undefined' && appData && appData.aiEvaluatorPrefs && Array.isArray(appData.aiEvaluatorPrefs.allergies)) {
+                allergies = appData.aiEvaluatorPrefs.allergies.slice();
+            }
+            var g = EMP2.getDietGuardrails(plans, allergies, capCal);
+            return {
+                guardrails: g,
+                capCal: capCal,
+                isDashOrAha: (plans.indexOf('dash') !== -1 || allergies.indexOf('aha_heart') !== -1),
+                isRenal: (allergies.indexOf('renal_mindful') !== -1)
+            };
+        }
+
+        function v15ToggleDailyLimits() {
+            if (document.querySelector('.fg-info-popup.open')) return;
+            if (typeof v14EnsurePrefs === 'function') v14EnsurePrefs();
+            if (typeof appData !== 'undefined' && appData && appData.v14Prefs) {
+                appData.v14Prefs.limitsCollapsed = !appData.v14Prefs.limitsCollapsed;
+            }
+            if (typeof renderBarometers === 'function') renderBarometers();
+            if (typeof isArchiveMode === 'undefined' || !isArchiveMode) {
+                if (typeof saveData === 'function') saveData();
+            }
+        }
+
+        function v15RenderDailyLimitsCard(logItems, calGoal) {
+            var items = Array.isArray(logItems) ? logItems : [];
+            var info = v15GetTodayGuardrails(calGoal);
+            var g = info.guardrails;
+            var capCal = info.capCal;
+
+            var satCapG = Math.max(5, Math.round((capCal * (g.satFatCapPctKcal / 100.0)) / 9.0));
+            var sugarDgaCapG = Math.max(15, Math.round((capCal * 0.10) / 4.0));
+            var sugarIdealCapG = Math.min(sugarDgaCapG, Math.max(10, g.addedSugarCapG || Math.round((capCal * 0.05) / 4.0)));
+            var sodiumCapMg = Math.max(1000, g.sodiumCapMg || 2300);
+
+            function parseNullNum(v) {
+                if (v === null || v === undefined || v === '') return null;
+                var n = parseFloat(v);
+                if (isNaN(n) || !isFinite(n)) return null;
+                return n < 0 ? 0 : n;
+            }
+            function fmtG(v) {
+                return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+            }
+
+            var totalCal = 0;
+            var calItemCount = 0;
+            var missingItemCount = 0;
+            var satSum = 0, satCovCal = 0, satCnt = 0;
+            var sugSum = 0, sugCovCal = 0, sugCnt = 0;
+            var naSum = 0, naCovCal = 0, naCnt = 0;
+
+            for (var i = 0; i < items.length; i++) {
+                var it = items[i];
+                if (!it) continue;
+                var ic = parseNullNum(it.calories);
+                if (ic === null) ic = 0;
+                if (ic > 0) {
+                    totalCal += ic;
+                    calItemCount++;
+                }
+                var isat = parseNullNum(it.satFat);
+                var isug = parseNullNum(it.addedSugar);
+                var ina = parseNullNum(it.sodiumMg);
+
+                if (isat !== null) { satSum += isat; satCovCal += ic; satCnt++; }
+                if (isug !== null) { sugSum += isug; sugCovCal += ic; sugCnt++; }
+                if (ina !== null) { naSum += ina; naCovCal += ic; naCnt++; }
+
+                if (ic > 0 && (isat === null || isug === null || ina === null)) {
+                    missingItemCount++;
+                }
+            }
+
+            function calcCov(cnt, covCal) {
+                if (cnt === 0) return 0;
+                if (totalCal <= 0) return 100;
+                return Math.min(100, Math.round((covCal / totalCal) * 100));
+            }
+            function covLabel(cnt, covPct) {
+                if (cnt === 0) return '';
+                if (covPct >= 80) return '';
+                if (covPct === 0) return '&lt;1% kcal tracked';
+                return covPct + '% kcal tracked';
+            }
+
+            var satCov = calcCov(satCnt, satCovCal);
+            var sugCov = calcCov(sugCnt, sugCovCal);
+            var naCov = calcCov(naCnt, naCovCal);
+
+            var hasLoggedFoods = items.length > 0 && calItemCount > 0;
+            var satState = satCnt === 0 ? 'empty' : (satSum > satCapG ? 'over' : ((satSum / satCapG) >= 0.75 ? 'warn' : 'ok'));
+            var sugState = sugCnt === 0 ? 'empty' : (sugSum > sugarDgaCapG ? 'over' : (sugSum > sugarIdealCapG ? 'warn' : 'ok'));
+            var naWarnAt = (info.isDashOrAha && sodiumCapMg > 1500) ? 1500 : (sodiumCapMg * 0.75);
+            var naState = naCnt === 0 ? 'empty' : (naSum > sodiumCapMg ? 'over' : (naSum >= naWarnAt ? 'warn' : 'ok'));
+
+            var satPct = satCapG > 0 ? Math.round((satSum / satCapG) * 100) : 0;
+            var sugPct = sugarDgaCapG > 0 ? Math.round((sugSum / sugarDgaCapG) * 100) : 0;
+            var naPct = sodiumCapMg > 0 ? Math.round((naSum / sodiumCapMg) * 100) : 0;
+
+            var satKcalPct = capCal > 0 ? ((satSum * 9.0) / capCal * 100.0).toFixed(1).replace(/\.0$/, '') : '0';
+            var satSubL = '', satSubCls = '';
+            if (satCnt === 0) {
+                satSubL = hasLoggedFoods ? 'No label data logged' : ('Max ' + g.satFatCapPctKcal + '% of daily kcal');
+            } else if (satSum > satCapG) {
+                satSubL = satKcalPct + '% of kcal · +' + fmtG(satSum - satCapG) + 'g over';
+                satSubCls = 'over';
+            } else {
+                satSubL = satKcalPct + '% of kcal · max ' + g.satFatCapPctKcal + '%';
+            }
+
+            var sugSubL = '', sugSubCls = '';
+            if (sugCnt === 0) {
+                sugSubL = hasLoggedFoods ? 'No label data logged' : ('5% ideal: ' + sugarIdealCapG + 'g · max 10%');
+            } else if (sugSum > sugarDgaCapG) {
+                sugSubL = 'Over 10% cap (+' + fmtG(sugSum - sugarDgaCapG) + 'g)';
+                sugSubCls = 'over';
+            } else if (sugSum > sugarIdealCapG) {
+                sugSubL = 'Above ' + sugarIdealCapG + 'g ideal (5%)';
+                sugSubCls = 'warn';
+            } else {
+                sugSubL = '5% ideal: ' + sugarIdealCapG + 'g · max 10%';
+            }
+
+            var naSubL = '', naSubCls = '';
+            if (naCnt === 0) {
+                naSubL = hasLoggedFoods ? 'No label data logged' : (info.isRenal ? 'Renal-mindful cap' : (info.isDashOrAha ? 'AHA/DASH ideal: 1,500mg' : 'DGA/FDA guideline'));
+            } else if (naSum > sodiumCapMg) {
+                naSubL = 'Over cap (+' + Math.round(naSum - sodiumCapMg).toLocaleString() + 'mg)';
+                naSubCls = 'over';
+            } else if (info.isDashOrAha && sodiumCapMg > 1500 && naSum >= 1500) {
+                naSubL = 'Above 1,500mg ideal';
+                naSubCls = 'warn';
+            } else if (info.isDashOrAha && sodiumCapMg > 1500) {
+                naSubL = 'AHA/DASH ideal: 1,500mg';
+            } else if (info.isRenal) {
+                naSubL = 'Renal-mindful cap';
+            } else {
+                naSubL = 'DGA/FDA guideline';
+            }
+
+            var sugTickPct = (sugarIdealCapG > 0 && sugarIdealCapG < sugarDgaCapG)
+                ? Math.max(8, Math.min(92, Math.round((sugarIdealCapG / sugarDgaCapG) * 100)))
+                : null;
+            var naTickPct = (info.isDashOrAha && sodiumCapMg > 1500)
+                ? Math.max(8, Math.min(92, Math.round((1500 / sodiumCapMg) * 100)))
+                : null;
+
+            var rows = [
+                {
+                    name: 'Saturated Fat',
+                    shortName: 'Sat',
+                    cnt: satCnt,
+                    cov: satCov,
+                    val: satSum,
+                    cap: satCapG,
+                    valTxt: fmtG(satSum),
+                    capTxt: satCapG + 'g',
+                    pct: satPct,
+                    st: satState,
+                    subL: satSubL,
+                    subCls: satSubCls,
+                    subR: covLabel(satCnt, satCov),
+                    tickPct: null
+                },
+                {
+                    name: 'Added Sugar',
+                    shortName: 'Sugar',
+                    cnt: sugCnt,
+                    cov: sugCov,
+                    val: sugSum,
+                    cap: sugarDgaCapG,
+                    valTxt: fmtG(sugSum),
+                    capTxt: sugarDgaCapG + 'g',
+                    pct: sugPct,
+                    st: sugState,
+                    subL: sugSubL,
+                    subCls: sugSubCls,
+                    subR: covLabel(sugCnt, sugCov),
+                    tickPct: sugTickPct
+                },
+                {
+                    name: 'Sodium',
+                    shortName: 'Sodium',
+                    cnt: naCnt,
+                    cov: naCov,
+                    val: naSum,
+                    cap: sodiumCapMg,
+                    valTxt: Math.round(naSum).toLocaleString(),
+                    capTxt: sodiumCapMg.toLocaleString() + 'mg',
+                    pct: naPct,
+                    st: naState,
+                    subL: naSubL,
+                    subCls: naSubCls,
+                    subR: covLabel(naCnt, naCov),
+                    tickPct: naTickPct
+                }
+            ];
+
+            var overCount = 0, warnCount = 0;
+            for (var r = 0; r < rows.length; r++) {
+                if (rows[r].st === 'over') overCount++;
+                else if (rows[r].st === 'warn') warnCount++;
+            }
+
+            var hintCls = 'v15-limits-hint';
+            var hintTxt = 'Stay under';
+            if (overCount > 0) {
+                hintCls += ' over';
+                hintTxt = overCount + ' over';
+            } else if (warnCount > 0) {
+                hintCls += ' warn';
+                hintTxt = warnCount === 1 ? '1 near cap' : (warnCount + ' near cap');
+            }
+
+            var collapsed = Boolean(typeof appData !== 'undefined' && appData && appData.v14Prefs && appData.v14Prefs.limitsCollapsed);
+
+            var bodyHtml = '';
+            if (collapsed) {
+                var chips = '';
+                for (var k = 0; k < rows.length; k++) {
+                    var rk = rows[k];
+                    var cCls = 'v15-limits-chip' + (rk.st !== 'ok' ? (' ' + rk.st) : '');
+                    var cVal = rk.cnt === 0 ? '&mdash;' : (rk.pct + '%');
+                    chips += '<div class="' + cCls + '"><span>' + rk.shortName + '</span><strong>' + cVal + '</strong></div>';
+                }
+                bodyHtml = '<div class="v15-limits-compact">' + chips + '</div>';
+            } else {
+                var rowsHtml = '';
+                for (var m = 0; m < rows.length; m++) {
+                    var rm = rows[m];
+                    var isPartial = rm.cnt > 0 && rm.cov < 80;
+                    var fillW = 0;
+                    if (rm.cnt > 0 && rm.cap > 0 && rm.val > 0) {
+                        fillW = Math.min(100, (rm.val / rm.cap) * 100);
+                        if (fillW < 2.2) fillW = 2.2;
+                    }
+                    var fillCls = 'v15-limit-fill' + (rm.st === 'warn' ? ' warn' : (rm.st === 'over' ? ' over' : '')) + (isPartial ? ' partial' : '');
+                    var valHtml = rm.cnt === 0
+                        ? '<span class="v15-limit-val empty">&mdash; <small>/ ' + rm.capTxt + '</small></span>'
+                        : '<span class="v15-limit-val">' + rm.valTxt + (isPartial ? '<span class="v15-limit-plus">+</span>' : '') + ' <small>/ ' + rm.capTxt + '</small></span>';
+                    var pctCls = 'v15-limit-pct' + (rm.st !== 'ok' ? (' ' + rm.st) : '');
+                    var pctTxt = rm.cnt === 0 ? '&mdash;' : (rm.pct + '%');
+                    var tickHtml = rm.tickPct !== null ? '<span class="v15-limit-tick" style="left:' + rm.tickPct + '%;" aria-hidden="true"></span>' : '';
+                    var subLCls = 'v15-limit-sub-left' + (rm.subCls ? (' ' + rm.subCls) : '');
+                    rowsHtml += '<div class="v15-limit-row">' +
+                        '<div class="v15-limit-top">' +
+                            '<span class="v15-limit-name">' + rm.name + '</span>' +
+                            '<div class="v15-limit-right">' +
+                                valHtml +
+                                '<span class="' + pctCls + '">' + pctTxt + '</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="v15-limit-track" role="progressbar" aria-label="' + rm.name + '" aria-valuemin="0" aria-valuemax="' + rm.cap + '" aria-valuenow="' + (rm.cnt === 0 ? 0 : Math.round(rm.val * 10) / 10) + '">' +
+                            '<div class="v15-limit-fill-clip"><div class="' + fillCls + '" style="width:' + fillW.toFixed(1) + '%;"></div></div>' +
+                            tickHtml +
+                        '</div>' +
+                        '<div class="v15-limit-sub">' +
+                            '<span class="' + subLCls + '">' + rm.subL + '</span>' +
+                            (rm.subR ? '<span class="v15-limit-sub-right">' + rm.subR + '</span>' : '') +
+                        '</div>' +
+                    '</div>';
+                }
+                var footerHtml = '';
+                if (missingItemCount > 0) {
+                    var itemWord = missingItemCount === 1 ? 'item lacks' : 'items lack';
+                    footerHtml = '<button type="button" class="v15-limits-footer" onclick="switchTab(\'log\')">' +
+                        '<span>' + missingItemCount + ' ' + itemWord + ' full label details</span>' +
+                        '<span class="v15-limits-footer-cta">Review Log &#8250;</span>' +
+                    '</button>';
+                }
+                bodyHtml = '<div class="v15-limits-rows">' + rowsHtml + '</div>' + footerHtml;
+            }
+
+            var popupHtml = '<div class="fg-info-popup">' +
+                '<button onclick="this.parentElement.style.display=\'\'; this.parentElement.classList.remove(\'open\'); event.stopPropagation();" style="position:absolute; top:8px; right:12px; background:none; border:none; font-size:22px; color:var(--text-muted); cursor:pointer;" aria-label="Close">&times;</button>' +
+                '<strong style="display:block; margin-bottom:8px; padding-right:18px;">Daily Limits (Stay Under)</strong>' +
+                '<p style="margin:0 0 8px;">Unlike Macros and Fiber (targets to reach), these three bars show upper daily ceilings tailored to your <strong>' + capCal.toLocaleString() + ' kcal</strong> goal and diet profile:</p>' +
+                '<p style="margin:0 0 6px;"><strong>Saturated Fat:</strong> &le;' + g.satFatCapPctKcal + '% of daily calories (' + satCapG + 'g). <em>Standard &le;10%; Mediterranean/MIND &le;8%; DASH/AHA &le;6%.</em></p>' +
+                '<p style="margin:0 0 6px;"><strong>Added Sugar:</strong> Full bar is the 10% DGA/%DV cap (' + sugarDgaCapG + 'g). The vertical tick marks the 5% WHO/AHA ideal (' + sugarIdealCapG + 'g). Natural sugars in whole fruit and plain dairy are not counted.</p>' +
+                '<p style="margin:0 0 8px;"><strong>Sodium:</strong> &le;' + sodiumCapMg.toLocaleString() + 'mg daily limit' + (info.isDashOrAha ? ' (tick marks 1,500mg AHA/DASH ideal).' : ' (2,300mg standard; 2,000mg renal-mindful; 1,500mg tick shown for DASH/AHA).') + '</p>' +
+                '<p style="margin:0; padding-top:8px; border-top:1px solid var(--border); font-size:12.5px; color:var(--text-muted);"><strong>Data coverage:</strong> Foods without label details are never treated as zero. Below 80% calorie coverage, a <strong>+</strong> and <em>% kcal tracked</em> appear so totals aren&rsquo;t understated.</p>' +
+            '</div>';
+
+            return '<div class="v15-limits-card' + (collapsed ? ' collapsed' : '') + '" id="v15DailyLimitsCard">' +
+                '<div class="v15-limits-head" onclick="v15ToggleDailyLimits()" role="button" tabindex="0" aria-expanded="' + (collapsed ? 'false' : 'true') + '" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();v15ToggleDailyLimits();}">' +
+                    '<div class="v15-limits-title-wrap">' +
+                        '<span class="v15-limits-title">Daily Limits</span>' +
+                        '<div class="fg-info-wrap" onclick="event.stopPropagation();">' +
+                            '<button type="button" class="fg-info-btn" style="width:18px; height:18px; font-size:10px;" onclick="showFoodGroupInfo(this); event.stopPropagation();" aria-label="Daily limits info">i</button>' +
+                            popupHtml +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="v15-limits-head-right">' +
+                        '<span class="' + hintCls + '">' + hintTxt + '</span>' +
+                        '<svg class="v15-limits-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>' +
+                    '</div>' +
+                '</div>' +
+                bodyHtml +
+            '</div>';
+        }
+
         // ==================== GLOBAL VARIABLES & INITIALIZATION ====================
         let API_KEY = 'fWgRdnx6ddvUpeb5yRLc2LvrIz0fYE2zvyJaKtu7';  // Can be overridden by user's personal USDA API key
         let currentSearchResults = [];
@@ -10858,6 +11476,7 @@ var EMP2 = (function () {
                 if (!appData.v14Prefs.dietProfile) appData.v14Prefs.dietProfile = 'standard';
                 if (!appData.v14Prefs.ifProtocol) appData.v14Prefs.ifProtocol = '16:8';
                 if (appData.v14Prefs.dairyFree === undefined) appData.v14Prefs.dairyFree = false;
+                if (appData.v14Prefs.limitsCollapsed === undefined) appData.v14Prefs.limitsCollapsed = false;
             }
             if (appData.lastCalibratedWeight === undefined && appData.weight > 0) {
                 appData.lastCalibratedWeight = appData.weight;
@@ -16243,7 +16862,7 @@ var EMP2 = (function () {
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v15.1',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v15.2',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -21702,9 +22321,10 @@ var EMP2 = (function () {
                                 '<span>Dietary Fiber</span>' +
                                 '<span class="v14-fiber-sub">' + fibCurr.toFixed(1) + ' / ' + fibGoal + 'g (14g / 1,000 kcal)</span>' +
                             '</div>' +
-                            '<div class="thin-bar"><div class="thin-bar-fill" style="width:' + fibPct.toFixed(1) + '%; background:#10b981;"></div></div>' +
+                            '<div class="thin-bar"><div class="thin-bar-fill" style="width:' + fibPct.toFixed(1) + '%; background:var(--success);"></div></div>' +
                         '</div>';
                     })() +
+                    v15RenderDailyLimitsCard(state.log, calGoal) +
                     vmCardHtml +
                     (typeof renderAiEvaluatorTodayCard === 'function' ? renderAiEvaluatorTodayCard() : '');
             }
@@ -26101,7 +26721,7 @@ var EMP2 = (function () {
                 if (proG > 0) lines.push('  * Daily Protein Target: ' + proG + 'g');
                 lines.push('  * Macro Split: P ' + (t.Protein || 30) + '% / C ' + (t.Carbs || 40) + '% / F ' + (t.Fat || 30) + '%');
                 lines.push('  * Daily Food Group Targets (servings): Fruit ' + (t.Fruit || 2) + ', Vegetable ' + (t.Vegetable || 5) + ', Proteins ' + (t.Proteins || 5) + ' (~25g P/svg), Dairy ' + (t.Dairy || 3) + ', Grain ' + (t.Grain || 2) + ' (~22g C/svg), HealthyFats ' + (t.HealthyFats !== undefined ? t.HealthyFats : 3) + ' (~14g unsat fat/svg), Water ' + (t.Water || 8) + ' cups');
-                if (empG > 0) lines.push('  * Daily EMP 2.0 Points Goal: ' + empG + ' pts (Balanced EMP 2.0: 0.020*Cal + 0.100*SatFat + 0.080*AddedSugar - 0.050*Protein - 0.100*Fiber - 0.025*UnsatFat)');
+                if (empG > 0) lines.push('  * Daily EMP 2.0 Points Goal: ' + empG + ' pts (Balanced EMP 2.0: 0.020*Cal + 0.100*SatFat + 0.080*AddedSugar - 0.050*Protein - min(0.100*Fiber, 0.010*Cal) - 0.025*UnsatFat)');
             }
             if ((mp.dietaryPlans || []).indexOf('intermittent_fasting') !== -1) {
                 var ifPKey = (appData.v14Prefs && appData.v14Prefs.ifProtocol) || '16:8';
@@ -29236,6 +29856,7 @@ var EMP2 = (function () {
             if (!appData.v14Prefs.exerciseSyncMode) appData.v14Prefs.exerciseSyncMode = 'sync_both';
             if (!appData.v14Prefs.dietProfile) appData.v14Prefs.dietProfile = 'standard';
             if (!appData.v14Prefs.ifProtocol) appData.v14Prefs.ifProtocol = '16:8';
+            if (appData.v14Prefs.limitsCollapsed === undefined) appData.v14Prefs.limitsCollapsed = false;
         }
 
         function v14RefreshProfileControls() {
