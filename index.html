@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v15.2</title>
+    <title>EatMyPyramid v15.4</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "15.2";
+        const APP_VERSION = "15.4";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -4903,6 +4903,337 @@
             border-top: 1px solid var(--border);
             background: var(--surface-elevated);
         }
+
+        /* ==================== v15.4 EMP WHOLE FOODS, PLANNER GROUNDING & SMART TOOLS ==================== */
+        .v154-wf-tag {
+            display: inline-flex;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            color: #047857;
+            margin-left: 5px;
+            vertical-align: middle;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] .v154-wf-tag {
+            background: rgba(16, 185, 129, 0.22);
+            color: #34d399;
+        }
+        .v154-wf-folder-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            background: var(--surface);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            cursor: pointer;
+            text-align: left;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+        .v154-wf-folder-card:active {
+            transform: scale(0.99);
+            background: rgba(16, 185, 129, 0.06);
+        }
+        .v154-wf-folder-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.14);
+            color: #059669;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] .v154-wf-folder-icon {
+            background: rgba(16, 185, 129, 0.22);
+            color: #34d399;
+        }
+        .v154-wf-folder-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+        .v154-wf-folder-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+        .v154-wf-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .v154-wf-status-line {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin: 0 2px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .v154-wf-filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: nowrap;
+        }
+        .v154-wf-filter-bar select {
+            flex: 1 1 50%;
+            min-width: 0;
+            height: 38px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 0 8px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-primary);
+        }
+        .v154-prep-seg {
+            display: inline-flex;
+            background: var(--surface-alt, rgba(148, 163, 184, 0.14));
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 2px;
+            flex: 0 0 auto;
+        }
+        .v154-prep-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 9px;
+            border-radius: 8px;
+            cursor: pointer;
+            min-height: 32px;
+            box-shadow: none !important;
+        }
+        .v154-prep-btn.active {
+            background: var(--surface);
+            color: var(--text-primary);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+        }
+        .v154-dens-pill {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            margin-left: 4px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .v154-dens-nd { background: rgba(16, 185, 129, 0.14); color: #047857; }
+        .v154-dens-bal { background: rgba(79, 70, 229, 0.12); color: var(--accent-text, #4338ca); }
+        .v154-dens-occ { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+        [data-theme="dark"] .v154-dens-nd { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+        [data-theme="dark"] .v154-dens-bal { background: rgba(99, 102, 241, 0.24); color: #a5b4fc; }
+        [data-theme="dark"] .v154-dens-occ { background: rgba(245, 158, 11, 0.24); color: #fbbf24; }
+        .v154-wf-empty-card {
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            padding: 20px 16px;
+            text-align: center;
+        }
+        .v154-wf-nut-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .v154-wf-nut-cell {
+            background: var(--bg-app);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+        .v154-wf-nut-val {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+        .v154-wf-nut-lbl {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+        .v154-verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #047857;
+            white-space: nowrap;
+        }
+        [data-theme="dark"] .v154-verified-badge {
+            background: rgba(16, 185, 129, 0.24);
+            color: #34d399;
+        }
+        .v154-est-badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(100, 116, 139, 0.14);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .v154-aisle-hdr {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            padding: 10px 4px 4px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 4px;
+        }
+        .v154-aisle-hdr:first-of-type { padding-top: 2px; }
+        .v154-gap-btn-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 16px;
+            padding: 11px 14px;
+            margin-bottom: 12px;
+            box-shadow: var(--card-shadow);
+            cursor: pointer;
+            text-align: left;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .v154-gap-btn-card:active { transform: scale(0.99); }
+        .v154-budget-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .v154-budget-chip {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--bg-app);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+        .v154-delta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        .v154-delta-pill {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            color: #047857;
+            font-variant-numeric: tabular-nums;
+        }
+        [data-theme="dark"] .v154-delta-pill {
+            background: rgba(16, 185, 129, 0.22);
+            color: #34d399;
+        }
+        .v154-delta-pill.neutral {
+            background: rgba(100, 116, 139, 0.14);
+            color: var(--text-secondary);
+        }
+        .v154-mp-src-banner {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.26);
+            border-radius: 12px;
+            padding: 9px 11px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .v154-mp-src-banner.warn {
+            background: var(--warning-soft);
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #92400e;
+        }
+        [data-theme="dark"] .v154-mp-src-banner.warn {
+            color: #fcd34d;
+        }
+        .v154-db-wf-row {
+            background: #ecfdf5;
+        }
+        [data-theme="dark"] .v154-db-wf-row {
+            background: rgba(16, 185, 129, 0.14) !important;
+            border-color: rgba(16, 185, 129, 0.38) !important;
+        }
+        [data-theme="dark"] .v154-db-wf-title { color: #6ee7b7 !important; }
+        [data-theme="dark"] .v154-db-wf-sub { color: #34d399 !important; }
+        .v154-swap-cta {
+            border-color: rgba(16, 185, 129, 0.45) !important;
+            color: #047857 !important;
+        }
+        [data-theme="dark"] .v154-swap-cta {
+            color: #34d399 !important;
+        }
+        .v154-sheet-modal > div {
+            background: var(--surface-elevated, var(--surface, #ffffff));
+            color: var(--text-primary);
+            border-radius: 20px;
+            padding: 18px;
+            width: 94%;
+            max-width: 520px;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.22);
+        }
+        .v154-swap-item {
+            background: var(--bg-app);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 11px 12px;
+            margin-bottom: 9px;
+        }
+
     </style>
 </head>
 
@@ -4932,7 +5263,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v15.2</span>
+                <span class="v10-splash-pill">v15.4</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -5297,7 +5628,8 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v15.2)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 4px;">(EatMyPyramid v15.4)</div>
+                <div style="text-align:center; font-size:10.5px; color:var(--text-muted); padding:0 0 12px; opacity:0.85;">Whole Foods reference data: USDA FoodData Central (CC0)</div>
             </div>
         </div>
 
@@ -5440,6 +5772,15 @@
                                         </div>
                                     </button>
                                     <div id="mpSecBody_foods" class="mp-sec-body">
+                                        <div style="margin-bottom:8px;">
+                                            <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:5px;">Food Source</div>
+                                            <div class="segmented" id="mpFoodSourceSeg">
+                                                <button type="button" class="seg-btn active" data-fsrc="fridge" onclick="mpSetFoodSource('fridge')">My Fridge</button>
+                                                <button type="button" class="seg-btn" data-fsrc="whole" onclick="mpSetFoodSource('whole')">Whole Foods</button>
+                                                <button type="button" class="seg-btn" data-fsrc="mix" onclick="mpSetFoodSource('mix')">Mix</button>
+                                            </div>
+                                            <div id="mpWholeFoodsSrcBanner" class="v154-mp-src-banner" style="display:none;"></div>
+                                        </div>
                                         <p class="mp-card-sub">Snap fridge/pantry photos, enter a comma-separated list, or combine both.</p>
 
                                         <input type="file" id="mpFoodCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="mpHandleFoodPhotos(event)">
@@ -5609,6 +5950,19 @@
                                                 <button type="button" onclick="mpAdjustServings(-1)" aria-label="Decrease servings">&minus;</button>
                                                 <span id="mpServingsValue">1</span>
                                                 <button type="button" onclick="mpAdjustServings(1)" aria-label="Increase servings">+</button>
+                                            </div>
+                                        </div>
+
+                                        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+                                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+                                                <span style="font-size:12.5px; font-weight:700; color:var(--text-secondary);">Whole-Food Target %</span>
+                                                <span style="font-size:11px; color:var(--text-muted);">100% Pure excludes breads &amp; butter</span>
+                                            </div>
+                                            <div class="segmented" id="mpWholeFoodPctSeg">
+                                                <button type="button" class="seg-btn active" data-wfpct="any" onclick="mpSetWholeFoodPct('any')">Any</button>
+                                                <button type="button" class="seg-btn" data-wfpct="50" onclick="mpSetWholeFoodPct('50')">50%</button>
+                                                <button type="button" class="seg-btn" data-wfpct="80" onclick="mpSetWholeFoodPct('80')">80%</button>
+                                                <button type="button" class="seg-btn" data-wfpct="100" onclick="mpSetWholeFoodPct('100')">100% Pure</button>
                                             </div>
                                         </div>
 
@@ -5878,6 +6232,7 @@
                             <span style="font-size:12px; color:var(--text-muted); font-weight:600;" id="v10GroupModeHint">Tap &minus;&frac12; / +&frac12; to adjust</span>
                         </div>
                         <div class="ios-card tight" id="groupBarometersContainer"></div>
+                        <div id="wfFoodGroupsGapSlot" style="margin-top:10px;"></div>
                     </div>
                 </div>
 
@@ -6006,34 +6361,101 @@
             <div id="library-content">
                 <!-- Sub-View 1: My Foods -->
                 <div id="lib-foods-panel">
-                    <div class="search-bar-wrap" style="margin-bottom:10px;">
-                        <div class="search-input-box">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <input type="text" id="myFoodsSearchInput" placeholder="Search My Foods..." oninput="renderMyFoodsList()">
+                    <div id="lib-myfoods-main">
+                        <div class="search-bar-wrap" style="margin-bottom:10px;">
+                            <div class="search-input-box">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="myFoodsSearchInput" placeholder="Search My Foods..." oninput="renderMyFoodsList()">
+                            </div>
+                            <select id="myFoodsFilterSelect" onchange="renderMyFoodsList()" style="width:auto; min-width:86px; height:46px; padding:0 10px; font-size:14px; font-weight:600;">
+                                <option value="All">A–Z</option>
+                                <option value="A-E">A–E</option>
+                                <option value="F-J">F–J</option>
+                                <option value="K-O">K–O</option>
+                                <option value="P-T">P–T</option>
+                                <option value="U-Z">U–Z</option>
+                            </select>
                         </div>
-                        <select id="myFoodsFilterSelect" onchange="renderMyFoodsList()" style="width:auto; min-width:86px; height:46px; padding:0 10px; font-size:14px; font-weight:600;">
-                            <option value="All">A–Z</option>
-                            <option value="A-E">A–E</option>
-                            <option value="F-J">F–J</option>
-                            <option value="K-O">K–O</option>
-                            <option value="P-T">P–T</option>
-                            <option value="U-Z">U–Z</option>
-                        </select>
+
+                        <div id="wfPinnedFolderSlot"></div>
+
+                        <div class="chip-row" id="v10LibCatChips">
+                            <button type="button" class="chip active" onclick="setV10LibCat('All', this)">All</button>
+                            <button type="button" class="chip" onclick="setV10LibCat('Proteins', this)">Proteins</button>
+                            <button type="button" class="chip" onclick="setV10LibCat('Fruit', this)">Fruit</button>
+                            <button type="button" class="chip" onclick="setV10LibCat('Vegetable', this)">Vegetable</button>
+                            <button type="button" class="chip" onclick="setV10LibCat('Dairy', this)">Dairy</button>
+                            <button type="button" class="chip" onclick="setV10LibCat('Grain', this)">Grain</button>
+                            <button type="button" class="chip" onclick="setV10LibCat('HealthyFats', this)">Healthy Fats</button>
+                            <button type="button" class="chip" onclick="setV10LibCat('Meals', this)">Meals</button>
+                            <button type="button" class="chip" onclick="setV10LibCat('Recipe', this)">Recipes</button>
+                        </div>
+
+                        <div class="ios-card tight" id="myFoodsListContainer"></div>
                     </div>
 
-                    <div class="chip-row" id="v10LibCatChips">
-                        <button type="button" class="chip active" onclick="setV10LibCat('All', this)">All</button>
-                        <button type="button" class="chip" onclick="setV10LibCat('Proteins', this)">Proteins</button>
-                        <button type="button" class="chip" onclick="setV10LibCat('Fruit', this)">Fruit</button>
-                        <button type="button" class="chip" onclick="setV10LibCat('Vegetable', this)">Vegetable</button>
-                        <button type="button" class="chip" onclick="setV10LibCat('Dairy', this)">Dairy</button>
-                        <button type="button" class="chip" onclick="setV10LibCat('Grain', this)">Grain</button>
-                        <button type="button" class="chip" onclick="setV10LibCat('HealthyFats', this)">Healthy Fats</button>
-                        <button type="button" class="chip" onclick="setV10LibCat('Meals', this)">Meals</button>
-                        <button type="button" class="chip" onclick="setV10LibCat('Recipe', this)">Recipes</button>
+                    <div id="lib-wf-panel" style="display:none;">
+                        <div class="v154-wf-toolbar">
+                            <button type="button" class="icon-pill-btn neutral" onclick="wfCloseFolder()">&lsaquo; My Foods</button>
+                            <strong style="font-size:15px; color:var(--text-primary); flex:1; text-align:center;">EMP Whole Foods</strong>
+                            <button type="button" class="icon-pill-btn" onclick="wfOpenMoreMenu()" aria-label="Pack options">&hellip;</button>
+                        </div>
+                        <div class="v154-wf-status-line">
+                            <span id="wfFolderStatusLine">Loading...</span>
+                            <span id="wfFolderMatchCount" style="font-variant-numeric:tabular-nums;"></span>
+                        </div>
+                        <div class="search-bar-wrap" style="margin-bottom:8px;">
+                            <div class="search-input-box">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="wfSearchInput" placeholder="Search Whole Foods..." oninput="wfUiState.visibleLimit=80; wfRenderFolder();">
+                            </div>
+                            <select id="wfSortSelect" onchange="wfRenderFolder()" style="width:auto; min-width:108px; height:46px; padding:0 8px; font-size:13px; font-weight:600;">
+                                <option value="az">A–Z</option>
+                                <option value="emp_asc">Lowest EMP</option>
+                                <option value="pro_desc">Highest Protein</option>
+                                <option value="fib_desc">Highest Fiber</option>
+                                <option value="dense">Nutrient Dense</option>
+                            </select>
+                        </div>
+                        <div class="chip-row" id="wfGroupChips" style="margin-bottom:8px;">
+                            <button type="button" class="chip active" data-wfg="All" onclick="wfSetGroupFilter('All')">All</button>
+                            <button type="button" class="chip" data-wfg="Fruit" onclick="wfSetGroupFilter('Fruit')">Fruit</button>
+                            <button type="button" class="chip" data-wfg="Vegetable" onclick="wfSetGroupFilter('Vegetable')">Vegetable</button>
+                            <button type="button" class="chip" data-wfg="Proteins" onclick="wfSetGroupFilter('Proteins')">Proteins</button>
+                            <button type="button" class="chip" data-wfg="Dairy" onclick="wfSetGroupFilter('Dairy')">Dairy</button>
+                            <button type="button" class="chip" data-wfg="Grain" onclick="wfSetGroupFilter('Grain')">Grain</button>
+                            <button type="button" class="chip" data-wfg="HealthyFats" onclick="wfSetGroupFilter('HealthyFats')">Healthy Fats</button>
+                            <button type="button" class="chip" data-wfg="Other" onclick="wfSetGroupFilter('Other')">Staples</button>
+                        </div>
+                        <div class="v154-wf-filter-bar">
+                            <select id="wfDietSelect" onchange="wfUiState.visibleLimit=80; wfRenderFolder();" aria-label="Diet filter">
+                                <option value="all">All Diets &amp; Tags</option>
+                                <option value="mediterranean">Mediterranean</option>
+                                <option value="dash">DASH (Heart / BP)</option>
+                                <option value="mind">MIND (Brain Health)</option>
+                                <option value="high_protein">High Protein</option>
+                                <option value="low_carb">Low Carb</option>
+                                <option value="high_fiber">High Fiber</option>
+                                <option value="low_sodium">Low Sodium</option>
+                                <option value="vegetarian">Vegetarian</option>
+                                <option value="vegan">Vegan / Plant-Based</option>
+                                <option value="pescatarian">Pescatarian</option>
+                                <option value="gluten_free">Gluten-Free</option>
+                                <option value="dairy_free">Dairy-Free</option>
+                                <option value="nut_free">Nut-Free</option>
+                                <option value="soy_free">Soy-Free</option>
+                                <option value="egg_free">Egg-Free</option>
+                                <option value="low_fodmap">Low-FODMAP</option>
+                            </select>
+                            <div class="v154-prep-seg" id="wfPrepSeg">
+                                <button type="button" class="v154-prep-btn active" data-prep="all" onclick="wfSetPrepFilter('all')">All</button>
+                                <button type="button" class="v154-prep-btn" data-prep="raw" onclick="wfSetPrepFilter('raw')">Raw</button>
+                                <button type="button" class="v154-prep-btn" data-prep="cooked" onclick="wfSetPrepFilter('cooked')">Cooked</button>
+                            </div>
+                        </div>
+                        <div class="ios-card tight" id="wfFolderList"></div>
                     </div>
 
-                    <div class="ios-card tight" id="myFoodsListContainer"></div>
                     <input type="file" id="importMyFoodsInputModal" accept=".json" style="display:none;" onchange="importMyFoodsData(event)">
                 </div>
 
@@ -6224,6 +6646,7 @@
                 <button type="button" class="icon-circle-btn" onclick="document.getElementById('v10LibraryMoreModal').style.display='none'">&times;</button>
             </div>
             <div style="display:flex; flex-direction:column; gap:10px;">
+                <button type="button" class="v10-btn secondary full" onclick="document.getElementById('v10LibraryMoreModal').style.display='none'; wfOpenMoreMenu();">EMP Whole Foods Pack Options</button>
                 <button type="button" class="v10-btn secondary full" onclick="document.getElementById('v10LibraryMoreModal').style.display='none'; v14BatchEnrichBarcodeMyFoods();">Enrich Saved Barcode Items (EMP 2.0)</button>
                 <button type="button" class="v10-btn secondary full" onclick="document.getElementById('v10LibraryMoreModal').style.display='none'; document.getElementById('importMyFoodsInput').click();">Import Foods / Restaurant Menu (.json)</button>
                 <button type="button" class="v10-btn secondary full" onclick="document.getElementById('v10LibraryMoreModal').style.display='none'; showExportMyFoodsModal();">Export My Foods</button>
@@ -6264,6 +6687,9 @@
                     food manufacturer, or medical organization.</p>
                 <p><strong>Data Privacy:</strong> All your personal data, logs, and profile settings are stored locally
                     on your device. We do not transmit, collect, or sell your personal information.</p>
+                <p><strong>Nutrition Data Attribution:</strong> The optional offline EMP Whole Foods catalog is derived
+                    from U.S. Department of Agriculture (USDA), Agricultural Research Service, FoodData Central
+                    (Foundation Foods &amp; SR Legacy, public domain CC0 1.0).</p>
             </div>
 
             <div style="margin-top:20px; text-align:right;">
@@ -6273,6 +6699,81 @@
             </div>
         </div>
     </div>
+
+
+    <!-- ==================== v15.4 EMP WHOLE FOODS DETAIL MODAL ==================== -->
+    <div id="wfDetailModal" class="v10-modal v154-sheet-modal" onclick="if(event.target===this) wfCloseDetailModal();"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.52); backdrop-filter:blur(4px); z-index:10060; align-items:center; justify-content:center; padding:12px;">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px; flex-shrink:0;">
+                <div style="min-width:0;">
+                    <h3 id="wfDetailTitle" style="margin:0; font-size:17px; line-height:1.25;">Food</h3>
+                    <div id="wfDetailSub" style="font-size:12px; color:var(--text-muted); margin-top:3px;"></div>
+                </div>
+                <button type="button" class="icon-circle-btn" onclick="wfCloseDetailModal()" aria-label="Close">&times;</button>
+            </div>
+            <div id="wfDetailBody" class="v14-sheet-body" style="padding:4px 0;"></div>
+            <div id="wfDetailActions" class="v14-sheet-footer" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+    </div>
+
+    <!-- ==================== v15.4 EMP WHOLE FOODS OPTIONS SHEET ==================== -->
+    <div id="wfMoreModal" class="v10-modal v154-sheet-modal" onclick="if(event.target===this) wfCloseMoreMenu();"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.52); backdrop-filter:blur(4px); z-index:10065; align-items:center; justify-content:center; padding:12px;">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; font-size:17px;">EMP Whole Foods Pack</h3>
+                <button type="button" class="icon-circle-btn" onclick="wfCloseMoreMenu()" aria-label="Close">&times;</button>
+            </div>
+            <div id="wfMoreStatus" style="font-size:12.5px; color:var(--text-secondary); background:var(--bg-app); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px; line-height:1.4;"></div>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+                <button type="button" class="v10-btn full" onclick="wfCloseMoreMenu(); wfCheckServerUpdate(true);">Check for Update / Reload from Server</button>
+                <button type="button" class="v10-btn secondary full" onclick="wfCloseMoreMenu(); document.getElementById('wfPackFileInput').click();">Load Pack from Files (.json)</button>
+                <button type="button" class="v10-btn secondary full" onclick="wfCloseMoreMenu(); wfExportPackJson();">Export Cached Pack (.json)</button>
+                <button type="button" id="wfRestoreHiddenBtn" class="v10-btn secondary full" onclick="wfCloseMoreMenu(); wfRestoreHidden();">Restore Hidden Items</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== v15.4 GAP FILLER MODAL ("WHAT FITS TODAY?") ==================== -->
+    <div id="wfGapFillerModal" class="v10-modal v154-sheet-modal" onclick="if(event.target===this) wfCloseGapFillerModal();"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.52); backdrop-filter:blur(4px); z-index:10060; align-items:center; justify-content:center; padding:12px;">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px; flex-shrink:0;">
+                <div>
+                    <h3 style="margin:0; font-size:17px;">What Fits Today?</h3>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Offline whole-food picks matched to your remaining budget &amp; diet</div>
+                </div>
+                <button type="button" class="icon-circle-btn" onclick="wfCloseGapFillerModal()" aria-label="Close">&times;</button>
+            </div>
+            <div id="wfGapBudgetChips" class="v154-budget-chips" style="flex-shrink:0;"></div>
+            <div class="chip-row" id="wfGapFilterChips" style="margin-bottom:8px; flex-shrink:0;">
+                <button type="button" class="chip active" data-gf="any" onclick="wfSetGapFilter('any')">Best Match</button>
+                <button type="button" class="chip" data-gf="protein" onclick="wfSetGapFilter('protein')">High Protein</button>
+                <button type="button" class="chip" data-gf="produce" onclick="wfSetGapFilter('produce')">Veggie / Fruit</button>
+                <button type="button" class="chip" data-gf="fiber" onclick="wfSetGapFilter('fiber')">High Fiber</button>
+                <button type="button" class="chip" data-gf="snack" onclick="wfSetGapFilter('snack')">Light Snack</button>
+            </div>
+            <div id="wfGapFillerList" class="v14-sheet-body"></div>
+        </div>
+    </div>
+
+    <!-- ==================== v15.4 SMART WHOLE-FOOD SWAPS MODAL ==================== -->
+    <div id="wfSwapModal" class="v10-modal v154-sheet-modal" onclick="if(event.target===this) wfCloseSwapModal();"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.52); backdrop-filter:blur(4px); z-index:10065; align-items:center; justify-content:center; padding:12px;">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px; flex-shrink:0;">
+                <div style="min-width:0;">
+                    <h3 style="margin:0; font-size:17px;">Smart Whole-Food Swaps</h3>
+                    <div id="wfSwapSubtitle" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></div>
+                </div>
+                <button type="button" class="icon-circle-btn" onclick="wfCloseSwapModal()" aria-label="Close">&times;</button>
+            </div>
+            <div id="wfSwapOrigSummary" style="font-size:12px; background:var(--bg-app); border:1px solid var(--border); border-radius:12px; padding:9px 11px; margin-bottom:10px; flex-shrink:0; line-height:1.4;"></div>
+            <div id="wfSwapList" class="v14-sheet-body"></div>
+        </div>
+    </div>
+    <input type="file" id="wfPackFileInput" accept=".json,application/json" style="display:none;" onchange="wfLoadFromFile(event)">
 
     <div id="customFoodModal" class="v10-modal"
         style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(5px); z-index:10000; align-items:center; justify-content:center;">
@@ -6801,6 +7302,18 @@
             </div>
 
             <div id="dbPriorityList" style="display:flex; flex-direction:column; gap:10px;">
+                <div class="db-sortable-item v154-db-wf-row" data-id="EMP Whole Foods" style="display:flex; align-items:center; gap:10px; font-weight:bold; padding:10px; background:#ecfdf5; border-radius:8px; border:1px solid #a7f3d0;">
+                    <div style="display:flex; flex-direction:column; gap:2px;">
+                        <button type="button" onclick="moveDbUp(this)" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; cursor:pointer; padding:2px 8px; font-size:1em; font-weight:bold; color:#475569;" title="Move Up">&uarr;</button>
+                        <button type="button" onclick="moveDbDown(this)" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; cursor:pointer; padding:2px 8px; font-size:1em; font-weight:bold; color:#475569;" title="Move Down">&darr;</button>
+                    </div>
+                    <input type="checkbox" id="dbWholeFoodsToggle" style="width:20px; height:20px;" checked>
+                    <div style="flex:1; min-width:0;">
+                        <div class="v154-db-wf-title" style="color:#065f46;">EMP Whole Foods (Offline)</div>
+                        <div class="v154-db-wf-sub" id="dbWholeFoodsStatusSub" style="font-size:0.78em; font-weight:normal; color:#047857; margin-top:1px;">USDA catalog · IndexedDB (0 KB localStorage)</div>
+                    </div>
+                </div>
+
                 <div class="db-sortable-item" data-id="USDA Branded" style="display:flex; align-items:center; gap:10px; font-weight:bold; padding:10px; background:white; border-radius:8px; border:1px solid #e2e8f0; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="display:flex; flex-direction:column; gap:2px;">
                         <button type="button" onclick="moveDbUp(this)" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; cursor:pointer; padding:2px 8px; font-size:1em; font-weight:bold; color:#475569;" title="Move Up">&uarr;</button>
@@ -8358,7 +8871,7 @@
 
 
         // ==================== v14.0 EMBEDDED EMP 2.0 CALIBRATION & MAPPER ENGINE ====================
-/* ==================== EATMYPYRAMID v15.2 EMP 2.0 CALIBRATION & NUTRITION ENGINE ====================
+/* ==================== EATMYPYRAMID v15.4 EMP 2.0 CALIBRATION & NUTRITION ENGINE ====================
  * Pure, DOM-free ES5 module (compatible with iOS WebKit, Esprima AST, Node, and JScript).
  * Single source of truth for:
  *   1. Balanced EMP 2.0 & Classic EMP 1.0 food point scoring (null-safe Tier 2 fallback)
@@ -9784,7 +10297,7 @@ var EMP2 = (function () {
         var sugSum = 0, sugCalCov = 0, sugDays = 0;
         var naSum = 0, naCalCov = 0, naDays = 0;
         var kSum = 0, kCalCov = 0, kDays = 0;
-        var nova4Cal = 0, novaCalCov = 0;
+        var nova1Cal = 0, nova4Cal = 0, novaCalCov = 0;
         var v1Days = 0, v2Days = 0;
         var drivers = { sodium: {}, satFat: {}, addedSugar: {} };
 
@@ -9859,6 +10372,7 @@ var EMP2 = (function () {
                     }
                     if (it.novaGroup >= 1 && it.novaGroup <= 4) {
                         novaCalCov += ic;
+                        if (it.novaGroup === 1) nova1Cal += ic;
                         if (it.novaGroup === 4) nova4Cal += ic;
                     }
                 }
@@ -9892,6 +10406,7 @@ var EMP2 = (function () {
                     if (dCal > 0 && (t2.kCalCov / dCal) >= 0.60) kDays++;
                 }
                 if (t2.novaCalCov > 0) {
+                    nova1Cal += toNonNegNum(t2.nova1Cal);
                     nova4Cal += toNonNegNum(t2.nova4Cal);
                     novaCalCov += toNonNegNum(t2.novaCalCov);
                 }
@@ -9916,6 +10431,7 @@ var EMP2 = (function () {
         var avgSodiumMg = naDays > 0 ? Math.round(naSum / naDays) : null;
         var avgPotassiumMg = kDays > 0 ? Math.round(kSum / kDays) : null;
         var kNaRatio = (naSum > 0 && kSum > 0 && naCalCov > 0 && kCalCov > 0) ? round2(kSum / naSum) : null;
+        var nova1Pct = novaCalCov > 0 ? Math.round((nova1Cal / novaCalCov) * 100) : null;
         var nova4Pct = novaCalCov > 0 ? Math.round((nova4Cal / novaCalCov) * 100) : null;
 
         return {
@@ -9941,6 +10457,7 @@ var EMP2 = (function () {
                 avgSodiumMg: avgSodiumMg,
                 avgPotassiumMg: avgPotassiumMg,
                 kNaRatio: kNaRatio,
+                wholeFoodCaloriePct: nova1Pct,
                 nova4CaloriePct: nova4Pct
             },
             topDrivers: {
@@ -10848,7 +11365,7 @@ var EMP2 = (function () {
             let addSugSum = 0, sugCalCov = 0;
             let naSum = 0, naCalCov = 0;
             let kSum = 0, kCalCov = 0;
-            let nova4Cal = 0, novaCalCov = 0;
+            let nova1Cal = 0, nova4Cal = 0, novaCalCov = 0;
             let v2ItemCount = 0;
             log.forEach(it => {
                 if (!it) return;
@@ -10875,6 +11392,7 @@ var EMP2 = (function () {
                 }
                 if (it.novaGroup >= 1 && it.novaGroup <= 4) {
                     novaCalCov += ic;
+                    if (it.novaGroup === 1) nova1Cal += ic;
                     if (it.novaGroup === 4) nova4Cal += ic;
                 }
             });
@@ -10924,6 +11442,7 @@ var EMP2 = (function () {
                     naCalCov: Math.round(naCalCov),
                     potassiumMg: Math.round(kSum),
                     kCalCov: Math.round(kCalCov),
+                    nova1Cal: Math.round(nova1Cal),
                     nova4Cal: Math.round(nova4Cal),
                     novaCalCov: Math.round(novaCalCov)
                 };
@@ -12044,10 +12563,13 @@ var EMP2 = (function () {
             const safeLocal = Array.isArray(localMatches) ? localMatches.slice() : [];
             const safeApi = Array.isArray(apiResults) ? apiResults.slice() : [];
 
-            const nonRestLocal = safeLocal.filter(function (f) { return !isRestaurantMyFood(f); });
+            const personalLocal = safeLocal.filter(function (f) { return !isRestaurantMyFood(f) && f.source !== 'EMP Whole Foods'; });
+            const wfLocal = safeLocal.filter(function (f) { return !isRestaurantMyFood(f) && f.source === 'EMP Whole Foods'; });
             const restLocal = safeLocal.filter(function (f) { return isRestaurantMyFood(f); });
 
-            nonRestLocal.sort(function (a, b) { return compareMyFoodMatches(a, b, query, false); });
+            personalLocal.sort(function (a, b) { return compareMyFoodMatches(a, b, query, false); });
+            wfLocal.sort(function (a, b) { return compareMyFoodMatches(a, b, query, false); });
+            const nonRestLocal = personalLocal.concat(wfLocal);
             restLocal.sort(function (a, b) { return compareMyFoodMatches(a, b, query, true); });
 
             if (prioRest) {
@@ -12067,8 +12589,8 @@ var EMP2 = (function () {
             const prioRest = isSearchRestaurantPriorityEnabled();
             searchWaterfallSlots.forEach(function (slot, idx) {
                 if (!slot || slot.logged || !Array.isArray(slot.results) || slot.results.length === 0) return;
-                const localPart = slot.results.filter(function (r) { return r && r.source === 'My Foods'; });
-                const apiPart = slot.results.filter(function (r) { return !r || r.source !== 'My Foods'; });
+                const localPart = slot.results.filter(function (r) { return r && wfIsLocalSource(r.source); });
+                const apiPart = slot.results.filter(function (r) { return !r || !wfIsLocalSource(r.source); });
                 if (localPart.length > 0) {
                     slot.results = combineSearchLocalAndApiResults(localPart, apiPart, (slot.query || '').toLowerCase(), prioRest);
                     if (idx === 0) currentSearchResults = slot.results;
@@ -12175,10 +12697,10 @@ var EMP2 = (function () {
             const visible = Math.min(slot.visibleCount || SEARCH_INITIAL_COUNT, results.length);
             for (let i = 0; i < visible; i++) {
                 const food = results[i];
-                const brandStr = food.brandOwner ? ` (${food.brandOwner})` : '';
+                const brandStr = wfFormatBrandSuffix(food);
                 const opt = document.createElement('option');
                 opt.value = i;
-                const prefix = food.source === 'My Foods' ? '★ ' : `[${food.source}] `;
+                const prefix = wfFormatSourcePrefix(food.source);
                 opt.textContent = `${prefix}${food.description}${brandStr}`;
                 sel.appendChild(opt);
             }
@@ -12224,12 +12746,12 @@ var EMP2 = (function () {
             // 1. Search Local "My Foods" Database first
             let localMatches = [];
             try {
-                localMatches = appData.myFoods.filter(f => {
+                localMatches = getSearchableLocalFoods().filter(f => {
                     const desc = String(f.description || '').toLowerCase();
                     const brand = String(f.brandOwner || '').toLowerCase();
                     const upcMatch = f.upc && String(f.upc) === query;
                     return desc.includes(query) || brand.includes(query) || upcMatch || myFoodMatchesAllTokens(f, query);
-                }).map(f => ({ ...f, source: 'My Foods', _myFoodRef: f }));
+                });
 
                 const prioRestInit = isSearchRestaurantPriorityEnabled();
                 localMatches.sort((a, b) => compareMyFoodMatches(a, b, query, prioRestInit));
@@ -12696,6 +13218,7 @@ var EMP2 = (function () {
                 carbsPerUnit: (parseFloat(nut.carbs) || 0) / 100,
                 fibPerUnit: (parseFloat(nut.fiber) || 0) / 100
             };
+            if (food.wfId) item.wfId = food.wfId;
             attachTier2ToLogItem(item, nut, multiplier, food);
             item.empPoints = calculateEmpPoints(item);
 
@@ -12915,7 +13438,7 @@ var EMP2 = (function () {
             }
             var srcLabel = (food.source === 'My Foods')
                 ? '★ My Foods'
-                : (food.source === 'AI Estimate' ? '✨ AI Estimate' : (food.source || 'Database'));
+                : (food.source === 'EMP Whole Foods' ? 'Whole Foods (USDA)' : (food.source === 'AI Estimate' ? '✨ AI Estimate' : (food.source || 'Database')));
             var brand = food.brandOwner ? (' (' + escapeHtml(food.brandOwner) + ')') : '';
             var prefixTag = builderReplaceFoodChanged ? '<span style="color:var(--success); font-weight:700;">New match:</span> ' : '<strong>Current match:</strong> ';
             badge.innerHTML = prefixTag + escapeHtml(food.description || 'Unknown') + brand +
@@ -12964,13 +13487,11 @@ var EMP2 = (function () {
             var optsHtml = '';
             for (var i = 0; i < visible; i++) {
                 var r = builderReplaceResults[i];
-                var brand = r.brandOwner ? (' (' + r.brandOwner + ')') : '';
+                var brand = wfFormatBrandSuffix(r);
                 var nut = getAllNutrients(r);
                 var conv = computeBuilderItemGrams(previewParsed, r);
                 var kcal = Math.round((nut.calories || 0) * conv.multiplier);
-                var prefix = (r.source === 'My Foods')
-                    ? '★ '
-                    : (r.source === 'AI Estimate' ? '✨ [AI Estimate] ' : (r.source ? ('[' + r.source + '] ') : ''));
+                var prefix = wfFormatSourcePrefix(r.source);
                 var selectedAttr = (i === builderReplaceSelectedIdx) ? ' selected' : '';
                 optsHtml += '<option value="' + i + '"' + selectedAttr + '>' + escapeHtml(prefix + (r.description || 'Unknown') + brand) + ' - ' + kcal + ' kcal</option>';
             }
@@ -13029,8 +13550,8 @@ var EMP2 = (function () {
             if (!builderReplaceDidRunSearch || !builderReplaceResults.length) return;
             var prioChk = document.getElementById('edit-replace-rest-prio');
             var prioRest = Boolean(prioChk && prioChk.checked);
-            var localPart = builderReplaceResults.filter(function (r) { return r && r.source === 'My Foods'; });
-            var apiPart = builderReplaceResults.filter(function (r) { return !r || r.source !== 'My Foods'; });
+            var localPart = builderReplaceResults.filter(function (r) { return r && wfIsLocalSource(r.source); });
+            var apiPart = builderReplaceResults.filter(function (r) { return !r || !wfIsLocalSource(r.source); });
             if (localPart.length > 0) {
                 builderReplaceResults = combineSearchLocalAndApiResults(localPart, apiPart, builderReplaceLastQuery, prioRest);
                 builderReplaceSelectedIdx = 0;
@@ -13062,12 +13583,12 @@ var EMP2 = (function () {
             // 1. Instant local My Foods lookup (matching Standard Search behavior)
             var localMatches = [];
             try {
-                localMatches = appData.myFoods.filter(function (f) {
+                localMatches = getSearchableLocalFoods().filter(function (f) {
                     var desc = String(f.description || '').toLowerCase();
                     var brand = String(f.brandOwner || '').toLowerCase();
                     var upcMatch = f.upc && String(f.upc) === query;
                     return desc.includes(query) || brand.includes(query) || upcMatch || myFoodMatchesAllTokens(f, query);
-                }).map(function (f) { return Object.assign({}, f, { source: 'My Foods' }); });
+                });
                 localMatches = localMatches.filter(function (food) { return guessCategory(food) === 'Water' || getAllNutrients(food).calories > 0; });
             } catch (e) {
                 console.error('Builder replace local search error', e);
@@ -14315,7 +14836,7 @@ var EMP2 = (function () {
             const servingSize = parseFloat(food && food.servingSize) || 100;
 
             const nut = food ? getAllNutrients(food) : { calories: 0, protein: 0, fat: 0, carbs: 0, fiber: 0 };
-            const isMyFood = Boolean(food && food.source === 'My Foods');
+            const isMyFood = Boolean(food && (food.source === 'My Foods' || food.source === 'EMP Whole Foods'));
             const isAiEstimate = Boolean(food && food.source === 'AI Estimate');
 
             // Detect foods whose stored nutrients are calibrated per serving rather than per 100 real grams:
@@ -14499,9 +15020,7 @@ var EMP2 = (function () {
 
                         const isSelected = (rIdx === selectedIdx) ? 'selected' : '';
                         let sourceIndicator = '';
-                        if (r.source === 'My Foods') sourceIndicator = '★ ';
-                        else if (r.source === 'AI Estimate') sourceIndicator = '✨ [AI Estimate] ';
-                        else if (r.source) sourceIndicator = `[${r.source}] `;
+                        sourceIndicator = wfFormatSourcePrefix(r.source);
                         selectHtml += `<option value="${rIdx}" ${isSelected}>${escapeHtml(sourceIndicator + (r.description || 'Unknown') + brand)} - ${displayCals} kcal</option>`;
                     }
                     selectHtml += `</select>`;
@@ -15101,8 +15620,8 @@ var EMP2 = (function () {
             var selUnit = unitEl ? unitEl.value : 'servings';
             var selGrp = grpEl ? grpEl.value : 'Other';
 
-            if (currentMyFoodCopyIndex >= 0 && appData.myFoods && appData.myFoods[currentMyFoodCopyIndex]) {
-                var food = appData.myFoods[currentMyFoodCopyIndex];
+            if ((currentMyFoodCopyIndex >= 0 && appData.myFoods && appData.myFoods[currentMyFoodCopyIndex]) || window._wfCopyFoodObj) {
+                var food = (currentMyFoodCopyIndex >= 0 && appData.myFoods) ? appData.myFoods[currentMyFoodCopyIndex] : window._wfCopyFoodObj;
                 var sSize = parseFloat(food.servingSize) || 100;
                 var sOz = (sSize / 28.3495).toFixed(1);
                 var householdTxt = food.householdServingFullText ? (escapeHtml(food.householdServingFullText) + ' / ') : '';
@@ -15302,6 +15821,7 @@ var EMP2 = (function () {
         }
 
         function copyMyFoodToDay(index) {
+            window._wfCopyFoodObj = null;
             currentMyFoodCopyIndex = index;
             currentCopyIndex = -1;
             window.isCopyingMultipleSelectedItems = false;
@@ -15373,6 +15893,7 @@ var EMP2 = (function () {
             document.getElementById('copyToDayModal').style.display = 'none';
             currentCopyIndex = -1;
             currentMyFoodCopyIndex = -1;
+            window._wfCopyFoodObj = null;
             window.currentCopyLinkedRecipe = null;
             window.currentCopyLogMode = 'single';
             window.isCopyingMultipleSelectedItems = false;
@@ -15400,8 +15921,8 @@ var EMP2 = (function () {
             const targetLog = copyDestHist[targetDay].log;
             const trackedGroups = EMP2.TRACKED_GROUPS;
 
-            if (currentMyFoodCopyIndex >= 0 || (window.currentCopyLinkedRecipe && currentCopyIndex < 0)) {
-                const food = (currentMyFoodCopyIndex >= 0 && appData.myFoods) ? appData.myFoods[currentMyFoodCopyIndex] : null;
+            if (currentMyFoodCopyIndex >= 0 || window._wfCopyFoodObj || (window.currentCopyLinkedRecipe && currentCopyIndex < 0)) {
+                const food = (currentMyFoodCopyIndex >= 0 && appData.myFoods) ? appData.myFoods[currentMyFoodCopyIndex] : (window._wfCopyFoodObj || null);
                 const linkedRec = window.currentCopyLinkedRecipe || null;
                 if (!food && !linkedRec) { closeCopyToDayModal(); return; }
 
@@ -15568,6 +16089,7 @@ var EMP2 = (function () {
                     carbsPerUnit: (parseFloat(nut.carbs) || 0) / 100,
                     fibPerUnit: (parseFloat(nut.fiber) || 0) / 100
                 };
+                if (effectiveFood && effectiveFood.wfId) item.wfId = effectiveFood.wfId;
                 attachTier2ToLogItem(item, nut, multiplier, effectiveFood);
                 // Multi-group crediting for single-entry Saved Recipes & AI Meals
                 if (linkedRec && Array.isArray(linkedRec.ingredients) && linkedRec.ingredients.length > 0 && category === 'Other') {
@@ -16428,6 +16950,7 @@ var EMP2 = (function () {
         function showCustomFoodModal(index = -1, customTitle = null, slotIdx = 0) {
             window._pendingCustomFoodSave = null;
             window._editingMyFoodRef = null;
+            window._editingWfId = null;
             editingMyFoodIndex = index;
             if (index >= 0) {
                 const food = appData.myFoods[index];
@@ -16464,6 +16987,8 @@ var EMP2 = (function () {
                     if (resolvedIdx >= 0) {
                         editingMyFoodIndex = resolvedIdx;
                         window._editingMyFoodRef = appData.myFoods[resolvedIdx] || null;
+                    } else if (food._isWholeFood || food.source === 'EMP Whole Foods') {
+                        window._editingWfId = food.wfId || null;
                     }
                     document.getElementById('cf-name').value = food.description || '';
                     document.getElementById('cf-brand').value = food.brandOwner || '';
@@ -16506,6 +17031,7 @@ var EMP2 = (function () {
 
         function showNewFoodEntryModal() {
             editingMyFoodIndex = -1;
+            window._editingWfId = null;
             clearCustomFoodModalFields();
             document.querySelector('#customFoodModal h3').innerText = 'New Food Entry';
             document.getElementById('customFoodModal').style.display = 'flex';
@@ -16576,6 +17102,7 @@ var EMP2 = (function () {
             if (cfSilentMeta.novaGroup >= 1 && cfSilentMeta.novaGroup <= 4) newFood.novaGroup = cfSilentMeta.novaGroup;
             if (Array.isArray(cfSilentMeta.allergens) && cfSilentMeta.allergens.length > 0) newFood.allergens = cfSilentMeta.allergens.slice();
             if (cfSilentMeta.ingredientsText) newFood.ingredientsText = cfSilentMeta.ingredientsText;
+            if (window._editingWfId && !newFood.wfId) { newFood.wfId = window._editingWfId; window._editingWfId = null; }
 
             let resolvedEditIdx = editingMyFoodIndex;
             if (window._editingMyFoodRef && Array.isArray(appData.myFoods)) {
@@ -16862,7 +17389,7 @@ var EMP2 = (function () {
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v15.2',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v15.4',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -18596,6 +19123,10 @@ var EMP2 = (function () {
             reader.onload = function (e) {
                 try {
                     const importedFoods = JSON.parse(e.target.result);
+                    if (importedFoods && !Array.isArray(importedFoods) && importedFoods.eatMyPyramidPack && Array.isArray(importedFoods.data)) {
+                        wfInstallPack(importedFoods, 'Loaded EMP Whole Foods (IndexedDB)');
+                        return;
+                    }
                     if (!Array.isArray(importedFoods)) throw new Error("Invalid file format.");
 
                     pendingImportData = importedFoods;
@@ -18803,10 +19334,11 @@ var EMP2 = (function () {
                 return alert("Your My Foods database is already empty.");
             }
 
-            if (confirm("🗑️ This will PERMANENTLY delete ALL items in your My Foods database.\n\nThis action cannot be undone. Your imported/exported backups are not affected.\n\nContinue?")) {
+            if (confirm("🗑️ This will PERMANENTLY delete ALL items in your My Foods database.\n\nThis action cannot be undone. Your imported/exported backups and offline EMP Whole Foods catalog are not affected.\n\nContinue?")) {
                 appData.myFoods = [];           // reset to empty array (fully compatible with searchDatabases filter, localMatches, etc.)
                 saveData();
-                alert("My Foods database has been cleared and reset.\n\nFuture searches will no longer show any custom items until you add new ones.");
+                if (typeof renderMyFoodsList === "function") renderMyFoodsList();
+                alert("My Foods database has been cleared and reset.\n\nYour offline EMP Whole Foods catalog remains intact.");
 
                 // If a search dropdown is currently populated, clear it so user sees fresh state
                 resetSearchWaterfallToDefault();
@@ -18852,15 +19384,20 @@ var EMP2 = (function () {
             // Local My Foods first (priority)
             let localMatches = [];
             try {
-                localMatches = appData.myFoods.filter(f =>
+                localMatches = getSearchableLocalFoods().filter(f =>
                     (f.description && f.description.toLowerCase().includes(query)) ||
                     (f.brandOwner && f.brandOwner.toLowerCase().includes(query)) ||
                     (f.upc && f.upc === query) ||
                     myFoodMatchesAllTokens(f, query)
-                ).map(f => ({ ...f, source: 'My Foods' }));
+                );
 
-                // Closest match first (personal non-restaurant My Foods first, shortest description wins ties)
-                localMatches.sort((a, b) => compareMyFoodMatches(a, b, query, false));
+                // Closest match first (personal My Foods #1, EMP Whole Foods #2)
+                localMatches.sort((a, b) => {
+                    const aWf = a.source === 'EMP Whole Foods' ? 1 : 0;
+                    const bWf = b.source === 'EMP Whole Foods' ? 1 : 0;
+                    if (aWf !== bWf) return aWf - bWf;
+                    return compareMyFoodMatches(a, b, query, false);
+                });
 
                 // Filter out zero-calorie items (except water)
                 localMatches = localMatches.filter(food => guessCategory(food) === 'Water' || getAllNutrients(food).calories > 0);
@@ -18870,10 +19407,10 @@ var EMP2 = (function () {
 
             sel.innerHTML = '<option value="" disabled selected>search results</option>';
             localMatches.forEach((food, index) => {
-                const brandStr = food.brandOwner ? ` (${food.brandOwner})` : '';
+                const brandStr = wfFormatBrandSuffix(food);
                 const opt = document.createElement('option');
                 opt.value = index;
-                const prefix = food.source === 'My Foods' ? '★ ' : `[${food.source}] `;
+                const prefix = wfFormatSourcePrefix(food.source);
                 opt.textContent = `${prefix}${food.description}${brandStr}`;
                 sel.appendChild(opt);
             });
@@ -20299,6 +20836,10 @@ var EMP2 = (function () {
             document.getElementById('databaseConfigModal').style.display = 'flex';
 
             // Set toggles based on appData (defaults to true for USDA/OFF)
+            var wfChk = document.getElementById('dbWholeFoodsToggle');
+            if (wfChk) wfChk.checked = (typeof wfIsEnabled === 'function') ? wfIsEnabled() : true;
+            var wfSub = document.getElementById('dbWholeFoodsStatusSub');
+            if (wfSub && typeof wfGetStatus === 'function') wfSub.textContent = wfGetStatus().shortLabel;
             document.getElementById('dbUsdaToggle').checked = appData.dbUsdaEnabled !== false;
             document.getElementById('dbUsdaBrandedToggle').checked = appData.dbUsdaBrandedEnabled !== false;
             document.getElementById('dbOffToggle').checked = appData.dbOffEnabled !== false;
@@ -20313,10 +20854,17 @@ var EMP2 = (function () {
             // Restore order
             if (appData.dbPriorities && appData.dbPriorities.length > 0) {
                 const container = document.getElementById('dbPriorityList');
+                const wfRowEl = container.querySelector('.db-sortable-item[data-id="EMP Whole Foods"]');
+                if (wfRowEl && appData.dbPriorities.indexOf('EMP Whole Foods') === -1) {
+                    container.insertBefore(wfRowEl, container.firstChild);
+                }
                 appData.dbPriorities.forEach(id => {
                     const item = container.querySelector(`.db-sortable-item[data-id="${id}"]`);
                     if (item) container.appendChild(item);
                 });
+                if (wfRowEl && appData.dbPriorities.indexOf('EMP Whole Foods') === -1) {
+                    container.insertBefore(wfRowEl, container.firstChild);
+                }
             }
         }
 
@@ -20341,6 +20889,9 @@ var EMP2 = (function () {
         }
 
         function saveDatabaseConfig() {
+            if (typeof v14EnsurePrefs === 'function') v14EnsurePrefs();
+            const wfToggleEl = document.getElementById('dbWholeFoodsToggle');
+            if (wfToggleEl && appData.v14Prefs) appData.v14Prefs.wfEnabled = wfToggleEl.checked;
             appData.dbUsdaEnabled = document.getElementById('dbUsdaToggle').checked;
             appData.dbUsdaBrandedEnabled = document.getElementById('dbUsdaBrandedToggle').checked;
             appData.dbOffEnabled = document.getElementById('dbOffToggle').checked;
@@ -20473,7 +21024,7 @@ var EMP2 = (function () {
 
             let localMatches = [];
             try {
-                localMatches = appData.myFoods.filter(f => {
+                localMatches = getSearchableLocalFoods().filter(f => {
                     const desc = String(f.description || '').toLowerCase();
                     const normDesc = normalizeSearchText(f.description);
                     const normBrand = normalizeSearchText(f.brandOwner);
@@ -20496,7 +21047,7 @@ var EMP2 = (function () {
                         if (matchedCount >= Math.ceil(coreTokens.length * 0.5)) return true;
                     }
                     return false;
-                }).map(f => ({ ...f, source: 'My Foods' }));
+                });
 
                 localMatches = localMatches.filter(food => guessCategory(food) === 'Water' || getAllNutrients(food).calories > 0);
             } catch (e) {
@@ -20639,6 +21190,10 @@ var EMP2 = (function () {
                         return 98; // Keep non-brand-matched restaurant items behind non-restaurant & API hits when restaurant mode is OFF
                     }
                     return -1;
+                }
+                if (source === 'EMP Whole Foods') {
+                    const wfIdx = priorities.indexOf('EMP Whole Foods');
+                    return wfIdx === -1 ? -0.5 : wfIdx;
                 }
                 if (source === 'Search-a-licious' || source === 'OFF (legacy)') source = 'Open Food Facts';
                 if (source === 'USDA') source = 'USDA Generic';
@@ -21996,7 +22551,7 @@ var EMP2 = (function () {
             document.getElementById('lib-recipes-panel').style.display = (sub === 'recipes') ? 'block' : 'none';
             document.getElementById('lib-restaurants-panel').style.display = (sub === 'restaurants') ? 'block' : 'none';
 
-            if (sub === 'foods') renderMyFoodsList();
+            if (sub === 'foods') { if (wfUiState && wfUiState.folderOpen) wfCloseFolder(); else renderMyFoodsList(); }
             else if (sub === 'recipes') renderLibraryRecipesList();
             else if (sub === 'restaurants') renderRestaurantsList();
 
@@ -22325,6 +22880,7 @@ var EMP2 = (function () {
                         '</div>';
                     })() +
                     v15RenderDailyLimitsCard(state.log, calGoal) +
+                    (typeof wfRenderGapFillerCard === 'function' ? wfRenderGapFillerCard() : '') +
                     vmCardHtml +
                     (typeof renderAiEvaluatorTodayCard === 'function' ? renderAiEvaluatorTodayCard() : '');
             }
@@ -22376,6 +22932,10 @@ var EMP2 = (function () {
                     '</div>';
                 });
                 groupCont.innerHTML = gHtml;
+            }
+            var fgGapSlot = document.getElementById('wfFoodGroupsGapSlot');
+            if (fgGapSlot && typeof wfRenderGapFillerCard === 'function') {
+                fgGapSlot.innerHTML = wfRenderGapFillerCard();
             }
         };
 
@@ -22515,7 +23075,7 @@ var EMP2 = (function () {
 
                         var starSvg = item.source === 'My Foods'
                             ? '<svg class="star-tag" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" title="From My Foods"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>'
-                            : '';
+                            : ((item.source === 'EMP Whole Foods' || item.wfId) ? '<span class="v154-wf-tag" title="EMP Whole Foods (USDA)">Whole</span>' : '');
 
                         var shareHtml = window.isLogSharingMode
                             ? '<input type="checkbox" class="lib-check" onclick="event.stopPropagation(); toggleShareLogItem(' + index + ', this.checked)" ' + (window.selectedLogItemsToShare && window.selectedLogItemsToShare.has(index) ? 'checked' : '') + '>'
@@ -22548,8 +23108,11 @@ var EMP2 = (function () {
             _origShowLoggedItemNutritionModal(index);
             var bar = document.getElementById('loggedItemActionsBar');
             if (!bar) return;
+            var curLogItem = (state && Array.isArray(state.log)) ? state.log[index] : null;
+            var showSwapBtn = (typeof wfGetStatus === 'function' && wfGetStatus().loaded && curLogItem && (parseFloat(curLogItem.calories) || 0) >= 25);
             bar.innerHTML = '' +
                 '<button type="button" class="v10-btn full" onclick="closeLoggedItemNutritionModal(); editItem(' + index + ');">Edit Serving / Meal</button>' +
+                (showSwapBtn ? '<button type="button" class="v10-btn secondary full v154-swap-cta" onclick="closeLoggedItemNutritionModal(); wfOpenSwapModal(' + index + ');">Find Whole-Food Swap</button>' : '') +
                 '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
                     '<button type="button" class="v10-btn secondary" onclick="closeLoggedItemNutritionModal(); showCopyToDayModal(' + index + ');">Copy to Day</button>' +
                     '<button type="button" class="v10-btn secondary" onclick="saveLogItemToMyFoods(' + index + ', this); showToast(\'Saved to My Foods\');">Save to My Foods</button>' +
@@ -22840,10 +23403,14 @@ var EMP2 = (function () {
         }
 
         function renderMyFoodsList() {
+            var wfSlot = document.getElementById('wfPinnedFolderSlot');
+            if (wfSlot && typeof wfRenderFolderCardHtml === 'function') {
+                wfSlot.innerHTML = wfRenderFolderCardHtml();
+            }
             var container = document.getElementById('myFoodsListContainer');
             if (!container) return;
             if (!appData.myFoods || appData.myFoods.length === 0) {
-                container.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:14px;">Your My Foods library is empty. Tap <strong>+ New</strong> to add a custom food.</div>';
+                container.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:14px;">Your personal My Foods library is empty. Browse <strong>EMP Whole Foods</strong> above for a ready-made USDA starter catalog, or tap <strong>+ New</strong> to add a custom food.</div>';
                 return;
             }
 
@@ -24501,6 +25068,8 @@ var EMP2 = (function () {
             if (!Array.isArray(mp.currentInventory)) mp.currentInventory = [];
             if (mp.currentInventoryUpdatedAt === undefined) mp.currentInventoryUpdatedAt = null;
             if (!mp.preferredMealLogMode) mp.preferredMealLogMode = 'single';
+            if (!mp.foodSource) mp.foodSource = 'fridge';
+            if (!mp.wholeFoodPct) mp.wholeFoodPct = 'any';
         }
 
         // ---- Live Gemini Model Discovery & Semantic Auto-Ranking ----
@@ -25692,6 +26261,8 @@ var EMP2 = (function () {
                 if (fCount > 0) bits.push(fCount + ' photo' + (fCount > 1 ? 's' : ''));
                 if (manCount > 0) bits.push(manCount + ' new item' + (manCount > 1 ? 's' : ''));
                 if (curInv.length > 0) bits.push(curInv.length + ' in inventory');
+                var fsrcLbl = mp.foodSource === 'whole' ? 'Whole Foods' : (mp.foodSource === 'mix' ? 'Mix' : '');
+                if (fsrcLbl) bits.unshift(fsrcLbl);
                 sumFoods.textContent = bits.length ? bits.join(' · ') : 'Snap fridge/pantry photos or type items';
             }
 
@@ -25742,7 +26313,8 @@ var EMP2 = (function () {
                 var hMap = { rest_today: 'Rest of Today', '1d': '1 Day', '3d': '3 Days', '5d': '5 Days', '7d': '7-Day Week' };
                 var mShort = (mp.meals || []).map(function (m) { return m === 'Snacks' ? 'Snk' : m.charAt(0); }).join('/');
                 var tierLbl = mp.aiTier === 'deep' ? 'Neon' : 'Hydrogen';
-                sumScope.textContent = (hMap[mp.horizon] || '1 Day') + ' · ' + (mShort || 'B/L/D') + ' · ' + (mp.servings || 1) + ' serv · ' + tierLbl;
+                var wfPctTxt = (mp.wholeFoodPct && mp.wholeFoodPct !== 'any') ? (' · ' + (mp.wholeFoodPct === '100' ? '100% Pure' : (mp.wholeFoodPct + '% WF'))) : '';
+                sumScope.textContent = (hMap[mp.horizon] || '1 Day') + ' · ' + (mShort || 'B/L/D') + ' · ' + (mp.servings || 1) + ' serv' + wfPctTxt + ' · ' + tierLbl;
             }
 
             // 4. Dietary Plan & Restrictions summary
@@ -26125,6 +26697,9 @@ var EMP2 = (function () {
             document.querySelectorAll('#mpAiTierSeg .seg-btn').forEach(function (b) {
                 b.classList.toggle('active', b.getAttribute('data-tier') === mp.aiTier);
             });
+            document.querySelectorAll('#mpWholeFoodPctSeg .seg-btn').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-wfpct') === String(mp.wholeFoodPct || 'any'));
+            });
 
             var restBox = document.getElementById('mpRestTodaySummary');
             if (restBox) {
@@ -26224,6 +26799,7 @@ var EMP2 = (function () {
             if (dislikesEl) dislikesEl.value = mp.dislikes || '';
 
             mpRenderPhotoStrips();
+            mpRenderWholeFoodsControls();
             mpRenderAppliances();
             mpRenderScopeControls();
             mpRenderDietDropdown();
@@ -26586,6 +27162,7 @@ var EMP2 = (function () {
                                                     type: 'object',
                                                     properties: {
                                                         name: { type: 'string' },
+                                                        wfId: { type: 'string' },
                                                         amount: { type: 'number' },
                                                         unit: { type: 'string' },
                                                         grams: { type: 'number' },
@@ -26743,6 +27320,22 @@ var EMP2 = (function () {
                 lines.push('  * Plan ONLY the remaining meals for today to close these exact nutritional gaps cleanly.');
             }
 
+            var fSrcMode = mp.foodSource || 'fridge';
+            var wfTargetPct = String(mp.wholeFoodPct || 'any');
+            if ((fSrcMode !== 'fridge' || wfTargetPct !== 'any') && wfGetStatus().loaded) {
+                var slice = wfBuildPlannerCatalogSlice(mp);
+                if (slice.items.length > 0) {
+                    lines.push('');
+                    lines.push('VERIFIED EMP WHOLE FOODS CATALOG (pre-filtered for user diet, allergies & dislikes):');
+                    lines.push('- Mode: ' + (fSrcMode === 'whole' ? 'WHOLE FOODS ONLY (shop-from-scratch — ignore empty fridge; pick meal ingredients primarily from the catalog below and always supply the exact wfId + gram weight).' : (fSrcMode === 'mix' ? 'MIX (prioritize the user kitchen inventory first, and choose catalog items with exact wfId + gram weight to fill remaining nutrition/food-group gaps).' : 'MY FRIDGE with Whole-Food target (attach matching wfId when using a plain whole food from the list).')));
+                    if (wfTargetPct !== 'any') {
+                        lines.push('- TARGET WHOLE-FOOD CALORIE SHARE: At least ' + (wfTargetPct === '100' ? '100% pure whole foods (exclude breads, tortillas, butter, coconut oil, cream, honey, maple syrup; use ONLY catalog wfId items plus plain salt/pepper/herbs).' : (wfTargetPct + '% of daily calories from verified catalog whole foods.')));
+                    }
+                    lines.push('- Format per line: wfId|name|prep|defaultServingG|cal|P|C|F|fib|group (nutrients shown are for defaultServingG). Set exact wfId AND accurate per-serving grams so EatMyPyramid recomputes exact USDA values locally. Never invent a wfId that is not listed below.');
+                    lines.push(slice.text);
+                }
+            }
+
             if (numDays >= 3) {
                 lines.push('- Include a concise 3-5 bullet prepRoadmap (batch prep game plan) to minimize weekday cooking & cleanup, and sequence perishable produce/proteins in earlier days.');
             }
@@ -26758,8 +27351,15 @@ var EMP2 = (function () {
             }
             var manualFoods = (document.getElementById('mpManualFoodsInput') && document.getElementById('mpManualFoodsInput').value.trim()) || '';
             var invLen = (appData.mealPlanner.currentInventory || []).length;
-            if (mpRuntime.foodPhotos.length === 0 && !manualFoods && invLen === 0) {
-                alert('Please take/add at least one photo of your foods, type items in the manual list, or add items to Current Inventory.');
+            var fSrc = appData.mealPlanner.foodSource || 'fridge';
+            if ((fSrc === 'whole' || fSrc === 'mix') && !wfGetStatus().loaded) {
+                if (confirm('The offline EMP Whole Foods catalog is not loaded yet. Tap OK to choose EMP_Whole_Foods_v15.json from Files, or Cancel to switch back to My Fridge.')) {
+                    document.getElementById('wfPackFileInput').click();
+                }
+                return;
+            }
+            if (fSrc === 'fridge' && mpRuntime.foodPhotos.length === 0 && !manualFoods && invLen === 0) {
+                alert('Please take/add at least one photo of your foods, type items in the manual list, add items to Current Inventory, or switch Food Source to Whole Foods.');
                 return;
             }
 
@@ -26894,6 +27494,8 @@ var EMP2 = (function () {
                     createdAt: new Date().toISOString(),
                     horizon: mp.horizon,
                     servings: mp.servings || 1,
+                    foodSource: mp.foodSource || 'fridge',
+                    wholeFoodPctTarget: mp.wholeFoodPct || 'any',
                     pinned: false,
                     modelUsed: res.modelUsed || modelPreview,
                     interactionId: res.interactionId || null,
@@ -26916,6 +27518,8 @@ var EMP2 = (function () {
                         return Object.assign({}, g, { checked: false });
                     })
                 };
+
+                mpHydratePlanWithWholeFoods(planRecord, mp.currentInventory || []);
 
                 // Save text-only plan & enforce user-configured maxSavedPlans cap (pinned plans protected)
                 mp.savedPlans.unshift(planRecord);
@@ -26942,9 +27546,19 @@ var EMP2 = (function () {
             var c = 0, p = 0, cb = 0, f = 0, fib = 0;
             var sf = 0, asug = 0, na = 0, k = 0;
             var hasSf = false, hasAsug = false, hasNa = false, hasK = false;
+            var verifiedCount = 0, totalCount = 0, wholeFoodKcal = 0;
             var groups = {};
             (meal.ingredients || []).forEach(function (ing) {
+                totalCount++;
                 var ic = parseFloat(ing.calories) || 0;
+                if (ing.verified || ing.wfMatched) {
+                    verifiedCount++;
+                    if (ing.purityTier === 'pure' || (ing.purityTier === 'culinary' && (ing.novaGroup || 1) <= 2 && !(parseFloat(ing.addedSugar) > 0))) {
+                        wholeFoodKcal += ic;
+                    }
+                } else if (ing.novaGroup === 1) {
+                    wholeFoodKcal += ic;
+                }
                 var ip = parseFloat(ing.protein) || 0;
                 var icb = parseFloat(ing.carbs) || 0;
                 var ifat = parseFloat(ing.fat) || 0;
@@ -26973,7 +27587,11 @@ var EMP2 = (function () {
                 sodiumMg: hasNa ? Math.round(na) : null,
                 potassiumMg: hasK ? Math.round(k) : null,
                 emp: calculateEmpPoints({ calories: c, protein: p, fat: f, carbs: cb, fiber: fib, satFat: hasSf ? sf : null, addedSugar: hasAsug ? asug : null }),
-                groups: groups
+                groups: groups,
+                verifiedCount: verifiedCount,
+                totalCount: totalCount,
+                allVerified: totalCount > 0 && verifiedCount === totalCount,
+                wholeFoodKcal: wholeFoodKcal
             };
         }
 
@@ -27247,11 +27865,14 @@ var EMP2 = (function () {
             if (!day) return;
             mpEnsureResultCollapseState();
 
-            var dCal = 0, dPro = 0, dCarb = 0, dFat = 0, dFib = 0, dEmp = 0;
+            var dCal = 0, dPro = 0, dCarb = 0, dFat = 0, dFib = 0, dEmp = 0, dWfCal = 0, dVerCnt = 0, dTotCnt = 0;
             var dayGroups = {};
             (day.meals || []).forEach(function (m) {
                 var t = mpComputeMealTotals(m);
                 dCal += t.calories;
+                dWfCal += (t.wholeFoodKcal || 0);
+                dVerCnt += (t.verifiedCount || 0);
+                dTotCnt += (t.totalCount || 0);
                 dPro += t.protein;
                 dCarb += t.carbs;
                 dFat += t.fat;
@@ -27294,6 +27915,7 @@ var EMP2 = (function () {
                             '<div class="mp-stat-box"><div class="mp-stat-val">' + dFat + 'g</div><div class="mp-stat-lbl">Fat</div></div>' +
                             '<div class="mp-stat-box"><div class="mp-stat-val" style="color:var(--success);">' + (Math.round(dFib * 10) / 10) + 'g</div><div class="mp-stat-lbl">Fiber</div></div>' +
                         '</div>' +
+                        ((dCal > 0 && (dVerCnt > 0 || plan.foodSource === 'whole' || plan.foodSource === 'mix')) ? (function () { var wp = Math.min(100, Math.round((dWfCal / dCal) * 100)); var tgt = (plan.wholeFoodPctTarget && plan.wholeFoodPctTarget !== 'any') ? (' (target ' + plan.wholeFoodPctTarget + '%)') : ''; return '<div class="mp-meta-pills" style="margin-bottom:6px;"><span class="v154-verified-badge">Whole Foods: ' + wp + '%' + tgt + '</span><span class="v154-est-badge">' + dVerCnt + '/' + dTotCnt + ' USDA Verified</span></div>'; })() : '') +
                         (groupBadges ? ('<div class="mp-meta-pills" style="margin-bottom:6px;">' + groupBadges + '</div>') : '') +
                         (day.nutritionistNote ? ('<div class="mp-callout-note" style="margin-bottom:' + (day.hydrationTip ? '6px' : '0') + ';"><strong>Dietitian Note:</strong> ' + escapeHtml(day.nutritionistNote) + '</div>') : '') +
                         (day.hydrationTip ? ('<div style="font-size:12px; color:var(--water-color); font-weight:600;">&#128167; ' + escapeHtml(day.hydrationTip) + '</div>') : '') +
@@ -27345,6 +27967,7 @@ var EMP2 = (function () {
                                     '<div class="mp-meal-head-badges">' +
                                         '<span class="mp-meal-slot-badge">' + escapeHtml(slotDisplay) + '</span>' +
                                         (meal.logged ? ('<span class="mp-logged-badge">&#10003; Logged' + (meal.loggedToDay ? (' (' + escapeHtml(meal.loggedToDay.slice(0, 3)) + ')') : '') + '</span>') : '') +
+                                        (tot.allVerified ? '<span class="v154-verified-badge">&#10003; USDA Verified</span>' : (tot.verifiedCount > 0 ? ('<span class="v154-verified-badge">' + tot.verifiedCount + '/' + tot.totalCount + ' Verified</span>') : ((plan.foodSource === 'whole' || plan.foodSource === 'mix') ? '<span class="v154-est-badge">Est.</span>' : ''))) +
                                         (isSavedLib ? '<span class="mp-saved-badge">&#10003; Saved</span>' : '') +
                                     '</div>' +
                                     '<div class="mp-meal-head-title">' + escapeHtml(meal.title || 'Planned Meal') + '</div>' +
@@ -27421,7 +28044,18 @@ var EMP2 = (function () {
                 (checkedCnt > 0 ? ('<button type="button" class="icon-pill-btn" style="height:28px; font-size:11.5px;" onclick="mpAddCheckedGroceriesToInventory()">+ Add Checked (' + checkedCnt + ') to Inventory</button>') : '') +
                 '<button type="button" class="icon-pill-btn neutral" style="height:28px; font-size:11.5px;" onclick="mpCopyGroceryList()">Copy List</button>' +
             '</div>';
+            var aisleSet = {};
+            plan.groceryTopUps.forEach(function (g) { if (g && g.aisle) aisleSet[g.aisle] = true; });
+            var showAisles = Object.keys(aisleSet).length >= 2 || plan.foodSource === 'whole' || plan.foodSource === 'mix';
+            var lastAisle = '';
             plan.groceryTopUps.forEach(function (g, idx) {
+                if (showAisles) {
+                    var aName = (g && g.aisle) ? g.aisle : 'Other';
+                    if (aName !== lastAisle) {
+                        bodyHtml += '<div class="v154-aisle-hdr">' + escapeHtml(aName) + '</div>';
+                        lastAisle = aName;
+                    }
+                }
                 bodyHtml += '<label class="mp-grocery-row ' + (g.checked ? 'checked' : '') + '">' +
                     '<input type="checkbox" ' + (g.checked ? 'checked' : '') + ' onchange="mpToggleGroceryItem(' + idx + ', this.checked)">' +
                     '<div class="mp-grocery-text" style="flex:1; min-width:0;">' +
@@ -27432,10 +28066,11 @@ var EMP2 = (function () {
                 '</label>';
             });
 
+            var grocTitle = plan.foodSource === 'whole' ? 'Shopping List (By Aisle)' : (plan.foodSource === 'mix' ? 'Shopping List (Missing Items)' : 'Optional Grocery Top-Ups');
             card.innerHTML =
                 '<button type="button" class="mp-sec-head-btn" onclick="mpToggleResultSection(\'grocery\')" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
                     '<div class="mp-sec-head-left">' +
-                        '<div class="mp-sec-title-row"><h4 class="mp-card-title" style="font-size:13.5px;">Optional Grocery Top-Ups</h4></div>' +
+                        '<div class="mp-sec-title-row"><h4 class="mp-card-title" style="font-size:13.5px;">' + grocTitle + '</h4></div>' +
                         '<div class="mp-sec-summary">' + total + ' item' + (total === 1 ? '' : 's') + ' · ' + checkedCnt + ' checked</div>' +
                     '</div>' +
                     '<div class="mp-sec-head-right">' +
@@ -27573,7 +28208,8 @@ var EMP2 = (function () {
                 var logItem = {
                     name: ing.name || meal.title || 'Planned Item',
                     upc: null,
-                    source: 'AI Meal Planner',
+                    wfId: (ing.wfMatched && ing.wfId) ? ing.wfId : null,
+                    source: ing.wfMatched ? 'EMP Whole Foods' : 'AI Meal Planner',
                     amount: amt,
                     unit: ing.unit || 'serving',
                     category: cat,
@@ -27589,6 +28225,10 @@ var EMP2 = (function () {
                     addedSugar: (ing.addedSugar !== undefined && ing.addedSugar !== null) ? Math.max(0, parseFloat(ing.addedSugar) || 0) : null,
                     sodiumMg: (ing.sodiumMg !== undefined && ing.sodiumMg !== null) ? Math.max(0, parseFloat(ing.sodiumMg) || 0) : null,
                     potassiumMg: (ing.potassiumMg !== undefined && ing.potassiumMg !== null) ? Math.max(0, parseFloat(ing.potassiumMg) || 0) : null,
+                    calciumMg: (ing.calciumMg !== undefined && ing.calciumMg !== null) ? Math.max(0, parseFloat(ing.calciumMg) || 0) : null,
+                    ironMg: (ing.ironMg !== undefined && ing.ironMg !== null) ? Math.max(0, parseFloat(ing.ironMg) || 0) : null,
+                    vitaminDMcg: (ing.vitaminDMcg !== undefined && ing.vitaminDMcg !== null) ? Math.max(0, parseFloat(ing.vitaminDMcg) || 0) : null,
+                    novaGroup: (ing.novaGroup >= 1 && ing.novaGroup <= 4) ? ing.novaGroup : undefined,
                     empVersion: getActiveEmpMode() === 'v1' ? 1 : 2,
                     meal: targetSlot,
                     calsPerUnit: cal / amt,
@@ -28487,6 +29127,8 @@ var EMP2 = (function () {
                 });
                 if (res.json && res.json.title) {
                     day.meals[mealIdx] = Object.assign({}, res.json, { slot: oldMeal.slot, logged: false, loggedToDay: '' });
+                    mpHydrateMealWithWholeFoods(day.meals[mealIdx]);
+                    mpRebuildDeterministicGroceries(plan, (appData.mealPlanner && appData.mealPlanner.currentInventory) || []);
                     if (res.interactionId) plan.interactionId = res.interactionId;
                     saveData();
                     mpRenderPlanViewer(plan);
@@ -28536,6 +29178,7 @@ var EMP2 = (function () {
                             meals: (d.meals || []).map(function (m) { return Object.assign({}, m, { logged: false, loggedToDay: '' }); })
                         };
                     });
+                    mpHydratePlanWithWholeFoods(plan, (appData.mealPlanner && appData.mealPlanner.currentInventory) || []);
                     if (res.interactionId) plan.interactionId = res.interactionId;
                     if (res.modelUsed) plan.modelUsed = res.modelUsed;
                     saveData();
@@ -29857,6 +30500,8 @@ var EMP2 = (function () {
             if (!appData.v14Prefs.dietProfile) appData.v14Prefs.dietProfile = 'standard';
             if (!appData.v14Prefs.ifProtocol) appData.v14Prefs.ifProtocol = '16:8';
             if (appData.v14Prefs.limitsCollapsed === undefined) appData.v14Prefs.limitsCollapsed = false;
+            if (appData.v14Prefs.wfEnabled === undefined) appData.v14Prefs.wfEnabled = true;
+            if (!Array.isArray(appData.v14Prefs.hiddenWfIds)) appData.v14Prefs.hiddenWfIds = [];
         }
 
         function v14RefreshProfileControls() {
@@ -30640,6 +31285,1560 @@ var EMP2 = (function () {
                 }, 260);
             });
         })();
+
+        // ==================== v15.4 EMP WHOLE FOODS SIDECAR ENGINE (INDEXEDDB + SEARCH + PLANNER + SMART TOOLS) ====================
+        var WF_PACK_ID = 'emp_whole_foods';
+        var WF_PACK_URL = './EMP_Whole_Foods_v15.json';
+        var WF_SOURCE_LABEL = 'EMP Whole Foods';
+        var WF_IDB_NAME = 'EatMyPyramidPacks';
+        var WF_IDB_STORE = 'packs';
+        var WF_IDB_VERSION = 1;
+
+        var WF_AISLE_ORDER = [
+            'Produce', 'Meat & Seafood', 'Dairy & Eggs', 'Grains & Pasta',
+            'Beans & Legumes', 'Nuts & Seeds', 'Oils & Fats', 'Frozen',
+            'Bakery & Bread', 'Pantry & Staples', 'Other'
+        ];
+
+        window._empWholeFoodsPack = null;
+        window._empWholeFoodsById = {};
+        window._wfCopyFoodObj = null;
+        window._editingWfId = null;
+
+        var wfUiState = {
+            folderOpen: false,
+            group: 'All',
+            diet: 'all',
+            prep: 'all',
+            sort: 'az',
+            visibleLimit: 80,
+            lastFetchState: 'idle',
+            lastFetchError: '',
+            gapFilter: 'any',
+            swapLogIdx: -1
+        };
+
+        var EMP_PACK_DB = {
+            _open: function () {
+                return new Promise(function (resolve, reject) {
+                    if (typeof indexedDB === 'undefined') {
+                        reject(new Error('IndexedDB unavailable'));
+                        return;
+                    }
+                    try {
+                        var req = indexedDB.open(WF_IDB_NAME, WF_IDB_VERSION);
+                        req.onupgradeneeded = function (ev) {
+                            var db = ev.target.result;
+                            if (!db.objectStoreNames.contains(WF_IDB_STORE)) {
+                                db.createObjectStore(WF_IDB_STORE, { keyPath: 'packId' });
+                            }
+                        };
+                        req.onsuccess = function (ev) { resolve(ev.target.result); };
+                        req.onerror = function () { reject(req.error || new Error('IndexedDB open failed')); };
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+            },
+            getPack: function (packId) {
+                return this._open().then(function (db) {
+                    return new Promise(function (resolve, reject) {
+                        try {
+                            var tx = db.transaction(WF_IDB_STORE, 'readonly');
+                            var req = tx.objectStore(WF_IDB_STORE).get(packId);
+                            req.onsuccess = function () { resolve(req.result || null); };
+                            req.onerror = function () { reject(req.error || new Error('Read failed')); };
+                            tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+                        } catch (err) {
+                            reject(err);
+                        }
+                    });
+                });
+            },
+            putPack: function (packObj) {
+                return this._open().then(function (db) {
+                    return new Promise(function (resolve, reject) {
+                        try {
+                            var tx = db.transaction(WF_IDB_STORE, 'readwrite');
+                            tx.objectStore(WF_IDB_STORE).put(packObj);
+                            tx.oncomplete = function () { try { db.close(); } catch (e) {} resolve(true); };
+                            tx.onerror = function () { reject(tx.error || new Error('Write failed')); };
+                        } catch (err) {
+                            reject(err);
+                        }
+                    });
+                });
+            }
+        };
+
+        function wfNormalizePackPayload(raw) {
+            if (!raw) return null;
+            var arr = null;
+            var ver = 'custom';
+            var name = WF_SOURCE_LABEL;
+            var attr = 'USDA FoodData Central (public domain CC0)';
+            if (Array.isArray(raw)) {
+                arr = raw;
+            } else if (typeof raw === 'object' && Array.isArray(raw.data)) {
+                arr = raw.data;
+                ver = String(raw.packVersion || raw.exportedAt || '1.0');
+                name = String(raw.packName || WF_SOURCE_LABEL);
+                if (raw.sourceAttribution) attr = String(raw.sourceAttribution);
+            }
+            if (!arr || arr.length === 0) return null;
+            var cleaned = [];
+            for (var i = 0; i < arr.length; i++) {
+                var it = arr[i];
+                if (!it || !it.description || !Array.isArray(it.foodNutrients)) continue;
+                var wid = String(it.wfId || it.id || ('wf_idx_' + i));
+                cleaned.push({
+                    id: wid,
+                    wfId: wid,
+                    fdcId: it.fdcId || null,
+                    description: String(it.description),
+                    brandOwner: WF_SOURCE_LABEL,
+                    foodCategory: String(it.foodCategory || 'Other'),
+                    servingSize: parseFloat(it.servingSize) || 100,
+                    householdServingFullText: String(it.householdServingFullText || ((Math.round(parseFloat(it.servingSize) || 100)) + 'g')),
+                    source: WF_SOURCE_LABEL,
+                    upc: String(it.upc || ''),
+                    novaGroup: (it.novaGroup >= 1 && it.novaGroup <= 4) ? it.novaGroup : 1,
+                    allergens: Array.isArray(it.allergens) ? it.allergens.slice() : [],
+                    prepState: String(it.prepState || 'ready'),
+                    aisle: String(it.aisle || 'Pantry & Staples'),
+                    purityTier: String(it.purityTier || 'pure'),
+                    tags: Array.isArray(it.tags) ? it.tags.slice() : [],
+                    foodNutrients: it.foodNutrients,
+                    portions: Array.isArray(it.portions) ? it.portions : [],
+                    _isWholeFood: true
+                });
+            }
+            if (cleaned.length === 0) return null;
+            return {
+                eatMyPyramidPack: true,
+                packId: WF_PACK_ID,
+                packVersion: ver,
+                packName: name,
+                itemCount: cleaned.length,
+                sourceAttribution: attr,
+                savedAt: new Date().toISOString(),
+                data: cleaned
+            };
+        }
+
+        function wfHydrateMemoryFromPack(pack) {
+            if (!pack || !Array.isArray(pack.data)) {
+                window._empWholeFoodsPack = null;
+                window._empWholeFoodsById = {};
+                return 0;
+            }
+            window._empWholeFoodsPack = pack;
+            var byId = {};
+            for (var i = 0; i < pack.data.length; i++) {
+                var it = pack.data[i];
+                it._isWholeFood = true;
+                it.source = WF_SOURCE_LABEL;
+                if (it.wfId) byId[it.wfId] = it;
+            }
+            window._empWholeFoodsById = byId;
+            return pack.data.length;
+        }
+
+        function wfNotifyUiPackChanged() {
+            if (typeof renderMyFoodsList === 'function') renderMyFoodsList();
+            if (wfUiState.folderOpen && typeof wfRenderFolder === 'function') wfRenderFolder();
+            if (typeof mpRenderWholeFoodsControls === 'function') mpRenderWholeFoodsControls();
+            if (typeof mpUpdateSectionSummaries === 'function') mpUpdateSectionSummaries();
+            if (typeof renderBarometers === 'function' && typeof state !== 'undefined' && state && state.current) renderBarometers();
+            var dbSub = document.getElementById('dbWholeFoodsStatusSub');
+            if (dbSub) dbSub.textContent = wfGetStatus().shortLabel;
+        }
+
+        function wfInstallPack(rawPayload, toastPrefix) {
+            var norm = wfNormalizePackPayload(rawPayload);
+            if (!norm) return Promise.reject(new Error('File is not a valid EMP Whole Foods pack (.json).'));
+            wfHydrateMemoryFromPack(norm);
+            wfUiState.lastFetchState = 'loaded';
+            wfUiState.lastFetchError = '';
+            wfNotifyUiPackChanged();
+            return EMP_PACK_DB.putPack(norm).catch(function (err) {
+                console.warn('IndexedDB pack save warning (kept in RAM):', err);
+                return false;
+            }).then(function () {
+                if (toastPrefix && typeof showToast === 'function') {
+                    showToast(toastPrefix + ' (' + norm.itemCount + ' items · offline ready)');
+                }
+                return norm;
+            });
+        }
+
+        function wfCheckServerUpdate(isManual) {
+            var isHttp = (typeof location !== 'undefined') && (location.protocol === 'http:' || location.protocol === 'https:');
+            if (!isHttp) {
+                wfUiState.lastFetchState = 'local_file';
+                if (isManual) {
+                    alert('Automatic download requires opening EatMyPyramid from a web host (such as GitHub Pages or Cloudflare Pages).\n\nWhen opening a local HTML file directly, tap "Load Pack from Files (.json)" and pick EMP_Whole_Foods_v15.json once to cache it offline.');
+                }
+                return Promise.resolve(false);
+            }
+            if (typeof fetch !== 'function') return Promise.resolve(false);
+            wfUiState.lastFetchState = 'fetching';
+            if (wfUiState.folderOpen) wfRenderFolder();
+            return fetch(WF_PACK_URL, { cache: 'no-cache' }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function (raw) {
+                var norm = wfNormalizePackPayload(raw);
+                if (!norm) throw new Error('Invalid pack JSON');
+                var cur = window._empWholeFoodsPack;
+                if (cur && cur.packVersion === norm.packVersion && cur.itemCount === norm.itemCount) {
+                    wfUiState.lastFetchState = 'loaded';
+                    if (wfUiState.folderOpen) wfRenderFolder();
+                    if (isManual && typeof showToast === 'function') {
+                        showToast('EMP Whole Foods is up to date (v' + norm.packVersion + ')');
+                    }
+                    return false;
+                }
+                var msg = cur ? 'Updated EMP Whole Foods' : 'Loaded EMP Whole Foods';
+                return wfInstallPack(norm, msg).then(function () { return true; });
+            }).catch(function (err) {
+                wfUiState.lastFetchState = window._empWholeFoodsPack ? 'loaded' : 'offline';
+                wfUiState.lastFetchError = String((err && err.message) || err || 'Unavailable');
+                if (wfUiState.folderOpen) wfRenderFolder();
+                if (isManual) {
+                    alert('Could not fetch ' + WF_PACK_URL + ' (' + wfUiState.lastFetchError + ').\n\nMake sure EMP_Whole_Foods_v15.json is uploaded in the same folder as this HTML file, or tap "Load Pack from Files (.json)".');
+                }
+                return false;
+            });
+        }
+
+        function wfInitPack() {
+            if (typeof v14EnsurePrefs === 'function') v14EnsurePrefs();
+            EMP_PACK_DB.getPack(WF_PACK_ID).then(function (cached) {
+                if (cached && Array.isArray(cached.data) && cached.data.length > 0) {
+                    wfHydrateMemoryFromPack(cached);
+                    wfUiState.lastFetchState = 'loaded';
+                    wfNotifyUiPackChanged();
+                }
+            }).catch(function () {
+                // Ignore IDB read errors; attempt HTTP fetch below
+            }).then(function () {
+                wfCheckServerUpdate(false);
+            });
+        }
+
+        function wfLoadFromFile(event) {
+            var input = event && event.target;
+            var file = input && input.files && input.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                try {
+                    var parsed = JSON.parse(ev.target.result);
+                    wfInstallPack(parsed, 'Loaded EMP Whole Foods').then(function () {
+                        var moreSt = document.getElementById('wfMoreStatus');
+                        if (moreSt) moreSt.textContent = wfGetStatus().detailLabel;
+                    }).catch(function (err) {
+                        alert(err.message || 'Could not load Whole Foods pack.');
+                    });
+                } catch (e) {
+                    alert('Could not read JSON file: ' + e.message);
+                }
+                try { input.value = ''; } catch (e2) {}
+            };
+            reader.readAsText(file);
+        }
+
+        function wfExportPackJson() {
+            var pack = window._empWholeFoodsPack;
+            if (!pack || !Array.isArray(pack.data) || pack.data.length === 0) {
+                alert('No EMP Whole Foods pack is currently loaded.');
+                return;
+            }
+            var str = JSON.stringify(pack, null, 0);
+            var blob = new Blob([str], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'EMP_Whole_Foods_v' + String(pack.packVersion || '15').replace(/[^a-zA-Z0-9._-]/g, '_') + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 10000);
+        }
+
+        function wfIsEnabled() {
+            if (typeof appData !== 'undefined' && appData && appData.v14Prefs && appData.v14Prefs.wfEnabled === false) {
+                return false;
+            }
+            return true;
+        }
+
+        function wfGetHiddenSet() {
+            var map = {};
+            var arr = (typeof appData !== 'undefined' && appData && appData.v14Prefs && Array.isArray(appData.v14Prefs.hiddenWfIds))
+                ? appData.v14Prefs.hiddenWfIds
+                : [];
+            for (var i = 0; i < arr.length; i++) map[arr[i]] = true;
+            return map;
+        }
+
+        function wfGetShadowedSet() {
+            var map = {};
+            var mf = (typeof appData !== 'undefined' && appData && Array.isArray(appData.myFoods)) ? appData.myFoods : [];
+            for (var i = 0; i < mf.length; i++) {
+                if (mf[i] && mf[i].wfId) map[mf[i].wfId] = true;
+            }
+            return map;
+        }
+
+        function wfGetCatalogItems(includeHidden) {
+            var pack = window._empWholeFoodsPack;
+            if (!pack || !Array.isArray(pack.data)) return [];
+            if (includeHidden) return pack.data;
+            var hidden = wfGetHiddenSet();
+            return pack.data.filter(function (it) { return it && !hidden[it.wfId]; });
+        }
+
+        function wfGetById(wfId) {
+            if (!wfId || !window._empWholeFoodsById) return null;
+            return window._empWholeFoodsById[String(wfId).trim()] || null;
+        }
+
+        function wfGetStatus() {
+            var pack = window._empWholeFoodsPack;
+            var hiddenArr = (typeof appData !== 'undefined' && appData && appData.v14Prefs && Array.isArray(appData.v14Prefs.hiddenWfIds))
+                ? appData.v14Prefs.hiddenWfIds
+                : [];
+            if (pack && Array.isArray(pack.data) && pack.data.length > 0) {
+                var vis = pack.data.length - hiddenArr.length;
+                return {
+                    loaded: true,
+                    total: pack.data.length,
+                    visible: Math.max(0, vis),
+                    hidden: hiddenArr.length,
+                    version: pack.packVersion || '1.0',
+                    shortLabel: Math.max(0, vis) + ' USDA items · Offline (0 KB localStorage)',
+                    detailLabel: 'Loaded · v' + (pack.packVersion || '1.0') + ' · ' + pack.data.length + ' items' + (hiddenArr.length ? (' (' + hiddenArr.length + ' hidden)') : '') + ' · IndexedDB (0 KB localStorage)'
+                };
+            }
+            return {
+                loaded: false,
+                total: 0,
+                visible: 0,
+                hidden: hiddenArr.length,
+                version: '',
+                shortLabel: wfUiState.lastFetchState === 'fetching' ? 'Loading offline USDA pack...' : 'Not loaded — tap to load pack',
+                detailLabel: wfUiState.lastFetchState === 'fetching' ? 'Fetching EMP_Whole_Foods_v15.json...' : 'Not loaded yet. On GitHub/Cloudflare Pages it loads automatically; offline or on file:// use Load Pack from Files.'
+            };
+        }
+
+        function wfIsLocalSource(src) {
+            return src === 'My Foods' || src === WF_SOURCE_LABEL;
+        }
+
+        function wfFormatSourcePrefix(source) {
+            if (source === 'My Foods') return '★ ';
+            if (source === WF_SOURCE_LABEL) return '[Whole] ';
+            if (source === 'AI Estimate') return '✨ [AI Estimate] ';
+            return source ? ('[' + source + '] ') : '';
+        }
+
+        function wfFormatBrandSuffix(food) {
+            if (!food || !food.brandOwner) return '';
+            if (food.source === WF_SOURCE_LABEL || food.brandOwner === WF_SOURCE_LABEL) return '';
+            return ' (' + food.brandOwner + ')';
+        }
+
+        // Unified local search list: personal My Foods (priority #1) + EMP Whole Foods (priority #2),
+        // deduplicated by wfId shadowing and skipping hiddenWfIds. Never mutates appData.myFoods.
+        function getSearchableLocalFoods(opts) {
+            var options = opts || {};
+            var out = [];
+            var mf = (typeof appData !== 'undefined' && appData && Array.isArray(appData.myFoods)) ? appData.myFoods : [];
+            var shadowed = {};
+            for (var i = 0; i < mf.length; i++) {
+                var f = mf[i];
+                if (!f) continue;
+                if (f.wfId) shadowed[f.wfId] = true;
+                out.push(Object.assign({}, f, { source: 'My Foods', _myFoodRef: f, _isWholeFood: false }));
+            }
+            if (options.includeWholeFoods !== false && wfIsEnabled()) {
+                var wfList = wfGetCatalogItems(false);
+                for (var j = 0; j < wfList.length; j++) {
+                    var wf = wfList[j];
+                    if (!wf || shadowed[wf.wfId]) continue;
+                    out.push(Object.assign({}, wf, { source: WF_SOURCE_LABEL, _isWholeFood: true }));
+                }
+            }
+            return out;
+        }
+
+        function wfServingMetrics(food, servingsMult) {
+            var multServ = (servingsMult && servingsMult > 0) ? servingsMult : 1;
+            var sg = (parseFloat(food.servingSize) || 100) * multServ;
+            var m = sg / 100.0;
+            var nut = getAllNutrients(food);
+            var cal = (nut.calories || 0) * m;
+            var pro = (nut.protein || 0) * m;
+            var fat = (nut.fat || 0) * m;
+            var carb = (nut.carbs || 0) * m;
+            var fib = (nut.fiber || 0) * m;
+            var sf = scaleNullable(nut.satFat, m);
+            var asug = scaleNullable(nut.addedSugar, m);
+            var tsug = scaleNullable(nut.totalSugar, m);
+            var na = scaleNullable(nut.sodiumMg, m);
+            var k = scaleNullable(nut.potassiumMg, m);
+            var ca = scaleNullable(nut.calciumMg, m);
+            var fe = scaleNullable(nut.ironMg, m);
+            var vd = scaleNullable(nut.vitaminDMcg, m);
+            var emp = calculateEmpPoints({
+                calories: cal, protein: pro, fat: fat, carbs: carb, fiber: fib,
+                satFat: sf, addedSugar: asug
+            });
+            var p100 = cal > 15 ? ((emp / cal) * 100) : 0;
+            var dens = cal <= 15 ? 'Nutrient Dense' : (p100 < 1.5 ? 'Nutrient Dense' : (p100 <= 2.3 ? 'Balanced' : 'Occasional'));
+            return {
+                grams: sg, cal: cal, pro: pro, fat: fat, carb: carb, fib: fib,
+                satFat: sf, addedSugar: asug, totalSugar: tsug, sodiumMg: na,
+                potassiumMg: k, calciumMg: ca, ironMg: fe, vitaminDMcg: vd,
+                emp: emp, p100: p100, dens: dens, nut100: nut
+            };
+        }
+
+        function wfDensityBadgeHtml(dens) {
+            if (dens === 'Nutrient Dense') return '<span class="v154-dens-pill v154-dens-nd">Nutrient Dense</span>';
+            if (dens === 'Balanced') return '<span class="v154-dens-pill v154-dens-bal">Balanced</span>';
+            return '<span class="v154-dens-pill v154-dens-occ">Occasional</span>';
+        }
+
+        // ==================== LIBRARY -> MY FOODS -> EMP WHOLE FOODS FOLDER ====================
+        function wfRenderFolderCardHtml() {
+            var st = wfGetStatus();
+            var rightBadge = st.loaded
+                ? ('<span class="pill-badge success" style="font-variant-numeric:tabular-nums;">' + st.visible + '</span>')
+                : ('<span class="pill-badge">' + (wfUiState.lastFetchState === 'fetching' ? '...' : 'Load') + '</span>');
+            return '<button type="button" class="v154-wf-folder-card" onclick="wfOpenFolder()">' +
+                '<div style="display:flex; align-items:center; gap:12px; min-width:0;">' +
+                    '<div class="v154-wf-folder-icon">' +
+                        '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>' +
+                    '</div>' +
+                    '<div style="min-width:0;">' +
+                        '<div class="v154-wf-folder-title">EMP Whole Foods</div>' +
+                        '<div class="v154-wf-folder-sub">' + escapeHtml(st.shortLabel) + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                    rightBadge +
+                    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
+                '</div>' +
+            '</button>';
+        }
+
+        function wfOpenFolder() {
+            wfUiState.folderOpen = true;
+            wfUiState.visibleLimit = 80;
+            var mainWrap = document.getElementById('lib-myfoods-main');
+            var wfPanel = document.getElementById('lib-wf-panel');
+            if (mainWrap) mainWrap.style.display = 'none';
+            if (wfPanel) wfPanel.style.display = 'block';
+            wfRenderFolder();
+        }
+
+        function wfCloseFolder() {
+            wfUiState.folderOpen = false;
+            var mainWrap = document.getElementById('lib-myfoods-main');
+            var wfPanel = document.getElementById('lib-wf-panel');
+            if (wfPanel) wfPanel.style.display = 'none';
+            if (mainWrap) mainWrap.style.display = 'block';
+            if (typeof renderMyFoodsList === 'function') renderMyFoodsList();
+        }
+
+        function wfSetGroupFilter(grp) {
+            wfUiState.group = grp || 'All';
+            wfUiState.visibleLimit = 80;
+            wfRenderFolder();
+        }
+
+        function wfSetPrepFilter(prep) {
+            wfUiState.prep = prep || 'all';
+            wfUiState.visibleLimit = 80;
+            wfRenderFolder();
+        }
+
+        function wfShowMore() {
+            wfUiState.visibleLimit += 100;
+            wfRenderFolder();
+        }
+
+        function wfMatchesDietOrTag(food, dietKey) {
+            if (!dietKey || dietKey === 'all' || dietKey === 'standard' || dietKey === 'usda_myplate' || dietKey === 'healthy_pyramid' || dietKey === 'intermittent_fasting') {
+                return true;
+            }
+            var tags = Array.isArray(food.tags) ? food.tags : [];
+            var al = Array.isArray(food.allergens) ? food.allergens : [];
+            if (dietKey === 'vegan') return tags.indexOf('vegan') !== -1;
+            if (dietKey === 'usda_vegetarian' || dietKey === 'vegetarian') return tags.indexOf('vegetarian') !== -1;
+            if (dietKey === 'pescatarian') return tags.indexOf('pescatarian') !== -1;
+            if (dietKey === 'mediterranean' || dietKey === 'med') return tags.indexOf('med') !== -1;
+            if (dietKey === 'dash') return tags.indexOf('dash') !== -1;
+            if (dietKey === 'mind') return tags.indexOf('mind') !== -1;
+            if (dietKey === 'low_carb_keto' || dietKey === 'low_carb') return tags.indexOf('low_carb') !== -1;
+            if (dietKey === 'high_protein_wm' || dietKey === 'high_protein') return tags.indexOf('high_protein') !== -1;
+            if (dietKey === 'diabetes_ada') {
+                if (food.purityTier === 'optional_staple' && (food.wfId === 'wf_honey_raw' || food.wfId === 'wf_maple_syrup')) return false;
+                return true;
+            }
+            if (dietKey === 'gluten_free') return tags.indexOf('gluten_free') !== -1;
+            if (dietKey === 'dairy_free') return al.indexOf('milk') === -1 && tags.indexOf('dairy_free') !== -1;
+            if (dietKey === 'nut_free') return al.indexOf('tree_nuts') === -1 && al.indexOf('peanuts') === -1;
+            if (dietKey === 'shellfish_free') return al.indexOf('shellfish') === -1;
+            if (dietKey === 'fish_free') return al.indexOf('fish') === -1;
+            if (dietKey === 'egg_free') return al.indexOf('eggs') === -1;
+            if (dietKey === 'soy_free') return al.indexOf('soy') === -1;
+            if (dietKey === 'sesame_free') return al.indexOf('sesame') === -1;
+            if (dietKey === 'low_sodium') return tags.indexOf('low_sodium') !== -1;
+            if (dietKey === 'high_fiber') return tags.indexOf('high_fiber') !== -1;
+            if (dietKey === 'aha_heart') {
+                var m = wfServingMetrics(food, 1);
+                if (m.satFat !== null && m.cal > 0 && (m.satFat * 9 / m.cal) > 0.25 && food.purityTier === 'optional_staple') return false;
+                if (m.nut100.sodiumMg !== null && m.nut100.sodiumMg > 500) return false;
+                return true;
+            }
+            if (dietKey === 'low_fodmap') {
+                var dl = String(food.description || '').toLowerCase();
+                var fod = ['garlic', 'onion', 'shallot', 'leek', 'apple', 'pear', 'watermelon', 'mango', 'cauliflower', 'mushroom', 'wheat', 'barley', 'rye', 'black bean', 'kidney bean', 'chickpea', 'lentil', 'pinto bean', 'navy bean', 'honey', 'pistachio', 'cashew'];
+                for (var i = 0; i < fod.length; i++) {
+                    if (dl.indexOf(fod[i]) !== -1) return false;
+                }
+                return true;
+            }
+            return tags.indexOf(dietKey) !== -1;
+        }
+
+        function wfRenderFolder() {
+            var panel = document.getElementById('lib-wf-panel');
+            if (!panel) return;
+            var st = wfGetStatus();
+            var statusEl = document.getElementById('wfFolderStatusLine');
+            if (statusEl) statusEl.textContent = st.detailLabel;
+
+            var listEl = document.getElementById('wfFolderList');
+            if (!listEl) return;
+
+            document.querySelectorAll('#wfGroupChips .chip').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-wfg') === wfUiState.group);
+            });
+            document.querySelectorAll('#wfPrepSeg .v154-prep-btn').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-prep') === wfUiState.prep);
+            });
+
+            if (!st.loaded) {
+                listEl.innerHTML = '<div class="v154-wf-empty-card">' +
+                    '<div style="font-size:15px; font-weight:700; color:var(--text-primary); margin-bottom:6px;">' +
+                        (wfUiState.lastFetchState === 'fetching' ? 'Loading EMP Whole Foods...' : 'Offline Whole Foods Pack Not Loaded') +
+                    '</div>' +
+                    '<div style="font-size:13px; color:var(--text-muted); line-height:1.45; margin-bottom:14px;">' +
+                        'On GitHub Pages or Cloudflare Pages, EatMyPyramid downloads <code>EMP_Whole_Foods_v15.json</code> automatically and caches it in IndexedDB (0 KB localStorage). If you opened a local file or are offline, load the JSON file once below.' +
+                    '</div>' +
+                    '<div style="display:flex; flex-direction:column; gap:8px; max-width:300px; margin:0 auto;">' +
+                        '<button type="button" class="v10-btn full" onclick="wfCheckServerUpdate(true)">Load from Server</button>' +
+                        '<button type="button" class="v10-btn secondary full" onclick="document.getElementById(\'wfPackFileInput\').click();">Load Pack from Files (.json)</button>' +
+                    '</div>' +
+                '</div>';
+                return;
+            }
+
+            var qEl = document.getElementById('wfSearchInput');
+            var q = qEl ? qEl.value.trim().toLowerCase() : '';
+            var sortEl = document.getElementById('wfSortSelect');
+            if (sortEl) wfUiState.sort = sortEl.value || 'az';
+            var dietEl = document.getElementById('wfDietSelect');
+            if (dietEl) wfUiState.diet = dietEl.value || 'all';
+
+            var shadowed = wfGetShadowedSet();
+            var rawItems = wfGetCatalogItems(false);
+            var filtered = [];
+            for (var i = 0; i < rawItems.length; i++) {
+                var it = rawItems[i];
+                if (wfUiState.group !== 'All' && (it.foodCategory || 'Other') !== wfUiState.group) continue;
+                if (wfUiState.prep === 'raw' && it.prepState !== 'raw') continue;
+                if (wfUiState.prep === 'cooked' && it.prepState !== 'cooked') continue;
+                if (wfUiState.diet !== 'all' && !wfMatchesDietOrTag(it, wfUiState.diet)) continue;
+                if (q) {
+                    var dl = it.description.toLowerCase();
+                    if (dl.indexOf(q) === -1 && !myFoodMatchesAllTokens(it, q)) continue;
+                }
+                filtered.push({ food: it, m: wfServingMetrics(it, 1) });
+            }
+
+            var srt = wfUiState.sort;
+            filtered.sort(function (a, b) {
+                if (srt === 'emp_asc') return (a.m.emp - b.m.emp) || a.food.description.localeCompare(b.food.description);
+                if (srt === 'pro_desc') return (b.m.pro - a.m.pro) || (a.m.emp - b.m.emp);
+                if (srt === 'fib_desc') return (b.m.fib - a.m.fib) || (a.m.emp - b.m.emp);
+                if (srt === 'dense') return (a.m.p100 - b.m.p100) || a.food.description.localeCompare(b.food.description);
+                return a.food.description.localeCompare(b.food.description);
+            });
+
+            var cntEl = document.getElementById('wfFolderMatchCount');
+            if (cntEl) cntEl.textContent = filtered.length + ' of ' + st.visible + ' shown';
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:14px;">No whole foods match those filters.</div>';
+                return;
+            }
+
+            var lim = Math.min(wfUiState.visibleLimit, filtered.length);
+            var html = '';
+            for (var k = 0; k < lim; k++) {
+                var row = filtered[k];
+                var fd = row.food;
+                var m = row.m;
+                var safeId = fd.wfId.replace(/'/g, "\\'");
+                var pinnedBadge = shadowed[fd.wfId] ? ' <span class="pill-badge" style="font-size:10px; padding:1px 6px;">In My Foods</span>' : '';
+                var prepTxt = (fd.prepState && fd.prepState !== 'ready') ? (' · ' + fd.prepState) : '';
+                html += '<div class="lib-row" onclick="wfOpenDetailModal(\'' + safeId + '\')">' +
+                    '<div class="log-main">' +
+                        '<div class="log-name">' + escapeHtml(fd.description) + pinnedBadge + '</div>' +
+                        '<div class="log-meta">' + escapeHtml(fd.householdServingFullText) + prepTxt + ' &middot; ' + Math.round(m.cal) + ' cal &middot; ' + m.pro.toFixed(0) + 'g P &middot; ' + m.emp.toFixed(1) + ' pts' + wfDensityBadgeHtml(m.dens) + '</div>' +
+                    '</div>' +
+                    '<button type="button" class="lib-quick-add" title="Log to Day" onclick="event.stopPropagation(); wfQuickLog(\'' + safeId + '\')">+</button>' +
+                '</div>';
+            }
+            if (filtered.length > lim) {
+                html += '<div style="padding:10px; text-align:center;">' +
+                    '<button type="button" class="v10-btn secondary" style="width:100%;" onclick="wfShowMore()">Show ' + Math.min(100, filtered.length - lim) + ' More (' + (filtered.length - lim) + ' left)</button>' +
+                '</div>';
+            }
+            listEl.innerHTML = html;
+        }
+
+        function wfOpenMoreMenu() {
+            var st = wfGetStatus();
+            var stEl = document.getElementById('wfMoreStatus');
+            if (stEl) stEl.textContent = st.detailLabel;
+            var rBtn = document.getElementById('wfRestoreHiddenBtn');
+            if (rBtn) {
+                rBtn.textContent = st.hidden > 0 ? ('Restore Hidden Items (' + st.hidden + ')') : 'Restore Hidden Items (0)';
+                rBtn.disabled = st.hidden === 0;
+            }
+            var m = document.getElementById('wfMoreModal');
+            if (m) m.style.display = 'flex';
+        }
+
+        function wfCloseMoreMenu() {
+            var m = document.getElementById('wfMoreModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function wfOpenDetailModal(wfId) {
+            var food = wfGetById(wfId);
+            if (!food) return;
+            var m = wfServingMetrics(food, 1);
+            var safeId = food.wfId.replace(/'/g, "\\'");
+            var isShadowed = !!wfGetShadowedSet()[food.wfId];
+
+            document.getElementById('wfDetailTitle').textContent = food.description;
+            var tierLbl = food.purityTier === 'pure' ? 'Single-Ingredient Whole Food' : (food.purityTier === 'culinary' ? 'Culinary Staple' : 'Optional Staple');
+            document.getElementById('wfDetailSub').innerHTML = escapeHtml(food.householdServingFullText + ' · ' + food.foodCategory + ' · ' + tierLbl) + ' ' + wfDensityBadgeHtml(m.dens);
+
+            function fmtN(v, unit, dec) {
+                if (v === null || v === undefined) return '—';
+                var d = dec || 0;
+                return (d ? v.toFixed(d) : String(Math.round(v))) + unit;
+            }
+
+            var bodyHtml = '<div class="v154-wf-nut-grid">' +
+                '<div class="v154-wf-nut-cell"><div class="v154-wf-nut-val">' + Math.round(m.cal) + '</div><div class="v154-wf-nut-lbl">Calories</div></div>' +
+                '<div class="v154-wf-nut-cell"><div class="v154-wf-nut-val" style="color:var(--emp-color);">' + m.emp.toFixed(1) + '</div><div class="v154-wf-nut-lbl">EMP 2.0 Pts</div></div>' +
+                '<div class="v154-wf-nut-cell"><div class="v154-wf-nut-val" style="color:var(--protein-color);">' + m.pro.toFixed(1) + 'g</div><div class="v154-wf-nut-lbl">Protein</div></div>' +
+                '<div class="v154-wf-nut-cell"><div class="v154-wf-nut-val">' + m.carb.toFixed(1) + 'g</div><div class="v154-wf-nut-lbl">Carbs</div></div>' +
+                '<div class="v154-wf-nut-cell"><div class="v154-wf-nut-val">' + m.fat.toFixed(1) + 'g</div><div class="v154-wf-nut-lbl">Total Fat</div></div>' +
+                '<div class="v154-wf-nut-cell"><div class="v154-wf-nut-val" style="color:var(--success);">' + m.fib.toFixed(1) + 'g</div><div class="v154-wf-nut-lbl">Fiber</div></div>' +
+            '</div>';
+
+            bodyHtml += '<div style="background:var(--bg-app); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.7;">' +
+                '<div style="display:flex; justify-content:space-between;"><span>Saturated Fat</span><strong>' + fmtN(m.satFat, 'g', 1) + '</strong></div>' +
+                '<div style="display:flex; justify-content:space-between;"><span>Added Sugar</span><strong>' + fmtN(m.addedSugar, 'g', 1) + '</strong></div>' +
+                '<div style="display:flex; justify-content:space-between;"><span>Total Sugar</span><strong>' + fmtN(m.totalSugar, 'g', 1) + '</strong></div>' +
+                '<div style="display:flex; justify-content:space-between;"><span>Sodium</span><strong>' + fmtN(m.sodiumMg, ' mg', 0) + '</strong></div>' +
+                '<div style="display:flex; justify-content:space-between;"><span>Potassium</span><strong>' + fmtN(m.potassiumMg, ' mg', 0) + '</strong></div>' +
+                '<div style="display:flex; justify-content:space-between;"><span>Calcium / Iron / Vit D</span><strong>' + fmtN(m.calciumMg, 'mg', 0) + ' · ' + fmtN(m.ironMg, 'mg', 1) + ' · ' + fmtN(m.vitaminDMcg, 'mcg', 1) + '</strong></div>' +
+                '<div style="display:flex; justify-content:space-between;"><span>Aisle / NOVA Group</span><strong>' + escapeHtml(food.aisle) + ' · NOVA ' + food.novaGroup + '</strong></div>' +
+            '</div>';
+
+            if (food.allergens && food.allergens.length > 0) {
+                bodyHtml += '<div style="font-size:12px; color:#b45309; margin-top:8px;"><strong>Contains:</strong> ' + escapeHtml(food.allergens.join(', ').replace(/_/g, ' ')) + '</div>';
+            }
+            if (food.portions && food.portions.length > 0) {
+                bodyHtml += '<div style="font-size:12px; color:var(--text-muted); margin-top:8px;"><strong>USDA Portions:</strong> ' +
+                    food.portions.map(function (p) { return escapeHtml(p[0] + ' (' + p[1] + 'g)'); }).join(' · ') + '</div>';
+            }
+            bodyHtml += '<div style="font-size:11px; color:var(--text-muted); margin-top:10px;">Source: USDA FoodData Central' + (food.fdcId ? (' (FDC #' + food.fdcId + ')') : '') + ' · Stored per 100g in IndexedDB (0 KB localStorage).</div>';
+            document.getElementById('wfDetailBody').innerHTML = bodyHtml;
+
+            document.getElementById('wfDetailActions').innerHTML =
+                '<button type="button" class="v10-btn full" onclick="wfCloseDetailModal(); wfQuickLog(\'' + safeId + '\');">Log to Day</button>' +
+                '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+                    '<button type="button" class="v10-btn secondary" onclick="wfEditCopyToMyFoods(\'' + safeId + '\');">Edit (Copy)</button>' +
+                    '<button type="button" class="v10-btn secondary" onclick="wfPinToMyFoods(\'' + safeId + '\');">' + (isShadowed ? '&#10003; Pinned' : 'Pin to My Foods') + '</button>' +
+                '</div>' +
+                '<button type="button" class="v10-btn danger full" onclick="wfHideItem(\'' + safeId + '\');">Hide from Catalog</button>';
+
+            document.getElementById('wfDetailModal').style.display = 'flex';
+        }
+
+        function wfCloseDetailModal() {
+            var m = document.getElementById('wfDetailModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function wfQuickLog(wfId, presetServings) {
+            var food = wfGetById(wfId);
+            if (!food) return;
+            window._wfCopyFoodObj = food;
+            currentMyFoodCopyIndex = -1;
+            currentCopyIndex = -1;
+            window.isCopyingMultipleSelectedItems = false;
+            window.currentCopyLinkedRecipe = null;
+            window.currentCopyLogMode = 'single';
+
+            var activeDayEl = document.getElementById('daySelect');
+            if (activeDayEl && activeDayEl.value) {
+                document.getElementById('copyToDaySelect').value = activeDayEl.value;
+            }
+            var amtEl = document.getElementById('copyAmountInput');
+            var unitEl = document.getElementById('copyUnitSelect');
+            var grpEl = document.getElementById('copyFoodGroupSelect');
+            var modeWrap = document.getElementById('copyLogModeGroup');
+            var validGroups = EMP2.TRACKED_GROUPS;
+
+            if (amtEl) amtEl.value = (presetServings && presetServings > 0) ? presetServings : 1;
+            if (unitEl) populateUnitDropdown(unitEl, 'servings');
+            if (grpEl) {
+                grpEl.value = validGroups.indexOf(food.foodCategory) !== -1 ? food.foodCategory : 'Other';
+            }
+            document.getElementById('copyMealGroup').style.display = 'block';
+            document.getElementById('copyAmountGroup').style.display = 'block';
+            if (modeWrap) modeWrap.style.display = 'none';
+            document.getElementById('copyFoodGroupGroup').style.display = 'block';
+            document.getElementById('copyToDayTitle').textContent = 'Log Whole Food';
+            document.getElementById('copyToDayDesc').textContent = food.description + ' (' + food.householdServingFullText + ')';
+            updateCopyToDayPreview();
+            document.getElementById('copyToDayModal').style.display = 'flex';
+        }
+
+        function wfEditCopyToMyFoods(wfId) {
+            var food = wfGetById(wfId);
+            if (!food) return;
+            wfCloseDetailModal();
+            window._pendingCustomFoodSave = null;
+            window._editingMyFoodRef = null;
+            editingMyFoodIndex = -1;
+            window._editingWfId = food.wfId;
+
+            document.getElementById('cf-name').value = food.description || '';
+            document.getElementById('cf-brand').value = '';
+            document.getElementById('cf-category').value = food.foodCategory || 'Other';
+            document.getElementById('cf-upc').value = food.upc || '';
+            var sSizeGrams = populateCustomFoodServingDisplay(food);
+            var nut = getAllNutrients(food);
+            var mult = sSizeGrams / 100;
+            document.getElementById('cf-cal').value = ((nut.calories || 0) * mult).toFixed(1);
+            document.getElementById('cf-pro').value = ((nut.protein || 0) * mult).toFixed(1);
+            document.getElementById('cf-fat').value = ((nut.fat || 0) * mult).toFixed(1);
+            document.getElementById('cf-carb').value = ((nut.carbs || 0) * mult).toFixed(1);
+            document.getElementById('cf-fib').value = ((nut.fiber || 0) * mult).toFixed(1);
+            v14PopulateCustomQualityFields(nut, mult, food);
+            setExactBasePer100g(nut);
+            document.querySelector('#customFoodModal h3').innerText = 'Edit Copy (Saves to My Foods)';
+            document.getElementById('customFoodModal').style.display = 'flex';
+        }
+
+        function wfPinToMyFoods(wfId) {
+            var food = wfGetById(wfId);
+            if (!food) return;
+            if (!Array.isArray(appData.myFoods)) appData.myFoods = [];
+            if (wfGetShadowedSet()[food.wfId]) {
+                wfCloseDetailModal();
+                showToast('Already pinned in My Foods');
+                return;
+            }
+            var copy = {
+                description: food.description,
+                brandOwner: WF_SOURCE_LABEL,
+                foodCategory: food.foodCategory,
+                servingSize: food.servingSize,
+                householdServingFullText: food.householdServingFullText,
+                source: 'My Foods',
+                upc: food.upc || '',
+                wfId: food.wfId,
+                novaGroup: food.novaGroup,
+                allergens: Array.isArray(food.allergens) ? food.allergens.slice() : [],
+                foodNutrients: JSON.parse(JSON.stringify(food.foodNutrients))
+            };
+            appData.myFoods.push(copy);
+            saveData();
+            wfCloseDetailModal();
+            wfNotifyUiPackChanged();
+            showToast('Pinned "' + food.description + '" to My Foods');
+        }
+
+        function wfHideItem(wfId) {
+            var food = wfGetById(wfId);
+            if (!food) return;
+            if (typeof v14EnsurePrefs === 'function') v14EnsurePrefs();
+            var arr = appData.v14Prefs.hiddenWfIds;
+            if (arr.indexOf(wfId) === -1) arr.push(wfId);
+            saveData();
+            wfCloseDetailModal();
+            wfNotifyUiPackChanged();
+            showToast('Hidden from catalog (restore anytime in Options)');
+        }
+
+        function wfRestoreHidden() {
+            if (typeof v14EnsurePrefs === 'function') v14EnsurePrefs();
+            var cnt = appData.v14Prefs.hiddenWfIds.length;
+            appData.v14Prefs.hiddenWfIds = [];
+            saveData();
+            wfNotifyUiPackChanged();
+            showToast('Restored ' + cnt + ' hidden item' + (cnt === 1 ? '' : 's'));
+        }
+
+        // ==================== AI MEAL PLANNER: ID-GROUNDED WHOLE FOODS ====================
+        function mpSetFoodSource(src) {
+            ensureV12DataDefaults();
+            var valid = ['fridge', 'whole', 'mix'];
+            appData.mealPlanner.foodSource = valid.indexOf(src) !== -1 ? src : 'fridge';
+            if (appData.mealPlanner.foodSource === 'whole' && appData.mealPlanner.wholeFoodPct === 'any') {
+                appData.mealPlanner.wholeFoodPct = '80';
+            }
+            saveData();
+            mpRenderWholeFoodsControls();
+            mpRenderScopeControls();
+            mpUpdateSectionSummaries();
+        }
+
+        function mpSetWholeFoodPct(pct) {
+            ensureV12DataDefaults();
+            var valid = ['any', '50', '80', '100'];
+            appData.mealPlanner.wholeFoodPct = valid.indexOf(String(pct)) !== -1 ? String(pct) : 'any';
+            saveData();
+            mpRenderScopeControls();
+            mpUpdateSectionSummaries();
+        }
+
+        function mpRenderWholeFoodsControls() {
+            ensureV12DataDefaults();
+            var src = appData.mealPlanner.foodSource || 'fridge';
+            document.querySelectorAll('#mpFoodSourceSeg .seg-btn').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-fsrc') === src);
+            });
+            var banner = document.getElementById('mpWholeFoodsSrcBanner');
+            if (banner) {
+                if (src === 'fridge') {
+                    banner.style.display = 'none';
+                } else {
+                    var st = wfGetStatus();
+                    if (!st.loaded) {
+                        banner.className = 'v154-mp-src-banner warn';
+                        banner.innerHTML = '<strong>Whole Foods pack not loaded.</strong> ' +
+                            '<button type="button" style="background:none; border:none; color:inherit; text-decoration:underline; font-weight:700; cursor:pointer; padding:0; box-shadow:none !important;" onclick="document.getElementById(\'wfPackFileInput\').click();">Load JSON file</button> or ' +
+                            '<button type="button" style="background:none; border:none; color:inherit; text-decoration:underline; font-weight:700; cursor:pointer; padding:0; box-shadow:none !important;" onclick="wfCheckServerUpdate(true);">Reload from server</button>.';
+                    } else if (src === 'whole') {
+                        banner.className = 'v154-mp-src-banner';
+                        banner.innerHTML = '<strong>Shop-From-Scratch (' + st.visible + ' USDA foods):</strong> No fridge photos needed. Gemini picks verified <code>wfId</code> items for exact local USDA math and builds an aisle-grouped shopping list.';
+                    } else {
+                        banner.className = 'v154-mp-src-banner';
+                        banner.innerHTML = '<strong>Mix Mode (' + st.visible + ' USDA foods + your kitchen):</strong> Uses your saved inventory first and fills remaining nutrition gaps from the verified Whole Foods catalog.';
+                    }
+                    banner.style.display = 'block';
+                }
+            }
+        }
+
+        function wfFilterCatalogForDiet(opts) {
+            var o = opts || {};
+            var diets = Array.isArray(o.diets) ? o.diets : [];
+            var allergies = Array.isArray(o.allergies) ? o.allergies : [];
+            var dislikesRaw = String(o.dislikes || '').toLowerCase();
+            var dislikeTokens = dislikesRaw ? dislikesRaw.split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 2; }) : [];
+            var pureOnly = Boolean(o.pureOnly);
+
+            var all = wfGetCatalogItems(false);
+            var out = [];
+            for (var i = 0; i < all.length; i++) {
+                var fd = all[i];
+                if (!fd || fd.foodCategory === 'Water') continue;
+                if (pureOnly) {
+                    if (fd.purityTier === 'optional_staple' || fd.aisle === 'Bakery & Bread') continue;
+                }
+                var ok = true;
+                for (var a = 0; a < allergies.length; a++) {
+                    if (!wfMatchesDietOrTag(fd, allergies[a])) { ok = false; break; }
+                }
+                if (!ok) continue;
+                // Strict exclusion diets
+                for (var d = 0; d < diets.length; d++) {
+                    var dk = diets[d];
+                    if ((dk === 'vegan' || dk === 'usda_vegetarian' || dk === 'vegetarian' || dk === 'pescatarian' || dk === 'low_carb_keto') && !wfMatchesDietOrTag(fd, dk)) {
+                        ok = false; break;
+                    }
+                }
+                if (!ok) continue;
+                if (dislikeTokens.length > 0) {
+                    var dl = fd.description.toLowerCase();
+                    for (var k = 0; k < dislikeTokens.length; k++) {
+                        if (dl.indexOf(dislikeTokens[k]) !== -1) { ok = false; break; }
+                    }
+                }
+                if (ok) out.push(fd);
+            }
+            return out;
+        }
+
+        function wfBuildPlannerCatalogSlice(mp) {
+            var diets = Array.isArray(mp.dietaryPlans) ? mp.dietaryPlans : [];
+            var allergies = Array.isArray(mp.allergies) ? mp.allergies : [];
+            var pureOnly = String(mp.wholeFoodPct || 'any') === '100';
+            var filtered = wfFilterCatalogForDiet({
+                diets: diets,
+                allergies: allergies,
+                dislikes: mp.dislikes || '',
+                pureOnly: pureOnly
+            });
+            if (filtered.length === 0) return { items: [], text: '' };
+
+            var isKeto = diets.indexOf('low_carb_keto') !== -1;
+            var quotas = {
+                Proteins: 36,
+                Vegetable: 36,
+                Fruit: isKeto ? 8 : 20,
+                Grain: isKeto ? 6 : 20,
+                Dairy: 16,
+                HealthyFats: 14,
+                Other: 12
+            };
+            var byGrp = { Proteins: [], Vegetable: [], Fruit: [], Grain: [], Dairy: [], HealthyFats: [], Other: [] };
+            for (var i = 0; i < filtered.length; i++) {
+                var fd = filtered[i];
+                var m = wfServingMetrics(fd, 1);
+                var sc = 0;
+                if (fd.purityTier === 'pure') sc += 6;
+                else if (fd.purityTier === 'culinary') sc += 2;
+                if (m.dens === 'Nutrient Dense') sc += 5;
+                else if (m.dens === 'Balanced') sc += 2;
+                if (fd.prepState === 'raw' || fd.prepState === 'cooked' || fd.prepState === 'ready') sc += 3;
+                if (fd.servingSize < 5) sc -= 8; // keep tiny dry spices below real meal items
+                if (diets.indexOf('mediterranean') !== -1 && fd.tags.indexOf('med') !== -1) sc += 4;
+                if (diets.indexOf('dash') !== -1 && fd.tags.indexOf('dash') !== -1) sc += 4;
+                if (diets.indexOf('mind') !== -1 && fd.tags.indexOf('mind') !== -1) sc += 4;
+                if (diets.indexOf('high_protein_wm') !== -1 && fd.tags.indexOf('high_protein') !== -1) sc += 5;
+                if (diets.indexOf('diabetes_ada') !== -1 && fd.tags.indexOf('high_fiber') !== -1) sc += 4;
+                var gKey = byGrp[fd.foodCategory] ? fd.foodCategory : 'Other';
+                byGrp[gKey].push({ fd: fd, m: m, sc: sc });
+            }
+
+            var chosen = [];
+            var chosenIds = {};
+            var leftovers = [];
+            var gOrder = ['Proteins', 'Vegetable', 'Fruit', 'Grain', 'Dairy', 'HealthyFats', 'Other'];
+            for (var g = 0; g < gOrder.length; g++) {
+                var gk = gOrder[g];
+                var arr = byGrp[gk];
+                arr.sort(function (a, b) { return (b.sc - a.sc) || a.fd.description.localeCompare(b.fd.description); });
+                var q = quotas[gk] || 10;
+                for (var j = 0; j < arr.length; j++) {
+                    if (j < q && !chosenIds[arr[j].fd.wfId]) {
+                        chosen.push(arr[j]);
+                        chosenIds[arr[j].fd.wfId] = true;
+                    } else {
+                        leftovers.push(arr[j]);
+                    }
+                }
+            }
+            var maxTotal = 152;
+            leftovers.sort(function (a, b) { return (b.sc - a.sc) || a.fd.description.localeCompare(b.fd.description); });
+            for (var r = 0; r < leftovers.length && chosen.length < maxTotal; r++) {
+                if (!chosenIds[leftovers[r].fd.wfId]) {
+                    chosen.push(leftovers[r]);
+                    chosenIds[leftovers[r].fd.wfId] = true;
+                }
+            }
+
+            var lines = [];
+            for (var c = 0; c < chosen.length; c++) {
+                var item = chosen[c];
+                var f = item.fd;
+                var mt = item.m;
+                var shortGrp = f.foodCategory === 'Vegetable' ? 'Veg' : (f.foodCategory === 'Proteins' ? 'Pro' : (f.foodCategory === 'HealthyFats' ? 'Fat' : (f.foodCategory === 'Fruit' ? 'Frt' : (f.foodCategory === 'Grain' ? 'Grn' : (f.foodCategory === 'Dairy' ? 'Dry' : 'Oth')))));
+                lines.push(f.wfId + '|' + f.description + '|' + f.prepState + '|' + Math.round(f.servingSize) + 'g|' + Math.round(mt.cal) + '|' + mt.pro.toFixed(0) + '|' + mt.carb.toFixed(0) + '|' + mt.fat.toFixed(0) + '|' + mt.fib.toFixed(0) + '|' + shortGrp);
+            }
+            return { items: chosen.map(function (x) { return x.fd; }), text: lines.join('\n') };
+        }
+
+        function mpHydrateMealWithWholeFoods(meal) {
+            if (!meal || !Array.isArray(meal.ingredients)) return meal;
+            var tracked = EMP2.TRACKED_GROUPS;
+            for (var i = 0; i < meal.ingredients.length; i++) {
+                var ing = meal.ingredients[i];
+                if (!ing) continue;
+                var wf = ing.wfId ? wfGetById(ing.wfId) : null;
+                var grams = parseFloat(ing.grams) || 0;
+                if (wf && grams > 0) {
+                    var mult = grams / 100.0;
+                    var nut = getAllNutrients(wf);
+                    ing.calories = Math.round((nut.calories || 0) * mult * 10) / 10;
+                    ing.protein = Math.round((nut.protein || 0) * mult * 10) / 10;
+                    ing.carbs = Math.round((nut.carbs || 0) * mult * 10) / 10;
+                    ing.fat = Math.round((nut.fat || 0) * mult * 10) / 10;
+                    ing.fiber = Math.round((nut.fiber || 0) * mult * 10) / 10;
+                    ing.satFat = scaleNullable(nut.satFat, mult);
+                    ing.addedSugar = scaleNullable(nut.addedSugar, mult);
+                    ing.sodiumMg = scaleNullable(nut.sodiumMg, mult);
+                    ing.potassiumMg = scaleNullable(nut.potassiumMg, mult);
+                    ing.calciumMg = scaleNullable(nut.calciumMg, mult);
+                    ing.ironMg = scaleNullable(nut.ironMg, mult);
+                    ing.vitaminDMcg = scaleNullable(nut.vitaminDMcg, mult);
+                    ing.novaGroup = wf.novaGroup;
+                    ing.purityTier = wf.purityTier;
+                    ing.aisle = wf.aisle;
+                    ing.wfMatched = true;
+                    ing.verified = true;
+                    if (wf.foodCategory && wf.foodCategory !== 'Other' && tracked.indexOf(wf.foodCategory) !== -1) {
+                        ing.category = wf.foodCategory;
+                    }
+                } else {
+                    ing.wfMatched = false;
+                    ing.verified = false;
+                }
+            }
+            return meal;
+        }
+
+        function wfFormatGroceryWeight(totalGrams) {
+            var g = Math.max(1, Math.round(totalGrams));
+            var oz = g / 28.3495;
+            if (g >= 454) {
+                var lbs = g / 453.592;
+                return g.toLocaleString() + ' g (~' + Math.round(oz) + ' oz / ~' + lbs.toFixed(1).replace(/\.0$/, '') + ' lb)';
+            }
+            if (g >= 15) {
+                return g.toLocaleString() + ' g (~' + oz.toFixed(1).replace(/\.0$/, '') + ' oz)';
+            }
+            return g + ' g';
+        }
+
+        function mpRebuildDeterministicGroceries(plan, currentInventory) {
+            if (!plan || (plan.foodSource !== 'whole' && plan.foodSource !== 'mix')) return;
+            var servings = Math.max(1, parseInt(plan.servings, 10) || 1);
+            var invList = (plan.foodSource === 'mix' && Array.isArray(currentInventory)) ? currentInventory : [];
+            var invTokensList = invList.map(function (it) { return mpNormalizeFoodTokens(it && it.name); });
+
+            var byWf = {};
+            var order = [];
+            (plan.days || []).forEach(function (d) {
+                (d.meals || []).forEach(function (m) {
+                    (m.ingredients || []).forEach(function (ing) {
+                        if (!ing || !ing.wfMatched || !ing.wfId) return;
+                        var g = (parseFloat(ing.grams) || 0) * servings;
+                        if (!(g > 0)) return;
+                        var wf = wfGetById(ing.wfId);
+                        if (!wf) return;
+                        if (!byWf[wf.wfId]) {
+                            byWf[wf.wfId] = { wf: wf, grams: 0 };
+                            order.push(wf.wfId);
+                        }
+                        byWf[wf.wfId].grams += g;
+                    });
+                });
+            });
+
+            var detRows = [];
+            var detNamesLower = {};
+            for (var i = 0; i < order.length; i++) {
+                var rec = byWf[order[i]];
+                var wfItem = rec.wf;
+                if (plan.foodSource === 'mix' && invTokensList.length > 0) {
+                    var ingToks = mpNormalizeFoodTokens(wfItem.description);
+                    var onHand = false;
+                    for (var j = 0; j < invTokensList.length; j++) {
+                        if (mpTokensMatchInventory(ingToks, invTokensList[j])) { onHand = true; break; }
+                    }
+                    if (onHand) continue;
+                }
+                detNamesLower[wfItem.description.toLowerCase()] = true;
+                detRows.push({
+                    item: wfItem.description,
+                    qty: wfFormatGroceryWeight(rec.grams),
+                    totalGrams: Math.round(rec.grams),
+                    aisle: wfItem.aisle || 'Pantry & Staples',
+                    reason: servings > 1 ? ('Total across plan (' + servings + ' servings)') : 'Total across plan',
+                    wfId: wfItem.wfId,
+                    deterministic: true,
+                    checked: false
+                });
+            }
+
+            // Keep any non-catalog LLM groceryTopUps that aren't already covered
+            var extraRows = [];
+            (plan.groceryTopUps || []).forEach(function (g) {
+                if (!g || !g.item || g.deterministic) return;
+                var low = String(g.item).trim().toLowerCase();
+                if (detNamesLower[low]) return;
+                extraRows.push(Object.assign({}, g, { aisle: g.aisle || 'Other', checked: !!g.checked }));
+            });
+
+            var merged = detRows.concat(extraRows);
+            merged.sort(function (a, b) {
+                var ai = WF_AISLE_ORDER.indexOf(a.aisle);
+                var bi = WF_AISLE_ORDER.indexOf(b.aisle);
+                if (ai === -1) ai = 99;
+                if (bi === -1) bi = 99;
+                if (ai !== bi) return ai - bi;
+                return String(a.item || '').localeCompare(String(b.item || ''));
+            });
+            plan.groceryTopUps = merged;
+        }
+
+        function mpHydratePlanWithWholeFoods(plan, currentInventory) {
+            if (!plan || !Array.isArray(plan.days)) return plan;
+            for (var d = 0; d < plan.days.length; d++) {
+                var meals = (plan.days[d] && plan.days[d].meals) || [];
+                for (var m = 0; m < meals.length; m++) {
+                    mpHydrateMealWithWholeFoods(meals[m]);
+                }
+            }
+            if (plan.foodSource === 'whole' || plan.foodSource === 'mix') {
+                mpRebuildDeterministicGroceries(plan, currentInventory);
+            }
+            return plan;
+        }
+
+        // ==================== OFFLINE SMART TOOL 1: GAP FILLER ("WHAT FITS TODAY?") ====================
+        function wfGetTodayBudgetSnapshot() {
+            var effM = v14GetTodayEffectiveMacroGoals();
+            var cur = (typeof state !== 'undefined' && state && state.current) ? state.current : {};
+            var log = (typeof state !== 'undefined' && state && Array.isArray(state.log)) ? state.log : [];
+            var targets = (typeof state !== 'undefined' && state && state.targets) ? state.targets : {};
+
+            var calCurr = parseFloat(cur.Calories) || 0;
+            var proCurr = parseFloat(cur.Protein) || 0;
+            var carbCurr = parseFloat(cur.Carbs) || 0;
+            var fatCurr = parseFloat(cur.Fat) || 0;
+            var fibCurr = 0, satCurr = 0, sugCurr = 0, naCurr = 0, foodPts = 0;
+            for (var i = 0; i < log.length; i++) {
+                var it = log[i];
+                if (!it) continue;
+                fibCurr += parseFloat(it.fiber) || 0;
+                foodPts += parseFloat(it.empPoints) || 0;
+                if (it.satFat !== null && it.satFat !== undefined) satCurr += parseFloat(it.satFat) || 0;
+                if (it.addedSugar !== null && it.addedSugar !== undefined) sugCurr += parseFloat(it.addedSugar) || 0;
+                if (it.sodiumMg !== null && it.sodiumMg !== undefined) naCurr += parseFloat(it.sodiumMg) || 0;
+            }
+            var netPts = Math.max(0, foodPts - (parseFloat(cur.exercisePoints) || 0) - (parseFloat(cur.empReserve) || 0));
+            var empGoal = (typeof appData !== 'undefined' && appData && parseFloat(appData.empGoal)) || 0;
+
+            var gInfo = v15GetTodayGuardrails(effM.cal);
+            var g = gInfo.guardrails;
+            var satCap = Math.max(5, Math.round((gInfo.capCal * (g.satFatCapPctKcal / 100.0)) / 9.0));
+            var sugCap = Math.max(15, Math.round((gInfo.capCal * 0.10) / 4.0));
+            var naCap = Math.max(1000, g.sodiumCapMg || 2300);
+
+            var fgRem = {};
+            var grps = ['Fruit', 'Vegetable', 'Proteins', 'Dairy', 'Grain', 'HealthyFats'];
+            for (var j = 0; j < grps.length; j++) {
+                var k = grps[j];
+                fgRem[k] = Math.max(0, (parseFloat(targets[k]) || 0) - (parseFloat(cur[k]) || 0));
+            }
+
+            return {
+                calGoal: effM.cal,
+                calRem: effM.cal > 0 ? Math.max(0, Math.round(effM.cal - calCurr)) : 500,
+                proRem: effM.pro > 0 ? Math.max(0, effM.pro - proCurr) : 0,
+                carbRem: effM.carb > 0 ? Math.max(0, effM.carb - carbCurr) : 0,
+                fatRem: effM.fat > 0 ? Math.max(0, effM.fat - fatCurr) : 0,
+                fibRem: Math.max(0, (effM.fiber || 25) - fibCurr),
+                empGoal: empGoal,
+                empRem: empGoal > 0 ? Math.max(0, empGoal - netPts) : 99,
+                satHead: Math.max(0, satCap - satCurr),
+                sugHead: Math.max(0, sugCap - sugCurr),
+                naHead: Math.max(0, naCap - naCurr),
+                fgRem: fgRem
+            };
+        }
+
+        function wfGetActiveUserDietAndAllergies() {
+            var diets = [];
+            var allergies = [];
+            if (typeof appData !== 'undefined' && appData) {
+                if (appData.v14Prefs && appData.v14Prefs.dietProfile && appData.v14Prefs.dietProfile !== 'standard') {
+                    diets.push(appData.v14Prefs.dietProfile);
+                }
+                if (appData.v14Prefs && appData.v14Prefs.dairyFree) {
+                    allergies.push('dairy_free');
+                }
+                if (appData.mealPlanner) {
+                    (appData.mealPlanner.dietaryPlans || []).forEach(function (d) { if (diets.indexOf(d) === -1) diets.push(d); });
+                    (appData.mealPlanner.allergies || []).forEach(function (a) { if (allergies.indexOf(a) === -1) allergies.push(a); });
+                }
+            }
+            return { diets: diets, allergies: allergies, dislikes: (appData && appData.mealPlanner && appData.mealPlanner.dislikes) || '' };
+        }
+
+        function wfComputeGapFillerResults(budget, filterMode, dietOpts) {
+            var mode = filterMode || 'any';
+            var pool = wfFilterCatalogForDiet(dietOpts || wfGetActiveUserDietAndAllergies());
+            var scored = [];
+            var maxCal = Math.max(60, budget.calRem);
+
+            for (var i = 0; i < pool.length; i++) {
+                var fd = pool[i];
+                if (fd.servingSize < 12) continue; // skip spices/condiment dashes
+                if (fd.foodCategory === 'Other' || fd.foodCategory === 'Water') continue;
+                if (fd.prepState === 'dry' && fd.foodCategory === 'Grain' && fd.wfId !== 'wf_oats_dry' && fd.wfId !== 'wf_popcorn_air') continue;
+                if (mode === 'protein' && fd.tags.indexOf('high_protein') === -1 && fd.foodCategory !== 'Proteins') continue;
+                if (mode === 'produce' && fd.foodCategory !== 'Vegetable' && fd.foodCategory !== 'Fruit') continue;
+                if (mode === 'fiber' && fd.tags.indexOf('high_fiber') === -1) continue;
+                if (mode === 'snack' && fd.prepState === 'raw' && fd.foodCategory === 'Proteins' && fd.aisle === 'Meat & Seafood') continue;
+
+                var m1 = wfServingMetrics(fd, 1);
+                var chosenMult = 1;
+                var m = m1;
+                if (m1.cal > maxCal * 1.05 || (budget.empGoal > 0 && m1.emp > budget.empRem + 0.3)) {
+                    var mHalf = wfServingMetrics(fd, 0.5);
+                    if (mHalf.cal <= maxCal * 1.05 && mHalf.cal >= 15 && (budget.empGoal <= 0 || mHalf.emp <= budget.empRem + 0.3)) {
+                        chosenMult = 0.5;
+                        m = mHalf;
+                    } else {
+                        continue;
+                    }
+                }
+                if (m.cal < 10) continue;
+                if (mode === 'snack' && m.cal > 210) continue;
+
+                // Respect Daily Limits headroom
+                if (m.satFat !== null && m.satFat > budget.satHead + 0.5) continue;
+                if (m.addedSugar !== null && m.addedSugar > budget.sugHead + 0.5) continue;
+                if (m.sodiumMg !== null && m.sodiumMg > budget.naHead + 50) continue;
+
+                // Score how well this item closes the biggest normalized gaps
+                var score = 0;
+                var reasons = [];
+                if (budget.proRem > 5 && m.pro > 0) {
+                    var pHelp = Math.min(m.pro, budget.proRem) / Math.max(25, budget.proRem);
+                    score += pHelp * 45;
+                    if (m.pro >= 12) reasons.push('+' + Math.round(m.pro) + 'g protein');
+                }
+                if (budget.fibRem > 3 && m.fib > 0) {
+                    var fHelp = Math.min(m.fib, budget.fibRem) / Math.max(10, budget.fibRem);
+                    score += fHelp * 30;
+                    if (m.fib >= 3.5) reasons.push('+' + m.fib.toFixed(1).replace(/\.0$/, '') + 'g fiber');
+                }
+                if (budget.carbRem > 10 && m.carb > 0) {
+                    score += (Math.min(m.carb, budget.carbRem) / Math.max(30, budget.carbRem)) * 12;
+                }
+                if (budget.fatRem > 5 && m.fat > 0) {
+                    score += (Math.min(m.fat, budget.fatRem) / Math.max(15, budget.fatRem)) * 12;
+                }
+                if (budget.fgRem[fd.foodCategory] && budget.fgRem[fd.foodCategory] >= 0.5) {
+                    score += 18;
+                    reasons.push('fills ' + fd.foodCategory);
+                }
+                if (m.dens === 'Nutrient Dense') score += 10;
+                if (fd.purityTier === 'pure') score += 4;
+                if (fd.prepState === 'ready' || fd.prepState === 'cooked' || (fd.prepState === 'raw' && (fd.foodCategory === 'Fruit' || fd.foodCategory === 'Vegetable' || fd.foodCategory === 'HealthyFats'))) {
+                    score += 5;
+                } else if (fd.prepState === 'raw' && fd.aisle === 'Meat & Seafood') {
+                    score -= 10; // prefer ready/cooked options for quick gap-filling
+                }
+                if (mode === 'protein') score += m.pro * 1.4;
+                if (mode === 'fiber') score += m.fib * 3.0;
+                if (mode === 'produce') score += (fd.foodCategory === 'Vegetable' ? 12 : 8) + m.fib * 1.5;
+
+                scored.push({
+                    food: fd,
+                    servings: chosenMult,
+                    m: m,
+                    score: score,
+                    reason: reasons.slice(0, 2).join(' · ') || 'Fits remaining budget cleanly'
+                });
+            }
+
+            scored.sort(function (a, b) { return (b.score - a.score) || (a.m.emp - b.m.emp); });
+            return scored.slice(0, 10);
+        }
+
+        function wfRenderGapFillerCard() {
+            if (!wfGetStatus().loaded) return '';
+            var b = wfGetTodayBudgetSnapshot();
+            var parts = [];
+            if (b.calGoal > 0) parts.push(b.calRem + ' kcal left');
+            if (b.proRem > 3) parts.push(Math.round(b.proRem) + 'g P');
+            if (b.empGoal > 0) parts.push(b.empRem.toFixed(1) + ' EMP');
+            var sub = parts.length ? ('Top offline picks for ' + parts.join(' · ')) : 'Browse whole foods tailored to your goals';
+            return '<button type="button" class="v154-gap-btn-card" onclick="wfOpenGapFillerModal()">' +
+                '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+                    '<div class="v154-wf-folder-icon" style="width:36px; height:36px; border-radius:10px;">' +
+                        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>' +
+                    '</div>' +
+                    '<div style="min-width:0;">' +
+                        '<div style="font-size:13.5px; font-weight:700; color:var(--text-primary);">What fits today?</div>' +
+                        '<div style="font-size:11.5px; color:var(--text-muted); margin-top:1px;">' + escapeHtml(sub) + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<span class="v154-wf-tag" style="font-size:11px; padding:3px 9px;">Explore</span>' +
+            '</button>';
+        }
+
+        function wfOpenGapFillerModal(defaultFilter) {
+            if (!wfGetStatus().loaded) {
+                alert('Load the EMP Whole Foods pack in Library -> My Foods -> EMP Whole Foods first.');
+                return;
+            }
+            wfUiState.gapFilter = defaultFilter || 'any';
+            wfRenderGapFiller();
+            document.getElementById('wfGapFillerModal').style.display = 'flex';
+        }
+
+        function wfCloseGapFillerModal() {
+            var m = document.getElementById('wfGapFillerModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function wfSetGapFilter(mode) {
+            wfUiState.gapFilter = mode || 'any';
+            wfRenderGapFiller();
+        }
+
+        function wfRenderGapFiller() {
+            var b = wfGetTodayBudgetSnapshot();
+            var chipsEl = document.getElementById('wfGapBudgetChips');
+            if (chipsEl) {
+                var cHtml = '';
+                if (b.calGoal > 0) cHtml += '<span class="v154-budget-chip">' + b.calRem + ' kcal left</span>';
+                if (b.proRem > 0) cHtml += '<span class="v154-budget-chip">' + Math.round(b.proRem) + 'g P</span>';
+                if (b.fibRem > 0) cHtml += '<span class="v154-budget-chip">' + Math.round(b.fibRem) + 'g Fib</span>';
+                if (b.empGoal > 0) cHtml += '<span class="v154-budget-chip">' + b.empRem.toFixed(1) + ' EMP</span>';
+                cHtml += '<span class="v154-budget-chip">Na &le;' + Math.round(b.naHead) + 'mg</span>';
+                chipsEl.innerHTML = cHtml;
+            }
+            document.querySelectorAll('#wfGapFilterChips .chip').forEach(function (el) {
+                el.classList.toggle('active', el.getAttribute('data-gf') === wfUiState.gapFilter);
+            });
+            var listEl = document.getElementById('wfGapFillerList');
+            if (!listEl) return;
+            var picks = wfComputeGapFillerResults(b, wfUiState.gapFilter);
+            if (picks.length === 0) {
+                listEl.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:13.5px;">No whole foods fit tightly inside your remaining limits for this filter. Try <strong>Best Match</strong> or <strong>Light Snack</strong>.</div>';
+                return;
+            }
+            listEl.innerHTML = picks.map(function (p) {
+                var safeId = p.food.wfId.replace(/'/g, "\\'");
+                var servLbl = p.servings === 0.5 ? ('1/2 serving (' + Math.round(p.m.grams) + 'g)') : p.food.householdServingFullText;
+                return '<div class="lib-row" style="padding:10px 4px;" onclick="wfCloseGapFillerModal(); wfOpenDetailModal(\'' + safeId + '\')">' +
+                    '<div class="log-main">' +
+                        '<div class="log-name">' + escapeHtml(p.food.description) + '</div>' +
+                        '<div class="log-meta">' + escapeHtml(servLbl) + ' &middot; ' + Math.round(p.m.cal) + ' cal &middot; ' + p.m.pro.toFixed(0) + 'g P &middot; ' + p.m.emp.toFixed(1) + ' pts</div>' +
+                        '<div style="font-size:11px; color:#059669; font-weight:600; margin-top:2px;">' + escapeHtml(p.reason) + '</div>' +
+                    '</div>' +
+                    '<button type="button" class="lib-quick-add" onclick="event.stopPropagation(); wfCloseGapFillerModal(); wfQuickLog(\'' + safeId + '\', ' + p.servings + ')" title="Log">+</button>' +
+                '</div>';
+            }).join('');
+        }
+
+        // ==================== OFFLINE SMART TOOL 2: SMART WHOLE-FOOD SWAPS ====================
+        function wfComputeSmartSwaps(logItem, dietOpts) {
+            if (!logItem) return [];
+            var origCal = Math.max(1, parseFloat(logItem.calories) || 0);
+            var origEmp = parseFloat(logItem.empPoints) || 0;
+            var origP100 = (origEmp / origCal) * 100;
+            var origNa = (logItem.sodiumMg !== null && logItem.sodiumMg !== undefined) ? parseFloat(logItem.sodiumMg) : null;
+            var origSug = (logItem.addedSugar !== null && logItem.addedSugar !== undefined) ? parseFloat(logItem.addedSugar) : null;
+            var origPro = parseFloat(logItem.protein) || 0;
+            var origCat = logItem.category || 'Other';
+
+            var pool = wfFilterCatalogForDiet(dietOpts || wfGetActiveUserDietAndAllergies());
+            var cands = [];
+            for (var i = 0; i < pool.length; i++) {
+                var fd = pool[i];
+                if (logItem.wfId && fd.wfId === logItem.wfId) continue;
+                if (fd.servingSize < 15 || fd.foodCategory === 'Water') continue;
+                if (fd.prepState === 'dry' && fd.foodCategory === 'Grain' && fd.wfId !== 'wf_oats_dry' && fd.wfId !== 'wf_popcorn_air') continue;
+                if (fd.prepState === 'raw' && fd.aisle === 'Meat & Seafood') continue;
+
+                var sameCat = (fd.foodCategory === origCat);
+                if (!sameCat) {
+                    if (origCat === 'Other' && (fd.foodCategory === 'Fruit' || fd.foodCategory === 'Vegetable' || fd.foodCategory === 'Proteins' || fd.foodCategory === 'Dairy')) {
+                        sameCat = false; // allowed fallback
+                    } else {
+                        continue;
+                    }
+                }
+
+                // Pick practical serving multiplier closest to origCal without blowing way past it
+                var bestMult = 1;
+                var bestDiff = 1e9;
+                var mults = [0.5, 1, 1.5, 2];
+                for (var j = 0; j < mults.length; j++) {
+                    var mt = wfServingMetrics(fd, mults[j]);
+                    if (mt.cal < 20) continue;
+                    var diff = Math.abs(mt.cal - origCal) + (mt.cal > origCal * 1.15 ? 120 : 0);
+                    if (diff < bestDiff) { bestDiff = diff; bestMult = mults[j]; }
+                }
+                var m = wfServingMetrics(fd, bestMult);
+                var dEmp = m.emp - origEmp;
+                var dP100 = m.p100 - origP100;
+                var dNa = (origNa !== null && m.sodiumMg !== null) ? (m.sodiumMg - origNa) : null;
+                var dSug = (origSug !== null && m.addedSugar !== null) ? (m.addedSugar - origSug) : null;
+                var dPro = m.pro - origPro;
+                var dCal = m.cal - origCal;
+
+                // Must genuinely improve EMP density, total EMP, sodium, or added sugar
+                var improves = (dP100 <= -0.25) || (dEmp <= -0.4) || (dNa !== null && dNa <= -120) || (dSug !== null && dSug <= -4);
+                if (!improves) continue;
+
+                var sc = 0;
+                if (sameCat) sc += 25;
+                if (dEmp < 0) sc += Math.abs(dEmp) * 10;
+                if (dP100 < 0) sc += Math.abs(dP100) * 18;
+                if (dNa !== null && dNa < -80) sc += Math.min(25, Math.abs(dNa) / 25);
+                if (dSug !== null && dSug < -3) sc += Math.min(25, Math.abs(dSug) * 2.5);
+                if (dPro > 3) sc += Math.min(12, dPro * 0.6);
+                if (fd.purityTier === 'pure') sc += 6;
+                sc -= Math.abs(dCal) / 40;
+
+                cands.push({
+                    food: fd, servings: bestMult, m: m, sc: sc,
+                    dEmp: dEmp, dCal: dCal, dNa: dNa, dSug: dSug, dPro: dPro
+                });
+            }
+            cands.sort(function (a, b) { return b.sc - a.sc; });
+            return cands.slice(0, 4);
+        }
+
+        function wfOpenSwapModal(logIndex) {
+            if (!state || !Array.isArray(state.log) || !state.log[logIndex]) return;
+            wfUiState.swapLogIdx = logIndex;
+            var item = state.log[logIndex];
+            document.getElementById('wfSwapSubtitle').textContent = 'Lower-point or lower-sodium alternatives in ' + (item.category || 'your log');
+            var origParts = [Math.round(item.calories || 0) + ' cal', (parseFloat(item.empPoints) || 0).toFixed(1) + ' EMP pts'];
+            if (item.protein) origParts.push(Math.round(item.protein) + 'g P');
+            if (item.sodiumMg !== null && item.sodiumMg !== undefined) origParts.push(Math.round(item.sodiumMg) + ' mg Na');
+            if (item.addedSugar !== null && item.addedSugar !== undefined && item.addedSugar > 0) origParts.push((parseFloat(item.addedSugar) || 0).toFixed(1) + 'g add. sugar');
+            document.getElementById('wfSwapOrigSummary').innerHTML = '<strong>Current:</strong> ' + escapeHtml(item.name) + '<div style="color:var(--text-muted); margin-top:2px;">' + escapeHtml(origParts.join(' · ')) + '</div>';
+
+            var listEl = document.getElementById('wfSwapList');
+            var swaps = wfComputeSmartSwaps(item);
+            if (swaps.length === 0) {
+                listEl.innerHTML = '<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13.5px;">This entry already scores competitively against our whole-food catalog for its category.</div>';
+            } else {
+                listEl.innerHTML = swaps.map(function (s) {
+                    var safeId = s.food.wfId.replace(/'/g, "\\'");
+                    var servLbl = s.servings === 1 ? s.food.householdServingFullText : (s.servings + 'x ' + s.food.householdServingFullText);
+                    var pills = [];
+                    if (s.dEmp <= -0.1) pills.push('<span class="v154-delta-pill">' + s.dEmp.toFixed(1) + ' EMP pts</span>');
+                    if (s.dCal <= -15) pills.push('<span class="v154-delta-pill">' + Math.round(s.dCal) + ' kcal</span>');
+                    if (s.dNa !== null && s.dNa <= -50) pills.push('<span class="v154-delta-pill">' + Math.round(s.dNa) + ' mg Na</span>');
+                    if (s.dSug !== null && s.dSug <= -1) pills.push('<span class="v154-delta-pill">' + s.dSug.toFixed(1).replace(/\.0$/, '') + 'g add. sugar</span>');
+                    if (s.dPro >= 2) pills.push('<span class="v154-delta-pill neutral">+' + Math.round(s.dPro) + 'g P</span>');
+                    return '<div class="v154-swap-item">' +
+                        '<div style="font-size:14.5px; font-weight:700; color:var(--text-primary);">' + escapeHtml(s.food.description) + '</div>' +
+                        '<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">' + escapeHtml(servLbl) + ' &middot; ' + Math.round(s.m.cal) + ' cal &middot; ' + s.m.pro.toFixed(0) + 'g P &middot; ' + s.m.emp.toFixed(1) + ' pts</div>' +
+                        '<div class="v154-delta-row">' + pills.join('') + '</div>' +
+                        '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px;">' +
+                            '<button type="button" class="v10-btn" style="padding:8px 10px; font-size:12.5px;" onclick="wfApplySmartSwap(\'' + safeId + '\', ' + s.servings + ', true)">Replace Entry</button>' +
+                            '<button type="button" class="v10-btn secondary" style="padding:8px 10px; font-size:12.5px;" onclick="wfApplySmartSwap(\'' + safeId + '\', ' + s.servings + ', false)">Log as Addition</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+            document.getElementById('wfSwapModal').style.display = 'flex';
+        }
+
+        function wfCloseSwapModal() {
+            var m = document.getElementById('wfSwapModal');
+            if (m) m.style.display = 'none';
+            wfUiState.swapLogIdx = -1;
+        }
+
+        function wfApplySmartSwap(wfId, servingsMult, replaceExisting) {
+            if (typeof isArchiveMode !== 'undefined' && isArchiveMode) {
+                alert(getLockedArchiveMessage('edit logged foods'));
+                wfCloseSwapModal();
+                return;
+            }
+            var food = wfGetById(wfId);
+            var idx = wfUiState.swapLogIdx;
+            var oldItem = (state && Array.isArray(state.log)) ? state.log[idx] : null;
+            if (!food || !oldItem) { wfCloseSwapModal(); return; }
+
+            var m = wfServingMetrics(food, servingsMult || 1);
+            var amt = servingsMult || 1;
+            var unit = amt === 1 ? 'serving' : 'servings';
+            var cat = EMP2.TRACKED_GROUPS.indexOf(food.foodCategory) !== -1 ? food.foodCategory : 'Other';
+            var fgAmt = computeLoggedFoodGroupAmount(cat, {
+                name: food.description, protein: m.pro, fat: m.fat, carbs: m.carb,
+                grams: m.grams, servingSize: food.servingSize, amount: amt, unit: unit, rawServings: amt
+            });
+            var newItem = {
+                name: food.description,
+                upc: null,
+                wfId: food.wfId,
+                source: WF_SOURCE_LABEL,
+                amount: amt,
+                unit: unit,
+                category: cat,
+                servingSize: food.servingSize,
+                gramsPerUnit: food.servingSize,
+                foodGroupAmount: fgAmt,
+                calories: m.cal,
+                protein: m.pro,
+                fat: m.fat,
+                carbs: m.carb,
+                fiber: m.fib,
+                meal: oldItem.meal || 'Lunch',
+                calsPerUnit: (m.nut100.calories || 0) / 100,
+                protPerUnit: (m.nut100.protein || 0) / 100,
+                fatPerUnit: (m.nut100.fat || 0) / 100,
+                carbsPerUnit: (m.nut100.carbs || 0) / 100,
+                fibPerUnit: (m.nut100.fiber || 0) / 100
+            };
+            attachTier2ToLogItem(newItem, m.nut100, m.grams / 100, food);
+            newItem.empPoints = calculateEmpPoints(newItem);
+
+            if (replaceExisting) {
+                state.current.Calories = Math.max(0, (state.current.Calories || 0) - (oldItem.calories || 0));
+                state.current.Protein = Math.max(0, (state.current.Protein || 0) - (oldItem.protein || 0));
+                state.current.Fat = Math.max(0, (state.current.Fat || 0) - (oldItem.fat || 0));
+                state.current.Carbs = Math.max(0, (state.current.Carbs || 0) - (oldItem.carbs || 0));
+                applyItemFoodGroupsToCurrent(state.current, oldItem, -1);
+                state.log[idx] = newItem;
+            } else {
+                state.log.push(newItem);
+            }
+            state.current.Calories = (state.current.Calories || 0) + newItem.calories;
+            state.current.Protein = (state.current.Protein || 0) + newItem.protein;
+            state.current.Fat = (state.current.Fat || 0) + newItem.fat;
+            state.current.Carbs = (state.current.Carbs || 0) + newItem.carbs;
+            applyItemFoodGroupsToCurrent(state.current, newItem, +1);
+
+            saveData();
+            renderLog();
+            renderBarometers();
+            wfCloseSwapModal();
+            showToast(replaceExisting ? ('Swapped to ' + food.description) : ('Added ' + food.description));
+        }
+
+        // Kick off offline-first IndexedDB hydration + background server check on load
+        if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', wfInitPack);
+            } else {
+                setTimeout(wfInitPack, 0);
+            }
+        }
 
     </script>
 
