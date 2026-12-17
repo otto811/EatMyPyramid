@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#f2f4f8">
-    <title>EatMyPyramid v15.0</title>
+    <title>EatMyPyramid v15.1</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -22,7 +22,7 @@
     <script>
         // Force a cache-busting reload on iOS PWAs when a new version is detected
         // Update this string to automatically update the title and UI version display!
-        const APP_VERSION = "15.0";
+        const APP_VERSION = "15.1";
         (function() {
             try {
                 var pref = localStorage.getItem("empThemePref") || "auto";
@@ -4426,8 +4426,48 @@
             color: var(--text-primary);
             font-size: 13px;
             font-weight: 700;
+            text-align: left;
             cursor: pointer;
             min-height: 44px;
+            box-sizing: border-box;
+        }
+        .v14-quality-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 7px;
+            padding-top: 7px;
+            border-top: 1px dashed var(--border);
+        }
+        .v14-q-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 11px;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+        .v14-q-chip strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        #customFoodModal .cf-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        #customFoodModal .cf-grid-2 > .form-group {
+            min-width: 0;
+        }
+        #customFoodModal .cf-grid-2 input {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
         }
         .v14-quality-drawer {
             display: none;
@@ -4597,7 +4637,7 @@
                 <div class="v10-splash-fill"></div>
             </div>
             <div class="v10-splash-meta">
-                <span class="v10-splash-pill">v15.0</span>
+                <span class="v10-splash-pill">v15.1</span>
                 <span>Tap anywhere to skip</span>
             </div>
         </div>
@@ -4962,7 +5002,7 @@
                     </button>
                 </div>
 
-                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v15.0)</div>
+                <div id="appVersionDisplay" style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px 0 12px;">(EatMyPyramid v15.1)</div>
             </div>
         </div>
 
@@ -6008,7 +6048,7 @@
                         consistency with searches &amp; logging. all values entered below are per serving.</small>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="cf-grid-2">
                     <div class="form-group"><label>Calories</label><input type="number" id="cf-cal" inputmode="decimal" value="0"
                             oninput="setBaseServingInfo()" onchange="setBaseServingInfo()">
                     </div>
@@ -6026,20 +6066,21 @@
                 </div>
 
                 <button type="button" class="v14-quality-toggle" id="cfQualityDrawerBtn" onclick="v14ToggleCustomQualityDrawer()">
-                    <span>+ Optional Quality Details (Sat Fat, Sugar, Na, K)</span>
-                    <span id="cfQualityDrawerBadge" style="font-size:11px; color:var(--text-muted); font-weight:600;">Optional</span>
+                    <span id="cfQualityDrawerLabel" style="min-width:0; line-height:1.25;">+ Optional Quality Details (Sat Fat, Sugar, Na, K)</span>
+                    <span id="cfQualityDrawerBadge" style="font-size:11px; color:var(--text-muted); font-weight:600; white-space:nowrap; flex-shrink:0;">Optional</span>
                 </button>
                 <div class="v14-quality-drawer" id="cfQualityDrawer">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
                         <span style="font-size:11.5px; color:var(--text-muted); line-height:1.3;">Leave blank if unknown (keeps EMP 2.0 neutral). Values are per serving.</span>
                         <button type="button" id="cfEnrichBtn" class="icon-pill-btn" style="height:32px; font-size:11.5px; flex-shrink:0;" onclick="v14EnrichCustomFood()">Enrich</button>
                     </div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="cf-grid-2">
                         <div class="form-group" style="margin-bottom:6px;"><label>Saturated Fat (g)</label><input type="number" id="cf-satfat" inputmode="decimal" step="0.1" placeholder="Optional" oninput="setBaseServingInfo()" onchange="setBaseServingInfo()"></div>
                         <div class="form-group" style="margin-bottom:6px;"><label>Added Sugars (g)</label><input type="number" id="cf-addedsugar" inputmode="decimal" step="0.1" placeholder="Optional" oninput="setBaseServingInfo()" onchange="setBaseServingInfo()"></div>
                         <div class="form-group" style="margin-bottom:6px;"><label>Sodium (mg)</label><input type="number" id="cf-sodium" inputmode="decimal" step="1" placeholder="Optional" oninput="setBaseServingInfo()" onchange="setBaseServingInfo()"></div>
                         <div class="form-group" style="margin-bottom:6px;"><label>Potassium (mg)</label><input type="number" id="cf-potassium" inputmode="decimal" step="1" placeholder="Optional" oninput="setBaseServingInfo()" onchange="setBaseServingInfo()"></div>
                     </div>
+                    <div id="cfExtraMetaBox" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);"></div>
                 </div>
 
             </div>
@@ -8022,7 +8063,7 @@
 
 
         // ==================== v14.0 EMBEDDED EMP 2.0 CALIBRATION & MAPPER ENGINE ====================
-/* ==================== EATMYPYRAMID v15.0 EMP 2.0 CALIBRATION & NUTRITION ENGINE ====================
+/* ==================== EATMYPYRAMID v15.1 EMP 2.0 CALIBRATION & NUTRITION ENGINE ====================
  * Pure, DOM-free ES5 module (compatible with iOS WebKit, Esprima AST, Node, and JScript).
  * Single source of truth for:
  *   1. Balanced EMP 2.0 & Classic EMP 1.0 food point scoring (null-safe Tier 2 fallback)
@@ -9991,6 +10032,40 @@ var EMP2 = (function () {
             return '';
         }
 
+        function formatAllergenLabel(raw) {
+            var s = String(raw || '').replace(/^[a-z]{2}:/i, '').replace(/[-_]+/g, ' ').trim();
+            if (!s) return '';
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        function renderQualitySummaryHtml(nutObj, foodMeta, opts) {
+            var n = nutObj || {};
+            var m = foodMeta || {};
+            var o = opts || {};
+            var chips = [];
+            var hasVal = function (v) { return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)); };
+            var addChip = function (lbl, valStr) {
+                chips.push('<span class="v14-q-chip">' + lbl + ' <strong>' + valStr + '</strong></span>');
+            };
+            if (!o.extrasOnly) {
+                if (hasVal(n.satFat)) addChip('Sat Fat', Number(n.satFat).toFixed(1) + 'g');
+                if (hasVal(n.addedSugar)) addChip('Added Sugar', Number(n.addedSugar).toFixed(1) + 'g');
+            }
+            if (hasVal(n.totalSugar)) addChip('Total Sugar', Number(n.totalSugar).toFixed(1) + 'g');
+            if (!o.extrasOnly) {
+                if (hasVal(n.sodiumMg)) addChip('Sodium', Math.round(Number(n.sodiumMg)) + 'mg');
+                if (hasVal(n.potassiumMg)) addChip('Potassium', Math.round(Number(n.potassiumMg)) + 'mg');
+            }
+            if (hasVal(n.calciumMg)) addChip('Calcium', Math.round(Number(n.calciumMg)) + 'mg');
+            if (hasVal(n.ironMg)) addChip('Iron', Number(n.ironMg).toFixed(1) + 'mg');
+            if (hasVal(n.vitaminDMcg)) addChip('Vit D', Number(n.vitaminDMcg).toFixed(1) + 'mcg');
+            var nova = hasVal(n.novaGroup) ? Number(n.novaGroup) : (hasVal(m.novaGroup) ? Number(m.novaGroup) : null);
+            if (nova !== null && nova >= 1 && nova <= 4) addChip('NOVA', String(Math.round(nova)));
+            if (chips.length === 0) return '';
+            var styleAttr = o.noBorder ? ' style="margin-top:4px; padding-top:0; border-top:none;"' : '';
+            return '<div class="v14-quality-strip"' + styleAttr + '>' + chips.join('') + '</div>';
+        }
+
         function v14GetTodayEffectiveMacroGoals() {
             var baseCal = Math.round((state && state.targets && state.targets.Calories) || (appData && appData.calorieGoal) || 0);
             var basePro = Math.round((state && state.targets && state.targets.ProteinGrams) || 0);
@@ -11826,7 +11901,13 @@ var EMP2 = (function () {
                 carbs: nut.carbs * multiplier,
                 fiber: nut.fiber * multiplier,
                 satFat: scaleNullable(nut.satFat, multiplier),
-                addedSugar: scaleNullable(nut.addedSugar, multiplier)
+                addedSugar: scaleNullable(nut.addedSugar, multiplier),
+                totalSugar: scaleNullable(nut.totalSugar, multiplier),
+                sodiumMg: scaleNullable(nut.sodiumMg, multiplier),
+                potassiumMg: scaleNullable(nut.potassiumMg, multiplier),
+                calciumMg: scaleNullable(nut.calciumMg, multiplier),
+                ironMg: scaleNullable(nut.ironMg, multiplier),
+                vitaminDMcg: scaleNullable(nut.vitaminDMcg, multiplier)
             };
             const empPts = calculateEmpPoints(scaledNut);
             const cat = getFoodCategory(food, slotIdx);
@@ -11853,7 +11934,7 @@ var EMP2 = (function () {
             const servingText = getServingText(food);
             const upcText = (food.gtinUpc || food.upc) ? ` | <strong>UPC:</strong> ${food.gtinUpc || food.upc}` : '';
             const densHtml = renderDensityBadgeHtml(scaledNut);
-            const classicHtml = renderClassicCompareText(scaledNut);
+            const qualityHtml = renderQualitySummaryHtml(scaledNut, food);
 
             const previewEl = getWaterfallSlotEl('nutritionPreview', slotIdx);
             if (previewEl) {
@@ -11863,7 +11944,8 @@ var EMP2 = (function () {
             </div>
             <em>Category: ${catLabel}${fgNote} | <strong>1 Serving = ${servingText}</strong>${upcText}</em><br>
             Calories: ${scaledNut.calories.toFixed(0)} kcal &middot; Fiber: ${scaledNut.fiber.toFixed(1)}g<br>
-            Protein: ${scaledNut.protein.toFixed(1)}g | Fat: ${scaledNut.fat.toFixed(1)}g | Carbs: ${scaledNut.carbs.toFixed(1)}g<br>
+            Protein: ${scaledNut.protein.toFixed(1)}g | Fat: ${scaledNut.fat.toFixed(1)}g | Carbs: ${scaledNut.carbs.toFixed(1)}g
+            ${qualityHtml}
             <span style="color:var(--purple);font-weight:bold;font-size:1.1em;display:block;margin-top:8px;">Est. EMP 2.0 Points: ${empPts.toFixed(1)}</span>
         `;
             }
@@ -14297,25 +14379,38 @@ var EMP2 = (function () {
             const densHtml = renderDensityBadgeHtml(item);
             const classicHtml = renderClassicCompareText(item);
             const verTag = item.empVersion === 2 ? 'EMP 2.0' : 'EMP 1.0';
-            const hasT2 = (item.satFat !== null && item.satFat !== undefined) || (item.addedSugar !== null && item.addedSugar !== undefined) || (item.sodiumMg !== null && item.sodiumMg !== undefined) || (item.potassiumMg !== null && item.potassiumMg !== undefined);
+            const hasNum = function (v) { return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)); };
+            const hasT2 = hasNum(item.satFat) || hasNum(item.addedSugar) || hasNum(item.totalSugar) || hasNum(item.sodiumMg) || hasNum(item.potassiumMg) || hasNum(item.calciumMg) || hasNum(item.ironMg) || hasNum(item.vitaminDMcg) || (item.novaGroup >= 1 && item.novaGroup <= 4);
             let qualityRowsHtml = '';
             if (hasT2) {
-                if (item.satFat !== null && item.satFat !== undefined) {
+                if (hasNum(item.satFat)) {
                     qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Saturated Fat</span><strong>${Number(item.satFat).toFixed(1)} g</strong></div>`;
                 }
-                if (item.addedSugar !== null && item.addedSugar !== undefined) {
+                if (hasNum(item.addedSugar)) {
                     qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Added Sugars</span><strong>${Number(item.addedSugar).toFixed(1)} g</strong></div>`;
                 }
-                if (item.sodiumMg !== null && item.sodiumMg !== undefined) {
+                if (hasNum(item.totalSugar)) {
+                    qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Total Sugar</span><strong>${Number(item.totalSugar).toFixed(1)} g</strong></div>`;
+                }
+                if (hasNum(item.sodiumMg)) {
                     qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Sodium</span><strong>${Math.round(Number(item.sodiumMg))} mg</strong></div>`;
                 }
-                if (item.potassiumMg !== null && item.potassiumMg !== undefined) {
+                if (hasNum(item.potassiumMg)) {
                     qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Potassium</span><strong>${Math.round(Number(item.potassiumMg))} mg</strong></div>`;
                 }
-                if (item.novaGroup >= 1 && item.novaGroup <= 4) {
-                    qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Processing (NOVA)</span><strong>Group ${item.novaGroup}</strong></div>`;
+                if (hasNum(item.calciumMg)) {
+                    qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Calcium</span><strong>${Math.round(Number(item.calciumMg))} mg</strong></div>`;
                 }
-                qualityRowsHtml = `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"><div style="font-size:0.75em; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); font-weight:700; margin-bottom:4px;">Quality Details (Silent Layer)</div>${qualityRowsHtml}</div>`;
+                if (hasNum(item.ironMg)) {
+                    qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Iron</span><strong>${Number(item.ironMg).toFixed(1)} mg</strong></div>`;
+                }
+                if (hasNum(item.vitaminDMcg)) {
+                    qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Vitamin D</span><strong>${Number(item.vitaminDMcg).toFixed(1)} mcg</strong></div>`;
+                }
+                if (item.novaGroup >= 1 && item.novaGroup <= 4) {
+                    qualityRowsHtml += `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.88em;"><span style="color:var(--text-secondary);">Processing (NOVA)</span><strong>Group ${Math.round(Number(item.novaGroup))}</strong></div>`;
+                }
+                qualityRowsHtml = `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"><div style="font-size:0.75em; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); font-weight:700; margin-bottom:4px;">EMP 2.0 Quality Details</div>${qualityRowsHtml}</div>`;
             } else {
                 qualityRowsHtml = `<div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border); font-size:0.8em; color:var(--text-muted);">Basic 5-macro entry (optional quality details not recorded on this item).</div>`;
             }
@@ -14431,15 +14526,23 @@ var EMP2 = (function () {
                 var pFat = (nut.fat || 0) * mult;
                 var pCarb = (nut.carbs || 0) * mult;
                 var pFib = (nut.fiber || 0) * mult;
-                var pScaled = { calories: pCal, protein: pPro, fat: pFat, carbs: pCarb, fiber: pFib, satFat: scaleNullable(nut.satFat, mult), addedSugar: scaleNullable(nut.addedSugar, mult) };
+                var pScaled = {
+                    calories: pCal, protein: pPro, fat: pFat, carbs: pCarb, fiber: pFib,
+                    satFat: scaleNullable(nut.satFat, mult), addedSugar: scaleNullable(nut.addedSugar, mult),
+                    totalSugar: scaleNullable(nut.totalSugar, mult), sodiumMg: scaleNullable(nut.sodiumMg, mult),
+                    potassiumMg: scaleNullable(nut.potassiumMg, mult), calciumMg: scaleNullable(nut.calciumMg, mult),
+                    ironMg: scaleNullable(nut.ironMg, mult), vitaminDMcg: scaleNullable(nut.vitaminDMcg, mult)
+                };
                 var pPts = calculateEmpPoints(pScaled);
                 var pFgAmt = computeLoggedFoodGroupAmount(selGrp, { name: food.description, protein: pPro, fat: pFat, carbs: pCarb, grams: conv.grams, servingSize: sSize, amount: amtVal, unit: selUnit, rawServings: conv.foodGroupAmount });
                 var grpLabel = (selGrp === 'Other') ? 'Not counted in Food Groups' : ((selGrp === 'HealthyFats' ? 'Healthy Fats' : selGrp) + ' (+' + pFgAmt.toFixed(2).replace(/\.?0+$/, '') + ')');
+                var pQualHtml = renderQualitySummaryHtml(pScaled, food);
 
                 prevEl.style.display = 'block';
                 prevEl.innerHTML =
                     '<div style="color:var(--text-muted); font-size:11.5px; margin-bottom:3px;">1 serving = ' + householdTxt + Math.round(sSize) + 'g (' + sOz + ' oz) &middot; ' + grpLabel + '</div>' +
-                    '<div><strong>' + Math.round(pCal) + ' kcal</strong> &middot; P ' + pPro.toFixed(1) + 'g &middot; C ' + pCarb.toFixed(1) + 'g &middot; F ' + pFat.toFixed(1) + 'g &middot; <strong style="color:var(--purple);">' + pPts.toFixed(1) + ' EMP</strong></div>';
+                    '<div><strong>' + Math.round(pCal) + ' kcal</strong> &middot; P ' + pPro.toFixed(1) + 'g &middot; C ' + pCarb.toFixed(1) + 'g &middot; F ' + pFat.toFixed(1) + 'g &middot; <strong style="color:var(--purple);">' + pPts.toFixed(1) + ' EMP</strong></div>' +
+                    pQualHtml;
             } else if (window.currentCopyLinkedRecipe && currentMyFoodCopyIndex < 0 && currentCopyIndex < 0) {
                 var recOnly = window.currentCopyLinkedRecipe;
                 var rServ = parseFloat(recOnly.servings) || 1;
@@ -14491,13 +14594,22 @@ var EMP2 = (function () {
                 var cFat = (item.fat || 0) * ratio;
                 var cCarb = (item.carbs || 0) * ratio;
                 var cFib = (item.fiber || 0) * ratio;
-                var cPts = calculateEmpPoints({ calories: cCal, protein: cPro, fat: cFat, carbs: cCarb, fiber: cFib, satFat: scaleNullable(item.satFat, ratio), addedSugar: scaleNullable(item.addedSugar, ratio) });
+                var cScaled = {
+                    calories: cCal, protein: cPro, fat: cFat, carbs: cCarb, fiber: cFib,
+                    satFat: scaleNullable(item.satFat, ratio), addedSugar: scaleNullable(item.addedSugar, ratio),
+                    totalSugar: scaleNullable(item.totalSugar, ratio), sodiumMg: scaleNullable(item.sodiumMg, ratio),
+                    potassiumMg: scaleNullable(item.potassiumMg, ratio), calciumMg: scaleNullable(item.calciumMg, ratio),
+                    ironMg: scaleNullable(item.ironMg, ratio), vitaminDMcg: scaleNullable(item.vitaminDMcg, ratio)
+                };
+                var cPts = calculateEmpPoints(cScaled);
                 var cGrpLabel = (selGrp === 'Other') ? 'Not counted in Food Groups' : (selGrp + ' (+' + iConv.foodGroupAmount.toFixed(2).replace(/\.?0+$/, '') + ')');
+                var cQualHtml = renderQualitySummaryHtml(cScaled, item);
 
                 prevEl.style.display = 'block';
                 prevEl.innerHTML =
                     '<div style="color:var(--text-muted); font-size:11.5px; margin-bottom:3px;">1 serving = ' + Math.round(iSize) + 'g (' + iOz + ' oz) &middot; ' + cGrpLabel + '</div>' +
-                    '<div><strong>' + Math.round(cCal) + ' kcal</strong> &middot; P ' + cPro.toFixed(1) + 'g &middot; C ' + cCarb.toFixed(1) + 'g &middot; F ' + cFat.toFixed(1) + 'g &middot; <strong style="color:var(--purple);">' + cPts.toFixed(1) + ' EMP</strong></div>';
+                    '<div><strong>' + Math.round(cCal) + ' kcal</strong> &middot; P ' + cPro.toFixed(1) + 'g &middot; C ' + cCarb.toFixed(1) + 'g &middot; F ' + cFat.toFixed(1) + 'g &middot; <strong style="color:var(--purple);">' + cPts.toFixed(1) + ' EMP</strong></div>' +
+                    cQualHtml;
             } else {
                 prevEl.style.display = 'none';
             }
@@ -15502,11 +15614,72 @@ var EMP2 = (function () {
                 allergens: (metaFood && Array.isArray(metaFood.allergens)) ? metaFood.allergens.slice() : [],
                 ingredientsText: (metaFood && metaFood.ingredientsText) ? metaFood.ingredientsText : null
             };
-            const filledCnt = ['cf-satfat', 'cf-addedsugar', 'cf-sodium', 'cf-potassium'].filter(function (id) {
+            v14SyncCustomQualityDrawerUI(true, multiplier);
+        }
+
+        function v14GetCustomServingMultiplier() {
+            var sVal = parseFloat(document.getElementById('cf-serving') && document.getElementById('cf-serving').value);
+            if (isNaN(sVal) || sVal <= 0) return 1;
+            var sUnit = (document.getElementById('cf-serving-unit') && document.getElementById('cf-serving-unit').value) || 'g';
+            var sGrams = sUnit === 'oz' ? (sVal * 28.3495) : sVal;
+            return sGrams / 100;
+        }
+
+        function v14SyncCustomQualityDrawerUI(autoExpand, overrideMult) {
+            var filledCnt = ['cf-satfat', 'cf-addedsugar', 'cf-sodium', 'cf-potassium'].filter(function (id) {
                 return readOptionalInputNum(id) !== null;
             }).length;
-            const badge = document.getElementById('cfQualityDrawerBadge');
-            if (badge) badge.textContent = filledCnt > 0 ? (filledCnt + '/4 filled') : 'Optional';
+            var mult = (typeof overrideMult === 'number' && overrideMult > 0) ? overrideMult : v14GetCustomServingMultiplier();
+            var m = cfSilentMeta || {};
+            var extraScaled = {
+                totalSugar: scaleNullable(m.totalSugar, mult),
+                calciumMg: scaleNullable(m.calciumMg, mult),
+                ironMg: scaleNullable(m.ironMg, mult),
+                vitaminDMcg: scaleNullable(m.vitaminDMcg, mult),
+                novaGroup: m.novaGroup
+            };
+            var chipsHtml = renderQualitySummaryHtml(extraScaled, m, { extrasOnly: true, noBorder: true });
+            var allergensClean = Array.isArray(m.allergens)
+                ? m.allergens.map(formatAllergenLabel).filter(function (s) { return s.length > 0; }).slice(0, 6)
+                : [];
+            var hasExtra = Boolean(chipsHtml || allergensClean.length > 0);
+
+            var extraBox = document.getElementById('cfExtraMetaBox');
+            if (extraBox) {
+                if (hasExtra) {
+                    var inner = '<div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.03em; margin-bottom:4px;">Additional Saved Details (per serving)</div>';
+                    if (chipsHtml) inner += chipsHtml;
+                    if (allergensClean.length > 0) {
+                        inner += '<div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px; line-height:1.35;"><strong>Allergens:</strong> ' + escapeHtml(allergensClean.join(', ')) + '</div>';
+                    }
+                    extraBox.innerHTML = inner;
+                    extraBox.style.display = 'block';
+                } else {
+                    extraBox.innerHTML = '';
+                    extraBox.style.display = 'none';
+                }
+            }
+
+            var dr = document.getElementById('cfQualityDrawer');
+            var hasAny = filledCnt > 0 || hasExtra;
+            if (dr && autoExpand) {
+                if (hasAny) dr.classList.add('open');
+                else dr.classList.remove('open');
+            }
+            var isOpen = Boolean(dr && dr.classList.contains('open'));
+            var lbl = document.getElementById('cfQualityDrawerLabel');
+            if (lbl) {
+                var sign = isOpen ? '− ' : '+ ';
+                lbl.textContent = hasAny
+                    ? (sign + 'EMP 2.0 Quality Details')
+                    : (sign + 'Optional Quality Details (Sat Fat, Sugar, Na, K)');
+            }
+            var badge = document.getElementById('cfQualityDrawerBadge');
+            if (badge) {
+                if (filledCnt > 0) badge.textContent = filledCnt + '/4 filled';
+                else if (hasExtra) badge.textContent = 'Saved';
+                else badge.textContent = 'Optional';
+            }
         }
 
         function hasCustomFoodBaseNutrients() {
@@ -15538,11 +15711,7 @@ var EMP2 = (function () {
             baseNutrients.addedSugar = readOptionalInputNum('cf-addedsugar');
             baseNutrients.sodiumMg = readOptionalInputNum('cf-sodium');
             baseNutrients.potassiumMg = readOptionalInputNum('cf-potassium');
-            const filledCnt = ['cf-satfat', 'cf-addedsugar', 'cf-sodium', 'cf-potassium'].filter(function (id) {
-                return readOptionalInputNum(id) !== null;
-            }).length;
-            const badge = document.getElementById('cfQualityDrawerBadge');
-            if (badge) badge.textContent = filledCnt > 0 ? (filledCnt + '/4 filled') : 'Optional';
+            v14SyncCustomQualityDrawerUI(false);
         }
 
         function setExactBasePer100g(nutPer100g) {
@@ -15614,6 +15783,7 @@ var EMP2 = (function () {
             if (baseNutrients.addedSugar !== null && document.getElementById('cf-addedsugar')) document.getElementById('cf-addedsugar').value = (baseNutrients.addedSugar * ratio).toFixed(1);
             if (baseNutrients.sodiumMg !== null && document.getElementById('cf-sodium')) document.getElementById('cf-sodium').value = Math.round(baseNutrients.sodiumMg * ratio);
             if (baseNutrients.potassiumMg !== null && document.getElementById('cf-potassium')) document.getElementById('cf-potassium').value = Math.round(baseNutrients.potassiumMg * ratio);
+            v14SyncCustomQualityDrawerUI(false, newGrams / 100);
         }
 
         let editingMyFoodIndex = -1;
@@ -15658,7 +15828,6 @@ var EMP2 = (function () {
                 document.getElementById('cf-carb').value = (nut.carbs * multiplier).toFixed(1);
                 document.getElementById('cf-fib').value = (nut.fiber * multiplier).toFixed(1);
                 v14PopulateCustomQualityFields(nut, multiplier, food);
-                var qd1 = document.getElementById('cfQualityDrawer'); if (qd1) qd1.classList.remove('open');
 
                 setExactBasePer100g(nut);
                 document.querySelector('#customFoodModal h3').innerText = customTitle || 'Custom Food Entry';
@@ -15692,7 +15861,6 @@ var EMP2 = (function () {
                     document.getElementById('cf-carb').value = (nut.carbs * multiplier).toFixed(1);
                     document.getElementById('cf-fib').value = (nut.fiber * multiplier).toFixed(1);
                     v14PopulateCustomQualityFields(nut, multiplier, food);
-                    var qd2 = document.getElementById('cfQualityDrawer'); if (qd2) qd2.classList.remove('open');
 
                     setExactBasePer100g(nut);
                     document.querySelector('#customFoodModal h3').innerText = (resolvedIdx >= 0) ? 'Modify My Food' : (customTitle || 'Modify Search Item');
@@ -15709,7 +15877,6 @@ var EMP2 = (function () {
                     document.getElementById('cf-carb').value = '';
                     document.getElementById('cf-fib').value = '';
                     v14PopulateCustomQualityFields({}, 1, null);
-                    var qd3 = document.getElementById('cfQualityDrawer'); if (qd3) qd3.classList.remove('open');
 
                     setBaseServingInfo();
                     document.querySelector('#customFoodModal h3').innerText = customTitle || 'Custom Food Entry';
@@ -16076,7 +16243,7 @@ var EMP2 = (function () {
                 vitaminsAndMedicines: loadVitaminsAndMedicinesDB(),
                 empThemePref: themePref,
                 empDisplayDensity: densityPref,
-                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v15.0',
+                exportedFromVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'v15.1',
                 exportedAt: new Date().toISOString()
             });
             const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -29276,6 +29443,7 @@ var EMP2 = (function () {
         function v14ToggleCustomQualityDrawer() {
             var dr = document.getElementById('cfQualityDrawer');
             if (dr) dr.classList.toggle('open');
+            if (typeof v14SyncCustomQualityDrawerUI === 'function') v14SyncCustomQualityDrawerUI(false);
         }
 
         async function v14EnrichCustomFood() {
@@ -29319,9 +29487,9 @@ var EMP2 = (function () {
                 var sGrams = sUnit === 'oz' ? (sVal * 28.3495) : sVal;
                 var mult = sGrams / 100;
                 v14PopulateCustomQualityFields(nut100, mult, mapped);
-                setBaseServingInfo();
                 var dr = document.getElementById('cfQualityDrawer');
                 if (dr) dr.classList.add('open');
+                setBaseServingInfo();
                 showToast('Enriched quality details from ' + (mapped.source || 'database'));
             } catch (err) {
                 console.error('Enrich error:', err);
